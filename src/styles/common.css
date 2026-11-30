@@ -86,3 +86,126 @@
 .icon--tag { --icon-url: url('/icons/ui/tag.svg'); }
 .icon--warning { --icon-url: url('/icons/ui/warning.svg'); }
 .icon--wrench { --icon-url: url('/icons/ui/wrench.svg'); }
+
+/* ── 헤더 (Figma 9:92 데스크톱 · 9:525 모바일) ── */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 61px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--c-line);
+  background: var(--c-paper);
+}
+
+.app-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--c-ink);
+}
+
+.app-header__mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-control);
+  background: var(--c-primary);
+  color: var(--c-paper);
+  --icon: 22px;
+}
+
+.app-header__nav {
+  display: none; /* 모바일은 하단 탭 */
+  gap: 17px;
+}
+
+.app-header__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-sub);
+}
+
+.app-header__link.is-on {
+  background: var(--c-pastel);
+  color: var(--c-primary);
+}
+
+.app-header__context {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-sub);
+}
+
+/* ── 모바일 하단 탭 (Figma 9:909) ── */
+.bottom-tabs {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1px;
+  padding: 4px 2px;
+  border-top: 1px solid #becce0;
+  background: var(--c-paper);
+}
+
+.bottom-tabs__link {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 52px;
+  border-radius: var(--radius-badge);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--c-sub);
+  --icon: 17px;
+}
+
+.bottom-tabs__link.is-on {
+  background: var(--c-pastel);
+  color: var(--c-primary);
+}
+
+/* ── 푸터 ── */
+.site-footer {
+  padding: 0 13px;
+}
+
+.site-footer__inner {
+  padding: 10px 0;
+  border-top: 1px solid var(--c-line);
+  font-size: 11px;
+  color: var(--c-sub);
+}
+
+/* ── 상태 배지 (Figma 9:318) ── */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 7px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.status-badge.is-ok { background: var(--c-ok-bg); color: var(--c-ok); }
+.status-badge.is-soon { background: var(--c-soon-bg); color: var(--c-soon); }
+.status-badge.is-over { background: var(--c-over-bg); color: var(--c-over); }
+.status-badge.is-unknown { background: var(--c-unknown-bg); color: var(--c-unknown); }

@@ -3,4 +3,35 @@
   :root {
     --page-pad: 24px;
   }
+
+  .app-header {
+    min-height: 73px;
+    padding: 0 max(var(--page-pad), (100% - var(--page-width)) / 2);
+  }
+
+  .app-header__brand {
+    gap: 10px;
+    font-size: 18px;
+  }
+
+  .app-header__mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .app-header__nav {
+    display: flex;
+  }
+
+  .bottom-tabs {
+    display: none;
+  }
+
+  .site-footer {
+    padding: 0 max(var(--page-pad), (100% - var(--page-width)) / 2);
+  }
+
+  .site-footer__inner {
+    padding: 18px 0;
+  }
 }
