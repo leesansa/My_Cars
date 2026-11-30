@@ -4,15 +4,18 @@ import { createTestDb } from '@/server/db/test-db'
 // 로그인 상태와 DB 를 테스트용으로 바꾼다
 let t: Awaited<ReturnType<typeof createTestDb>>
 let userId: string | null = null
-class UnauthorizedError extends Error {}
 vi.mock('@/server/db/client', () => ({ getDb: () => t.db }))
-vi.mock('@/server/auth/session', () => ({
-  UnauthorizedError,
-  requireUserId: async () => {
-    if (!userId) throw new UnauthorizedError()
-    return userId
-  },
-}))
+// 오류 클래스는 진짜(route() 가 instanceof 로 401 을 고름)
+vi.mock('@/server/auth/session', async () => {
+  const { UnauthorizedError } = await import('@/server/auth/errors')
+  return {
+    UnauthorizedError,
+    requireUserId: async () => {
+      if (!userId) throw new UnauthorizedError()
+      return userId
+    },
+  }
+})
 
 const { POST, DELETE } = await import('../route')
 const sub = { endpoint: 'https://push.example/a', expirationTime: null, keys: { p256dh: 'P', auth: 'A' } }

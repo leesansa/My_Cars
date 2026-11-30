@@ -4,15 +4,13 @@
 //   아무나 불러 Neon 을 계속 깨우지 못하게 CRON_SECRET Bearer 토큰이 있어야 한다
 import { sql } from 'drizzle-orm'
 import { getDb } from '@/server/db/client'
-import { bearerToken, isValidJobToken } from '@/server/internal/token'
+import { requireJobToken, route } from '@/server/http'
 
-export async function GET(request: Request): Promise<Response> {
+export const GET = route(async (request: Request) => {
   const commit = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || null
   if (new URL(request.url).searchParams.get('db') !== '1') return Response.json({ ok: true, commit })
-  if (!isValidJobToken(bearerToken(request.headers.get('authorization')), process.env.CRON_SECRET ?? '')) {
-    return Response.json({ error: '권한이 없습니다' }, { status: 401 })
-  }
+  requireJobToken(request)
   const started = performance.now()
   await getDb().execute(sql`select 1`)
   return Response.json({ ok: true, commit, dbMs: Math.round(performance.now() - started) })
-}
+})
