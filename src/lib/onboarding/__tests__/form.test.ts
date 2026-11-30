@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseOnboarding } from '@/lib/validation/onboarding'
+import { parseOnboarding } from '@/lib/onboarding/schema'
 import { dailyKmOf, initialState, OTHER_MAKER, stepOfField, toInput, toNumber, withCommas } from '../form'
 
 const TODAY = '2026-11-26'

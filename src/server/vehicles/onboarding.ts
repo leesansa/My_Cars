@@ -1,7 +1,7 @@
 // 온보딩 저장: 차량 + 계기판 실측 + (선택) 최근 정비 기록을 한 트랜잭션으로 (설계 4.1 나 · 다 · 사)
 import { and, eq, isNull, or, sql } from 'drizzle-orm'
 import type { IsoDate } from '@/lib/domain/types'
-import { type FieldErrors, parseOnboarding } from '@/lib/validation/onboarding'
+import { type FieldErrors, parseOnboarding } from '@/lib/onboarding/schema'
 import type { Db } from '@/server/db/client'
 import { maintenanceRecords, maintenanceRules, odometerReadings, users, vehicleModels, vehicles } from '@/server/db/schema'
 

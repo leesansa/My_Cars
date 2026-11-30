@@ -1,7 +1,7 @@
 // 마이그레이션 SQL 을 PGlite(WASM Postgres)에 적용해 제약 조건(외래키 · 유니크 · 기본값 · 타입)을 확인한다
 import { beforeEach, describe, expect, it } from 'vitest'
-import { odometerReadings, vehicleModels } from './schema'
-import { createTestDb } from './test-db'
+import { odometerReadings, vehicleModels } from '../schema'
+import { createTestDb } from '../test-db'
 
 let t: Awaited<ReturnType<typeof createTestDb>>
 const count = async (table: string) => (await t.client.query<{ n: number }>(`select count(*)::int as n from ${table}`)).rows[0].n

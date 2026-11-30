@@ -14,7 +14,7 @@ vi.mock('@/server/auth/session', () => ({
   },
 }))
 
-const { POST, DELETE } = await import('./route')
+const { POST, DELETE } = await import('../route')
 const sub = { endpoint: 'https://push.example/a', expirationTime: null, keys: { p256dh: 'P', auth: 'A' } }
 const req = (method: string, body: unknown) =>
   new Request('http://localhost/api/push/subscribe', { method, body: JSON.stringify(body), headers: { 'content-type': 'application/json', 'user-agent': 'UA' } })

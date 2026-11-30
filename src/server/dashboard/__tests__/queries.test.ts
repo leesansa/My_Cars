@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { getDashboard } from '@/server/dashboard'
+import { getDashboard } from '../queries'
 import { seedReferenceData } from '@/server/db/seed'
 import { createTestDb } from '@/server/db/test-db'
 import { createVehicleFromOnboarding } from '@/server/vehicles/onboarding'

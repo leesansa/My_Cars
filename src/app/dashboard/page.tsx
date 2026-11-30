@@ -10,7 +10,7 @@ import { VehicleSummary } from '@/components/dashboard/VehicleSummary'
 import { toKstDate } from '@/lib/domain/dates'
 import { formatMonthDay } from '@/lib/format'
 import { getUserId } from '@/server/auth/session'
-import { getDashboard } from '@/server/dashboard'
+import { getDashboard } from '@/server/dashboard/queries'
 import { getDb } from '@/server/db/client'
 
 export const metadata: Metadata = { title: '정비 현황 대시보드 | 마이카노트' }
