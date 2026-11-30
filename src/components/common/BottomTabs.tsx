@@ -1,7 +1,7 @@
 // 모바일 하단 탭 (Figma 9:909). 데스크톱에서는 숨긴다(responsive.css).
 // 갈 곳이 하나뿐이면 탭이 의미 없어서 그리지 않는다 — 지도 · 설정 등 페이지가 생기면 자동으로 나타남
 import Link from 'next/link'
-import { NAV_ITEMS, type NavKey } from './nav'
+import { NAV_ITEMS, type NavKey } from '@/lib/navigation'
 
 export function BottomTabs({ active }: { active?: NavKey }) {
   if (NAV_ITEMS.length < 2) return null

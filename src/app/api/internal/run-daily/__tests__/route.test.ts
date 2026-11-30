@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const runDaily = vi.fn(async () => ({ startedAt: '2026-11-27T00:00:00.000Z', processed: 0 }))
 vi.mock('@/server/jobs/daily', () => ({ runDaily: () => runDaily() }))
 
-const { POST } = await import('./route')
+const { POST } = await import('../route')
 const call = (auth?: string) =>
   POST(new Request('http://localhost/api/internal/run-daily', { method: 'POST', headers: auth ? { authorization: auth } : {} }))
 

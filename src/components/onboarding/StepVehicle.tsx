@@ -1,10 +1,10 @@
 // 1단계: 차량 등록 (Figma 7:144)
 import { FUEL_TYPES, type FuelType, type IsoDate } from '@/lib/domain/types'
 import { FUEL_LABELS } from '@/lib/format'
-import type { FieldErrors } from '@/lib/validation/onboarding'
+import type { FieldErrors } from '@/lib/onboarding/schema'
 import type { VehicleModelOption } from '@/types'
 import { Field, SelectInput, UnitInput } from './Field'
-import { OTHER_MAKER, type WizardState, withCommas } from './form'
+import { OTHER_MAKER, type WizardState, withCommas } from '@/lib/onboarding/form'
 
 // 국산 제조사를 먼저 (설계 6.4), 나머지는 가나다순
 const MAKER_ORDER = ['현대', '기아', '제네시스', '쉐보레', '르노코리아', 'KGM']

@@ -1,9 +1,9 @@
 // 2단계: 주행 습관 — 계산기 또는 직접 입력 (Figma 7:443 · 7:723, 설계 4.1 다)
 import { isValidDailyKm, monthlyFromDaily } from '@/lib/domain/odometer'
 import { formatKm } from '@/lib/format'
-import type { FieldErrors } from '@/lib/validation/onboarding'
+import type { FieldErrors } from '@/lib/onboarding/schema'
 import { Field, SelectInput, UnitInput } from './Field'
-import { dailyKmOf, type WizardState } from './form'
+import { dailyKmOf, type WizardState } from '@/lib/onboarding/form'
 
 export function StepHabit({ state, set, errors }: { state: WizardState; set: (patch: Partial<WizardState>) => void; errors: FieldErrors }) {
   const daily = dailyKmOf(state)

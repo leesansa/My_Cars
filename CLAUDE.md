@@ -19,28 +19,46 @@ npm run typecheck  # tsc --noEmit
 npm test           # vitest (DB 테스트는 PGlite, 접속 정보 필요 없음)
 npm run build      # next build
 npm run db:generate  # 스키마 → 마이그레이션 SQL (drizzle-kit generate)
+npm run db:seed    # 차종 · 규칙 · 계절 시드 (멱등. 로컬은 .env.development.local 의 Neon dev 브랜치)
 ```
 
-- 배포는 명령이 아니라 Git 연동이다: main push → 운영, PR → 프리뷰(+ Neon 프리뷰 DB 브랜치). Vercel 은 `vercel-build`(마이그레이션 → `next build`)로 빌드한다.
+- 배포는 명령이 아니라 Git 연동이다: main push → 운영, PR → 프리뷰(+ Neon 프리뷰 DB 브랜치). Vercel 은 `vercel-build`(마이그레이션 → 시드 → `next build`)로 빌드한다.
 - 코드를 고치면 lint · typecheck · test · build 를 모두 통과시킨 뒤 끝낸다.
 
 ## 구조 (순정 Next.js App Router, Vercel Functions · Node.js 런타임)
 
+### 요청 흐름
+
 ```
-src/
-  app/              페이지 · route handler (app/api/*)
-  components/       common/(공용 부품), 화면별 폴더(dashboard/, onboarding/ …)
-  hooks/            클라이언트 훅
-  lib/              브라우저·서버 공용 유틸, domain/(순수 계산 로직)
-  server/           서버 전용: db/(schema.ts, client.ts, test-db.ts, migrations/, seeds/), auth/, jobs/, push/, external/, internal/, http.ts
-  styles/           전역 CSS
-  types/index.ts    화면·서버가 같이 쓰는 타입
-public/             정적 파일 (sw.js, manifest, 아이콘)
-vercel.json         Schedules(일일 작업) 설정
+화면  주소 → app/<경로>/page.tsx (서버 컴포넌트: requirePageUser() → server/<기능>/queries.ts 하나로 읽어 props 로)
+           → components/<화면>/*.tsx (그리기만)  +  hooks/use*.ts (입력 폼 같은 화면 상태)
+      저장 → app/<경로>/actions.ts (Server Action) → server/<기능>/*.ts → Neon
+API   app/api/*/route.ts (route() 로 감쌈, 오류는 HttpError → 한국어 JSON) → server/* → Neon
+계산  server/* 가 lib/domain(순수 계산)을 부르고, 화면 문구는 lib/<기능>/ (예: lib/dashboard/view.ts) 에서 만든다
 ```
 
-- `src/lib/domain` 은 DB · 네트워크 · 현재 시각에 의존하지 않는다. 오늘 날짜는 인자로 받는다. 테스트는 같은 폴더의 `__tests__/`.
-- `src/server` 는 서버 컴포넌트 · route handler · Server Action 에서만 import 한다. 클라이언트 컴포넌트에서 부르지 않는다.
+### 폴더 역할
+
+| 폴더 | 역할 | 규칙 |
+|---|---|---|
+| `src/app/` | 페이지 · Server Action(`actions.ts`) · route handler(`api/*/route.ts`) | 페이지는 로그인 확인 + 조회 함수 하나 + 조각 배치만. route 는 `route()`(`server/http.ts`)로 감싸고 오류는 `throw new HttpError(상태, '한국어')` |
+| `src/components/common/` | 여러 화면이 같이 쓰는 부품(헤더 · 하단 탭 · 푸터 · 상태 배지) | |
+| `src/components/<화면>/` | 화면 조각(`onboarding/`, `dashboard/` …) | 마크업 · 클래스만. 데이터 가공 · 상태 규칙을 넣지 않는다 |
+| `src/hooks/` | 클라이언트 화면 상태 훅(`useOnboardingForm`) | 규칙은 lib 순수 함수를 부르고, 훅은 상태 변경 · 포커스 이동만 |
+| `src/lib/domain/` | 정비 계산 순수 로직(추정 · 규칙 엔진 · 보정 · 계절 · 알림 후보) | DB · 네트워크 · 현재 시각에 의존하지 않는다. 오늘 날짜는 인자로 |
+| `src/lib/<기능>/` | 화면 · 서버 공용 순수 함수(`onboarding/` 검증 스키마 · 폼 변환, `dashboard/` 표시 문구) | React · DB 를 import 하지 않는다 |
+| `src/lib/*.ts` | 표시 형식(`format.ts`), 화면 구조 상수(`navigation.ts`) | |
+| `src/server/<기능>/` | 기능별 서버 코드(`vehicles/`, `dashboard/`, `push/`, `jobs/`). 조회는 `queries.ts` | 함수는 `db` 를 첫 인자로, 사용자 데이터는 `userId` 로 범위를 좁힌다 |
+| `src/server/auth/` | Auth.js 설정 · 세션 헬퍼 · `errors.ts` | route 는 `requireUserId()`(→ 401), 페이지 · 액션은 `requirePageUser()`(→ /login) |
+| `src/server/db/` | 스키마 · 연결 · 마이그레이션 · 시드(`seeds/`, `seed.ts`) · 테스트 DB | 아래 "DB" 절 |
+| `src/server/http.ts` | route 공용: `HttpError` · `route()` · `readJson` · `requireJobToken` | |
+| `src/types/index.ts` | 화면과 서버가 같이 쓰는 타입(`ItemView`, `DashboardData` …) | 클라이언트 컴포넌트는 서버 타입을 여기서 가져온다 |
+| `src/styles/` | 전역 CSS | 아래 "스타일 규칙" 절 |
+| `scripts/` | 도구: `db-seed.ts`, `figma/`(.fig 해독), `vapid-keys.mjs` | 배포 코드가 아니다 |
+
+- 테스트는 대상 파일과 같은 폴더의 `__tests__/` 에 둔다(`app/` 아래도 밑줄 폴더라 라우트가 생기지 않는다). DB 가 필요하면 PGlite(`createTestDb`).
+- `src/server` 는 서버 컴포넌트 · route handler · Server Action 에서만 import 한다. 클라이언트 컴포넌트에서 부르지 않는다(타입은 `src/types`).
+- 새 기능 순서: `lib/domain`(계산) → `server/<기능>`(저장 · 조회 + PGlite 테스트) → `lib/<기능>`(검증 · 표시 문구) → `app` 페이지 · 액션 → `components` · `hooks`.
 - 상태가 필요한 컴포넌트만 `'use client'`.
 - Edge 런타임은 쓰지 않는다(Neon 드라이버 · `web-push` 가 Node API 를 씀). route 에 `runtime = 'edge'` 를 넣지 않는다.
 - 비밀값 · 설정은 `process.env` 로 읽는다. 서버 함수는 테스트를 위해 `db` 를 첫 인자로 받는다(`upsertSubscription(db, …)`).
@@ -59,7 +77,7 @@ vercel.json         Schedules(일일 작업) 설정
 - Figma 디자인이 오기 전까지 화면은 **기능 우선 기본 화면**으로 만든다: 의미 있는 HTML 구조, 접근성(라벨 · 포커스 · 텍스트 배지), 동작과 데이터 연결, 상태(로딩 · 빈 상태 · 오류)까지. 스타일은 `variables.css` 토큰을 쓴 최소한(읽을 수 있는 간격 · 정렬)만.
 - 컴포넌트는 나중에 디자인을 입히기 쉽게 나눈다: 데이터 · 로직(서버 컴포넌트, 훅, `src/lib`)과 보이는 부분(마크업 · 클래스)을 분리하고, 클래스 이름은 `화면__요소` 규칙을 지킨다.
 - 사용자가 Figma 링크를 주면 그때 디자인을 적용한다:
-  1. Figma MCP 로 해당 프레임을 읽는다 (design-to-code 스킬을 먼저 불러옴, `get_design_context` · `get_screenshot`).
+  1. 해당 프레임을 읽는다. Figma MCP(design-to-code 스킬을 먼저 불러옴, `get_design_context` · `get_screenshot`)는 Starter 플랜 호출 한도가 작으므로, 사용자가 준 `.fig` 사본(`design/mycar.fig`, 커밋 안 함)을 `node scripts/figma/dump.mjs <노드id>`(값) · `svg.mjs <노드id> <파일>`(아이콘) · `dump.mjs --vars`(변수)로 읽는 것을 기본으로 한다. 프레임 id 는 계획 문서(`docs/superpowers/plans/`)에 적는다.
   2. 색 · 글꼴 · 간격 · 모서리 값은 `variables.css` 토큰으로 옮기고, 화면별 CSS 는 `src/styles/` 의 해당 파일에 쓴다. Figma 가 만든 코드를 그대로 붙이지 않고 이 프로젝트 구조 · 규칙에 맞춘다.
   3. 기능 · 데이터 흐름은 바꾸지 않는다. 디자인에 없는 상태(오류 · 빈 상태 등)는 같은 토큰으로 맞춰 만들고 사용자에게 알린다.
   4. 데스크탑 · 모바일을 Figma 와 나란히 비교해 확인한다.

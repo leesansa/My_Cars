@@ -6,9 +6,9 @@ import { applicableRules, evaluateVehicle } from '@/lib/domain/rules'
 import type { IsoDate, ItemStatus } from '@/lib/domain/types'
 import { FUEL_LABELS } from '@/lib/format'
 import type { DashboardData } from '@/types'
-import type { Db } from './db/client'
-import { maintenanceItems, maintenanceRecords, maintenanceRules, odometerReadings, vehicleModels } from './db/schema'
-import { getUserVehicle } from './vehicles/queries'
+import type { Db } from '@/server/db/client'
+import { maintenanceItems, maintenanceRecords, maintenanceRules, odometerReadings, vehicleModels } from '@/server/db/schema'
+import { getUserVehicle } from '@/server/vehicles/queries'
 
 const SEVERITY: Record<ItemStatus, number> = { OVERDUE: 0, DUE_SOON: 1, OK: 2, UNKNOWN: 3 }
 
