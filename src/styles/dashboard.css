@@ -1,0 +1,354 @@
+/* 정비 현황 대시보드 (Figma 9:90). 모바일 390 기준, 데스크톱 조정은 responsive.css */
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.dashboard__main {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 15px;
+  padding: 19px 0 15px;
+}
+
+.dashboard__title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dashboard__title {
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.8px;
+  color: var(--c-ink);
+}
+
+.dashboard__date {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-sub);
+}
+
+/* ── 차량 카드 ── */
+.dashboard__car {
+  display: grid;
+  grid-template-areas: 'name' 'odo' 'stats';
+  padding: 13px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0c2040 8%, #142f5b 70%, #1c4783 100%);
+  color: var(--c-paper);
+}
+
+.dashboard__car-main {
+  display: contents; /* 모바일은 이름 → 주행거리 → 일/월 평균 순서로 */
+}
+
+.dashboard__car-name {
+  grid-area: name;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.dashboard__car-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border: 1px solid rgb(155 192 255 / 26%);
+  border-radius: 8px;
+  background: rgb(133 183 255 / 13%);
+  color: var(--c-light);
+  --icon: 19px;
+}
+
+.dashboard__car-title {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.4px;
+}
+
+.dashboard__car-sub {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--c-light);
+}
+
+.dashboard__car-stats {
+  grid-area: stats;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+
+.dashboard__car-stats > div {
+  display: grid;
+  gap: 1px;
+  padding: 4px 7px;
+  border: 1px solid rgb(158 185 231 / 22%);
+  border-radius: 9px;
+  background: rgb(255 255 255 / 5%);
+}
+
+.dashboard__car-stats dt {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cfdef7;
+}
+
+.dashboard__car-stats dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dashboard__car-odo {
+  grid-area: odo;
+  display: grid;
+  gap: 3px;
+  margin: 11px 0;
+  padding: 10px 0;
+  border-block: 1px solid rgb(158 185 231 / 28%);
+}
+
+.dashboard__car-odo-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-light);
+}
+
+.dashboard__car-odo-value {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -1.4px;
+}
+
+.dashboard__car-odo-value small {
+  font-size: 15px;
+  letter-spacing: 0;
+}
+
+.dashboard__car-odo-note {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--c-light);
+}
+
+/* ── 구역 제목 ── */
+.dashboard__section {
+  display: grid;
+  gap: 10px;
+}
+
+.dashboard__heading {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.4px;
+  color: var(--c-ink);
+}
+
+/* ── 먼저 확인할 정비 ── */
+.dashboard__attention {
+  display: grid;
+  gap: 10px;
+}
+
+.dashboard__alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+  border: 1px solid;
+  border-radius: 12px;
+}
+
+.dashboard__alert.is-over {
+  border-color: #f1c8cc;
+  background: var(--c-over-bg);
+  color: var(--c-over);
+}
+
+.dashboard__alert.is-soon {
+  border-color: #eed4a7;
+  background: var(--c-soon-bg);
+  color: var(--c-soon);
+}
+
+.dashboard__alert-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 66%);
+  --icon: 18px;
+}
+
+.dashboard__alert-text {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+.dashboard__alert .status-badge {
+  padding: 2px 6px;
+  background: rgb(255 255 255 / 74%);
+}
+
+.dashboard__alert-name {
+  font-size: 15px;
+  line-height: 1.58;
+  color: var(--c-ink);
+}
+
+.dashboard__alert-summary {
+  font-size: 12px;
+  color: var(--c-sub);
+}
+
+/* ── 전체 정비 항목 ── */
+.dashboard__panel {
+  display: grid;
+  gap: 6px;
+  padding: 10px 9px 8px;
+  border: 1px solid var(--c-line);
+  border-radius: 14px;
+  background: var(--c-paper);
+}
+
+.dashboard__panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1px;
+}
+
+.dashboard__count {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-sub);
+}
+
+.dashboard__columns {
+  display: none; /* 모바일은 카드형이라 열 제목이 없다 */
+}
+
+.dashboard__item {
+  display: grid;
+  grid-template-areas: 'name status' 'progress due';
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 8px 2px;
+  border-bottom: 1px solid #e8eef6;
+}
+
+.dashboard__item:last-child {
+  border-bottom: 0;
+}
+
+.dashboard__item-name {
+  grid-area: name;
+  display: grid;
+  justify-items: start;
+  gap: 1px;
+}
+
+.dashboard__item-name b {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--c-ink);
+}
+
+.dashboard__item-name > span:not(.dashboard__guess) {
+  font-size: 11px;
+  color: var(--c-sub);
+}
+
+.dashboard__guess {
+  margin-top: 2px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--c-guess-bg);
+  font-size: 11px;
+  color: var(--c-guess);
+}
+
+.dashboard__item-status {
+  grid-area: status;
+  justify-self: end;
+}
+
+.dashboard__item-progress {
+  grid-area: progress;
+  display: grid;
+  gap: 5px;
+  max-width: 145px;
+  font-size: 11px;
+  color: var(--c-sub);
+}
+
+.dashboard__bar {
+  height: 5px;
+  border-radius: 8px;
+  background: linear-gradient(var(--bar) 0 0) left / var(--progress) 100% no-repeat, var(--c-track);
+}
+
+.dashboard__bar.is-ok { --bar: var(--c-ok-bar); }
+.dashboard__bar.is-soon { --bar: var(--c-soon-bar); }
+.dashboard__bar.is-over { --bar: var(--c-over-bar); }
+
+.dashboard__item-due {
+  grid-area: due;
+  display: grid;
+  gap: 1px;
+  min-width: 58px;
+}
+
+.dashboard__item-due b {
+  font-size: 13px;
+  color: var(--c-ink);
+}
+
+.dashboard__item-due span:not(.sr-only) {
+  font-size: 11px;
+  color: var(--c-sub);
+}
+
+.dashboard__footnote {
+  font-size: 12px;
+  color: var(--c-sub);
+}
+
+/* ── 로딩 · 오류 (Figma 에 없음) ── */
+.dashboard__skeleton {
+  border-radius: 14px;
+  background: var(--c-track);
+  animation: dashboard-pulse 1.2s ease-in-out infinite alternate;
+}
+
+.dashboard__skeleton.is-title { width: 40%; height: 32px; }
+.dashboard__skeleton.is-car { height: 220px; }
+.dashboard__skeleton.is-list { height: 420px; }
+
+@keyframes dashboard-pulse {
+  to { opacity: 0.5; }
+}
+
+.dashboard__error {
+  justify-items: start;
+  gap: 12px;
+  padding-top: 48px;
+  color: var(--c-sub);
+}
