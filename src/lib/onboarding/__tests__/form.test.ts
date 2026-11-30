@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseOnboarding } from '@/lib/onboarding/schema'
-import { dailyKmOf, initialState, OTHER_MAKER, stepOfField, toInput, toNumber, withCommas } from '../form'
+import { clearTouchedErrors, dailyKmOf, initialState, OTHER_MAKER, stepErrors, stepOfField, toInput, toNumber, withCommas } from '../form'
 
 const TODAY = '2026-11-26'
 const filled = () => ({
@@ -36,6 +36,21 @@ describe('온보딩 화면 상태 → 입력', () => {
   it('"기타"는 모델 id 대신 이름', () => {
     const input = toInput({ ...filled(), maker: OTHER_MAKER, customModelName: '포니' }, [])
     expect(input).toMatchObject({ vehicleModelId: null, customModelName: '포니' })
+  })
+
+  it('고친 칸의 오류만 지운다 (차종 칸은 모델 오류도, 기록은 전부, 주행 습관 칸은 일 평균 오류)', () => {
+    const errors = { maker: 'a', vehicleModelId: 'b', odometerKm: 'c', dailyKm: 'd', 'records.0.km': 'e', 'records.1.month': 'f' }
+    expect(clearTouchedErrors(errors, ['odometerKm'])).toEqual({ maker: 'a', vehicleModelId: 'b', dailyKm: 'd', 'records.0.km': 'e', 'records.1.month': 'f' })
+    expect(Object.keys(clearTouchedErrors(errors, ['maker']))).not.toContain('vehicleModelId')
+    expect(Object.keys(clearTouchedErrors(errors, ['records']))).toEqual(['maker', 'vehicleModelId', 'odometerKm', 'dailyKm'])
+    expect(Object.keys(clearTouchedErrors(errors, ['commuteOneWayKm']))).not.toContain('dailyKm')
+  })
+
+  it('단계별 오류: 그 단계 칸의 오류만', () => {
+    const s = { ...filled(), odometerKm: '', weekendTotalKm: '' }
+    expect(Object.keys(stepErrors(s, [], TODAY, 1))).toEqual(['odometerKm'])
+    expect(Object.keys(stepErrors(s, [], TODAY, 2))).toEqual(['dailyKm'])
+    expect(stepErrors(filled(), [], TODAY, 1)).toEqual({})
   })
 
   it('오류 경로의 단계', () => {
