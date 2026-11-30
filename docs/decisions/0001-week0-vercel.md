@@ -1,7 +1,7 @@
 # 0001. 0주차 결과 (Vercel 버전)
 
 - 날짜: 2026-11-27
-- 상태: 확정 (main 보호 · 로컬 dev 브랜치는 아래 "남은 확인")
+- 상태: 확정 (로컬 dev 브랜치는 아래 "남은 확인")
 - 관련: 설계 `docs/superpowers/specs/2026-11-27-car-care-design-vercel.md` 15장 · 16장, 계획 `docs/superpowers/plans/2026-11-27-plan1-foundation-vercel.md`
 
 ## 결론
@@ -53,7 +53,7 @@
 
 - [x] 스모크 첫 실행: 2026-11-28 `d8359da` 운영 배포에서 Smoke 성공 (Actions run 46104078060). 프리뷰 배포 이벤트는 조건에서 걸러져 skipped 로 남는 것이 정상
 - [x] Schedules 자동 실행: 2026-11-30 09:06:51 KST `invokeSource: scheduled` succeeded (`vercel schedules executions list run-daily` 는 최근 24시간만 보여 줌)
-- [ ] GitHub main 브랜치 보호 (PR 필수 + `check` 필수) — 켜면 main 직접 push 대신 PR 로 병합
+- [x] GitHub main 브랜치 보호: 켜져 있음(2026-11-30 확인, main 직접 push 거절됨). 이제 PR 로만 병합
 - [ ] Neon `dev` 브랜치 + `.env.development.local` 채우기, 로컬 로그인 확인
 
 ## 다시 검토할 때
