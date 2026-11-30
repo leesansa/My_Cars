@@ -9,8 +9,9 @@ const timestamptz = (name: string) => timestamp(name, { withTimezone: true, mode
 const createdAt = (name = 'created_at') => timestamptz(name).notNull().defaultNow()
 const day = (name: string) => date(name, { mode: 'string' })
 
-export const FUEL_TYPES = ['GASOLINE', 'DIESEL', 'LPG', 'HYBRID', 'EV'] as const
-export type FuelType = (typeof FUEL_TYPES)[number]
+// 연료 타입은 도메인(src/lib/domain/types.ts)이 원본. drizzle-kit 이 읽을 수 있게 상대 경로로 가져온다
+import { FUEL_TYPES } from '../../lib/domain/types'
+export { FUEL_TYPES, type FuelType } from '../../lib/domain/types'
 
 export const fuelType = pgEnum('fuel_type', FUEL_TYPES)
 export const odometerSource = pgEnum('odometer_source', ['ONBOARDING', 'MANUAL', 'MAINTENANCE'])
