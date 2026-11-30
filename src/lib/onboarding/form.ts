@@ -1,7 +1,7 @@
 // 온보딩 화면 상태 → 서버 입력(OnboardingInput 모양)으로 바꾸는 순수 함수들
 import { dailyFromMonthly, dailyKmFromCalculator } from '@/lib/domain/odometer'
 import type { FuelType, IsoDate } from '@/lib/domain/types'
-import { ONBOARDING_RECORD_ITEMS } from '@/lib/validation/onboarding'
+import { type FieldErrors, ONBOARDING_RECORD_ITEMS, parseOnboarding } from './schema'
 
 export type RecordCode = (typeof ONBOARDING_RECORD_ITEMS)[number]
 export const OTHER_MAKER = '기타'
@@ -88,4 +88,20 @@ export function stepOfField(path: string): 1 | 2 | 3 {
   if (path === 'dailyKm') return 2
   if (path.startsWith('records')) return 3
   return 1
+}
+
+/** 고친 칸의 오류는 바로 지운다 (차종 칸은 모델 오류도, 기록은 기록 오류 전부, 주행 습관 칸은 일 평균 오류) */
+export function clearTouchedErrors(errors: FieldErrors, touched: string[]): FieldErrors {
+  return Object.fromEntries(Object.entries(errors).filter(([k]) =>
+    !touched.includes(k)
+    && !(k === 'vehicleModelId' && touched.some((t) => ['maker', 'customModelName'].includes(t)))
+    && !(k.startsWith('records') && touched.includes('records'))
+    && !(k === 'dailyKm' && touched.some((t) => /commute|weekend|direct|habit/.test(t)))))
+}
+
+/** 단계를 넘기기 전 검사: 같은 검증 규칙(parseOnboarding)을 돌려 그 단계 칸의 오류만 */
+export function stepErrors(s: WizardState, recordCodes: readonly RecordCode[], today: IsoDate, step: 1 | 2 | 3): FieldErrors {
+  const r = parseOnboarding(toInput(s, recordCodes), today)
+  if (r.ok) return {}
+  return Object.fromEntries(Object.entries(r.fieldErrors).filter(([k]) => stepOfField(k) === step))
 }

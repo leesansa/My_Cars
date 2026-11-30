@@ -5,7 +5,7 @@ const execute = vi.fn(async () => ({ rows: [] }))
 const getDb = vi.fn(() => ({ execute }))
 vi.mock('@/server/db/client', () => ({ getDb: () => getDb() }))
 
-const { GET } = await import('./route')
+const { GET } = await import('../route')
 const call = (query = '', auth?: string) =>
   GET(new Request(`http://localhost/api/health${query}`, { headers: auth ? { authorization: auth } : {} }))
 

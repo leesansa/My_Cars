@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ONBOARDING_RECORD_ITEMS, onboardingSchema, parseOnboarding } from '../onboarding'
+import { ONBOARDING_RECORD_ITEMS, onboardingSchema, parseOnboarding } from '../schema'
 
 const TODAY = '2026-11-26'
 const ok = {

@@ -9,15 +9,14 @@ import { ItemList } from '@/components/dashboard/ItemList'
 import { VehicleSummary } from '@/components/dashboard/VehicleSummary'
 import { toKstDate } from '@/lib/domain/dates'
 import { formatMonthDay } from '@/lib/format'
-import { getUserId } from '@/server/auth/session'
-import { getDashboard } from '@/server/dashboard'
+import { requirePageUser } from '@/server/auth/session'
+import { getDashboard } from '@/server/dashboard/queries'
 import { getDb } from '@/server/db/client'
 
 export const metadata: Metadata = { title: '정비 현황 대시보드 | 마이카노트' }
 
 export default async function DashboardPage() {
-  const userId = await getUserId()
-  if (!userId) redirect('/login')
+  const userId = await requirePageUser()
   const data = await getDashboard(getDb(), userId, toKstDate(new Date()))
   if (!data) redirect('/onboarding')
 
