@@ -35,3 +35,210 @@
     padding: 18px 0;
   }
 }
+
+/* ── 온보딩 데스크톱 (Figma 7:91: 카드 1120, 왼쪽 패널 320) ── */
+@media (min-width: 900px) {
+  .onboarding__main {
+    padding: 44px var(--page-pad);
+  }
+
+  .onboarding__card {
+    flex-direction: row;
+    min-height: 685px;
+    border-radius: 24px;
+  }
+
+  .onboarding__tabs-wrap {
+    display: none;
+  }
+
+  .onboarding__aside {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 29px;
+    width: 320px;
+    padding: 36px 25px 26px;
+    border-radius: 23px 0 0 23px;
+    background: linear-gradient(160deg, #0c2040 4%, #112b54 64%, #1c4783 100%);
+    color: var(--c-light);
+  }
+
+  .onboarding__aside-title {
+    padding: 0 11px;
+    font-size: 25px;
+    line-height: 1.35;
+    letter-spacing: -0.8px;
+    color: var(--c-paper);
+  }
+
+  .onboarding__aside-lead {
+    margin-top: -24px;
+    padding: 0 11px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .onboarding__steps {
+    display: grid;
+    gap: 8px;
+  }
+
+  .onboarding__steps .onboarding__step {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 62px;
+    padding: 9px 10px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+  }
+
+  .onboarding__steps .onboarding__step.is-on {
+    border-color: rgb(149 185 241 / 38%);
+    background: rgb(255 255 255 / 8%);
+  }
+
+  .onboarding__steps .onboarding__step-num {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 7%);
+    font-size: 13px;
+    font-weight: 700;
+    --icon: 15px;
+  }
+
+  .onboarding__steps .is-on .onboarding__step-num {
+    background: var(--c-sky);
+    color: var(--c-navy);
+  }
+
+  .onboarding__steps .is-done .onboarding__step-num {
+    background: #284b7f;
+    color: var(--c-sky);
+  }
+
+  .onboarding__step-text {
+    display: grid;
+    gap: 2px;
+    font-size: 14px;
+  }
+
+  .onboarding__steps .is-on b {
+    color: var(--c-paper);
+  }
+
+  .onboarding__step-text small {
+    font-size: 12px;
+    color: #b9cbeb;
+  }
+
+  .onboarding__step-state {
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .onboarding__car {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: auto;
+    padding: 12px;
+    border: 1px solid rgb(129 166 220 / 34%);
+    border-radius: 12px;
+    background: #183864;
+  }
+
+  .onboarding__car-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #284b7f;
+    --icon: 20px;
+  }
+
+  .onboarding__car b {
+    display: block;
+    font-size: 13px;
+    color: var(--c-paper);
+  }
+
+  .onboarding__car small {
+    font-size: 12px;
+    color: #cfe1ff;
+  }
+
+  .onboarding__body {
+    padding: 35px 42px 25px;
+  }
+
+  .onboarding__eyebrow {
+    font-size: 13px;
+  }
+
+  .onboarding__title {
+    font-size: 32px;
+    letter-spacing: -1.1px;
+  }
+
+  .onboarding__lead {
+    font-size: 14px;
+  }
+
+  .onboarding__fields {
+    gap: 18px;
+    padding: 24px 0;
+  }
+
+  .onboarding__grid {
+    gap: 14px 16px;
+  }
+
+  .onboarding__grid.is-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .onboarding__grid.is-three .is-wide {
+    grid-column: auto;
+  }
+
+  .onboarding__label {
+    font-size: 14px;
+  }
+
+  .onboarding__input {
+    padding: 0 11px;
+    font-size: 15px;
+  }
+
+  .onboarding__subhead {
+    font-size: 16px;
+  }
+
+  .onboarding__choice {
+    font-size: 14px;
+  }
+
+  .onboarding__result-title {
+    font-size: 13px;
+  }
+
+  .onboarding__result-row dt {
+    font-size: 12px;
+  }
+
+  .onboarding__result-row dd {
+    font-size: 23px;
+  }
+
+  .onboarding__record .onboarding__label {
+    font-size: 13px;
+  }
+}

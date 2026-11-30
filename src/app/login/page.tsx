@@ -31,7 +31,7 @@ export default async function LoginPage() {
           <form
             action={async () => {
               'use server'
-              await signIn('kakao', { redirectTo: '/' })
+              await signIn('kakao', { redirectTo: '/dashboard' })
             }}
           >
             <button className="login__btn login__btn--kakao" type="submit">
@@ -41,7 +41,7 @@ export default async function LoginPage() {
           <form
             action={async () => {
               'use server'
-              await signIn('google', { redirectTo: '/' })
+              await signIn('google', { redirectTo: '/dashboard' })
             }}
           >
             <button className="login__btn login__btn--google" type="submit">

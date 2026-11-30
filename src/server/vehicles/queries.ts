@@ -1,18 +1,10 @@
 // 차량 · 차종 조회. 사용자 데이터는 항상 user_id 로 범위를 좁힌다 (설계 12장)
 import { asc, eq } from 'drizzle-orm'
-import type { FuelType } from '@/lib/domain/types'
 import type { Db } from '@/server/db/client'
 import { vehicleModels, vehicles } from '@/server/db/schema'
+import type { VehicleModelOption } from '@/types'
 
-export interface VehicleModelOption {
-  id: string
-  maker: string
-  name: string
-  generation: string | null
-  yearFrom: number
-  yearTo: number | null
-  fuelTypes: FuelType[]
-}
+export type { VehicleModelOption }
 
 export type VehicleRow = typeof vehicles.$inferSelect
 

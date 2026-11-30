@@ -64,6 +64,14 @@ describe('parseOnboarding', () => {
     expect(r.fieldErrors.dailyKm).toMatch(/1~500/)
     expect(r.fieldErrors['records.0.km']).toBeTruthy()
   })
+  it('빈 1단계: 숫자칸은 한국어 문구, 모델 미선택도 다른 오류와 함께 나온다', () => {
+    const empty = { ...ok, vehicleModelId: null, customModelName: null, modelYear: Number.NaN, odometerKm: Number.NaN }
+    const r = parseOnboarding(empty, TODAY)
+    expect(r.ok).toBe(false)
+    if (r.ok) return
+    expect(r.fieldErrors).toMatchObject({ modelYear: '연식을 골라 주세요', odometerKm: '계기판 주행거리를 입력해 주세요', vehicleModelId: expect.any(String) })
+    expect(Object.values(r.fieldErrors).join()).not.toMatch(/[a-zA-Z]{4,}/)
+  })
   it('온보딩 기록 항목은 엔진오일 · 타이어 · 브레이크액 · 배터리', () => {
     expect(ONBOARDING_RECORD_ITEMS).toEqual(['ENGINE_OIL', 'TIRE_REPLACE', 'BRAKE_FLUID', 'BATTERY_12V'])
   })
