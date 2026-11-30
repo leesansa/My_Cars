@@ -1,0 +1,61 @@
+// 3단계: 최근 정비 (선택) — 항목마다 "기억 안 남 / 기록 입력" (Figma 7:990, 설계 5.3)
+import type { IsoDate } from '@/lib/domain/types'
+import type { FieldErrors } from '@/lib/validation/onboarding'
+import { Field, UnitInput } from './Field'
+import { RECORD_LABELS, type RecordCode, type WizardState, withCommas } from './form'
+
+export function StepRecords({ state, set, codes, today, errors }: {
+  state: WizardState
+  set: (patch: Partial<WizardState>) => void
+  codes: readonly RecordCode[]
+  today: IsoDate
+  errors: FieldErrors
+}) {
+  const update = (code: RecordCode, patch: Partial<WizardState['records'][RecordCode]>) =>
+    set({ records: { ...state.records, [code]: { ...state.records[code], ...patch } } })
+  // 서버 오류 경로는 "제출한 기록 순서"(records.0 …) — 입력을 고른 항목만 순서대로 들어간다
+  const submitted = codes.filter((c) => state.records[c].mode === 'input')
+  const errorOf = (code: RecordCode, field: string) => {
+    const i = submitted.indexOf(code)
+    return i < 0 ? undefined : errors[`records.${i}.${field}`]
+  }
+
+  return (
+    <ul className="onboarding__records">
+      {codes.map((code) => {
+        const r = state.records[code]
+        const on = r.mode === 'input'
+        return (
+          <li key={code} className={`onboarding__record${on ? ' is-on' : ''}`}>
+            <fieldset className="onboarding__record-head">
+              <legend className="onboarding__record-name">{RECORD_LABELS[code]}</legend>
+              <div className="onboarding__record-modes">
+                {([['none', '기억 안 남'], ['input', '기록 입력']] as const).map(([mode, label]) => (
+                  <label key={mode} className={`onboarding__record-mode${r.mode === mode ? ' is-on' : ''}`}>
+                    <input type="radio" name={`record-${code}`} checked={r.mode === mode} onChange={() => update(code, { mode })} />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            {on && (
+              <div className="onboarding__grid">
+                <Field id={`${code}-month`} label="마지막 교체 월" error={errorOf(code, 'month') ?? errorOf(code, 'itemCode')}>
+                  {(a) => (
+                    <span className="onboarding__control">
+                      <input {...a} className="onboarding__input" type="month" max={today.slice(0, 7)} value={r.month} onChange={(e) => update(code, { month: e.target.value })} />
+                      <span className="icon icon--calendar onboarding__unit" />
+                    </span>
+                  )}
+                </Field>
+                <Field id={`${code}-km`} label="교체 당시 주행거리" error={errorOf(code, 'km')}>
+                  {(a) => <UnitInput {...a} unit="km" value={withCommas(r.km)} placeholder="예: 32,000" onChange={(e) => update(code, { km: e.target.value })} />}
+                </Field>
+              </div>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
