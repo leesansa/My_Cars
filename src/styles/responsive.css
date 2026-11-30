@@ -4,9 +4,16 @@
     --page-pad: 24px;
   }
 
+  /* 브랜드 | 가운데 내비 | 오른쪽 (Figma 9:92) */
   .app-header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     min-height: 73px;
     padding: 0 max(var(--page-pad), (100% - var(--page-width)) / 2);
+  }
+
+  .app-header__context {
+    justify-self: end;
   }
 
   .app-header__brand {
@@ -240,5 +247,144 @@
 
   .onboarding__record .onboarding__label {
     font-size: 13px;
+  }
+}
+
+/* ── 대시보드 데스크톱 (Figma 9:91: 폭 1200) ── */
+@media (min-width: 900px) {
+  .dashboard__main {
+    gap: 21px;
+    padding: 32px 0 31px;
+  }
+
+  .dashboard__title {
+    font-size: 34px;
+    letter-spacing: -1.2px;
+  }
+
+  .dashboard__date {
+    font-size: 13px;
+  }
+
+  .dashboard__car {
+    grid-template-areas: 'main odo';
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    padding: 24px 26px;
+    border-radius: 22px;
+  }
+
+  .dashboard__car-main {
+    grid-area: main;
+    display: grid;
+    gap: 15px;
+  }
+
+  .dashboard__car-name,
+  .dashboard__car-stats {
+    grid-area: auto;
+  }
+
+  .dashboard__car-name {
+    gap: 11px;
+  }
+
+  .dashboard__car-icon {
+    width: 47px;
+    height: 47px;
+    border-radius: 12px;
+    --icon: 25px;
+  }
+
+  .dashboard__car-title {
+    font-size: 22px;
+  }
+
+  .dashboard__car-sub {
+    font-size: 13px;
+  }
+
+  .dashboard__car-stats {
+    display: flex;
+  }
+
+  .dashboard__car-stats > div {
+    padding: 7px 11px;
+  }
+
+  .dashboard__car-stats dd {
+    font-size: 16px;
+  }
+
+  .dashboard__car-odo {
+    align-content: center;
+    margin: 0;
+    padding: 0 24px;
+    border-block: 0;
+    border-left: 1px solid rgb(158 185 231 / 31%);
+  }
+
+  .dashboard__car-odo-label {
+    font-size: 13px;
+  }
+
+  .dashboard__car-odo-value {
+    font-size: 40px;
+  }
+
+  .dashboard__car-odo-value small {
+    font-size: 18px;
+  }
+
+  .dashboard__car-odo-note {
+    font-size: 12px;
+  }
+
+  .dashboard__heading {
+    font-size: 21px;
+  }
+
+  .dashboard__attention {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dashboard__panel {
+    gap: 9px;
+    padding: 15px 16px 10px;
+  }
+
+  .dashboard__count {
+    font-size: 12px;
+  }
+
+  /* 표: 정비 항목 / 상태 / 진행률 / 예상 도래일 (Figma 열 폭 418 · 174 · 286 · 204) */
+  .dashboard__columns,
+  .dashboard__item {
+    grid-template-areas: 'name status progress due';
+    grid-template-columns: minmax(0, 418fr) 174fr 286fr 204fr;
+    column-gap: 13px;
+  }
+
+  .dashboard__columns {
+    display: grid;
+    padding: 6px 8px;
+    border-radius: 7px;
+    background: var(--c-fog);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--c-sub);
+  }
+
+  .dashboard__item {
+    min-height: 60px;
+    padding: 6px 8px;
+  }
+
+  .dashboard__item-status {
+    justify-self: start;
+  }
+
+  .dashboard__item-progress {
+    max-width: none;
   }
 }
