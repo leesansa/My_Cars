@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // vitest --coverage 가 만드는 리포트 (gitignore 에도 있음)
+    "coverage/**",
   ]),
 ]);
 
