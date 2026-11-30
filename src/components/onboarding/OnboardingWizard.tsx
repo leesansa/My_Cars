@@ -1,12 +1,9 @@
 'use client'
-// 온보딩 3단계 상태 관리. 단계를 넘길 때 그 단계 필드만 같은 검증 규칙(parseOnboarding)으로 확인하고,
-// 마지막에 서버 액션으로 보낸다. 서버가 돌려준 오류는 그 필드가 있는 단계로 돌아가 보여 준다
-import { useState, useTransition } from 'react'
+// 온보딩 3단계 화면 (Figma 7:89). 상태 · 검증 · 제출은 useOnboardingForm, 여기는 그리기만
+import { useOnboardingForm } from '@/hooks/useOnboardingForm'
 import type { IsoDate } from '@/lib/domain/types'
-import { FUEL_LABELS } from '@/lib/format'
-import { type FieldErrors, ONBOARDING_RECORD_ITEMS, parseOnboarding } from '@/lib/onboarding/schema'
+import type { FieldErrors } from '@/lib/onboarding/schema'
 import type { VehicleModelOption } from '@/types'
-import { initialState, OTHER_MAKER, stepOfField, toInput, type WizardState } from '@/lib/onboarding/form'
 import { OnboardingAside, OnboardingSteps } from './OnboardingAside'
 import { StepHabit } from './StepHabit'
 import { StepRecords } from './StepRecords'
@@ -23,56 +20,8 @@ export function OnboardingWizard({ models, today, submit }: {
   today: IsoDate
   submit: (input: unknown) => Promise<{ fieldErrors: FieldErrors }>
 }) {
-  const [state, setState] = useState<WizardState>(() => initialState(today))
-  const [step, setStep] = useState<1 | 2 | 3>(1)
-  const [errors, setErrors] = useState<FieldErrors>({})
-  const [pending, startTransition] = useTransition()
-  const set = (patch: Partial<WizardState>) => {
-    setState((s) => ({ ...s, ...patch }))
-    // 고친 칸의 오류는 바로 지운다 (차종 관련 칸은 모델 오류도, 기록은 기록 오류 전부)
-    const touched = Object.keys(patch)
-    setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) =>
-      !touched.includes(k)
-      && !(k === 'vehicleModelId' && touched.some((t) => ['maker', 'customModelName'].includes(t)))
-      && !(k.startsWith('records') && touched.includes('records'))
-      && !(k === 'dailyKm' && touched.some((t) => /commute|weekend|direct|habit/.test(t))))))
-  }
-
-  // 엔진오일은 전기차에 없다 (서버도 규칙으로 다시 확인한다)
-  const recordCodes = ONBOARDING_RECORD_ITEMS.filter((c) => !(c === 'ENGINE_OIL' && state.fuelType === 'EV'))
-  const model = models.find((m) => m.id === state.vehicleModelId)
-  const name = state.maker === OTHER_MAKER ? state.customModelName.trim() : model?.name
-  const summary = step > 1 && name
-    ? { title: state.nickname.trim() || name, subtitle: [model?.generation, state.modelYear, state.fuelType && FUEL_LABELS[state.fuelType]].filter(Boolean).join(' · ') }
-    : null
-
-  function errorsFor(target: 1 | 2 | 3, input = toInput(state, recordCodes)): FieldErrors {
-    const r = parseOnboarding(input, today)
-    if (r.ok) return {}
-    return Object.fromEntries(Object.entries(r.fieldErrors).filter(([k]) => stepOfField(k) === target))
-  }
-
-  function goNext() {
-    const found = errorsFor(step)
-    setErrors(found)
-    if (Object.keys(found).length) return focusFirstError()
-    setStep((s) => (s < 3 ? ((s + 1) as 2 | 3) : s))
-    window.scrollTo({ top: 0 })
-  }
-
-  function finish(skipRecords: boolean) {
-    const input = toInput(state, skipRecords ? [] : recordCodes)
-    const found = skipRecords ? {} : errorsFor(3, input)
-    setErrors(found)
-    if (Object.keys(found).length) return focusFirstError()
-    startTransition(async () => {
-      const { fieldErrors } = await submit(input)
-      setErrors(fieldErrors)
-      const first = Math.min(...Object.keys(fieldErrors).map(stepOfField)) as 1 | 2 | 3
-      if (Number.isFinite(first)) setStep(first)
-      focusFirstError()
-    })
-  }
+  const { state, set, step, errors, pending, recordCodes, summary, goNext, goBack, finish } = useOnboardingForm({ models, today, submit })
+  const heading = HEADINGS[step]
 
   return (
     <div className="onboarding__card">
@@ -84,11 +33,11 @@ export function OnboardingWizard({ models, today, submit }: {
       <section className="onboarding__body" aria-labelledby="onboarding-title">
         <header className="onboarding__head">
           <p className="onboarding__eyebrow">
-            <span className={`icon icon--${HEADINGS[step].icon}`} />
-            {HEADINGS[step].eyebrow}
+            <span className={`icon icon--${heading.icon}`} />
+            {heading.eyebrow}
           </p>
-          <h1 className="onboarding__title" id="onboarding-title">{HEADINGS[step].title}</h1>
-          <p className="onboarding__lead">{HEADINGS[step].lead}</p>
+          <h1 className="onboarding__title" id="onboarding-title">{heading.title}</h1>
+          <p className="onboarding__lead">{heading.lead}</p>
         </header>
 
         <form
@@ -109,7 +58,7 @@ export function OnboardingWizard({ models, today, submit }: {
 
           <div className="onboarding__actions">
             {step > 1 && (
-              <button type="button" className="button button--secondary" onClick={() => { setErrors({}); setStep((s) => (s - 1) as 1 | 2) }} disabled={pending}>
+              <button type="button" className="button button--secondary" onClick={goBack} disabled={pending}>
                 <span className="icon icon--arrow-left" />
                 이전
               </button>
@@ -131,12 +80,3 @@ export function OnboardingWizard({ models, today, submit }: {
     </div>
   )
 }
-
-/** 화면이 다시 그려진 뒤 첫 오류 입력칸으로 포커스 */
-function focusFirstError() {
-  requestAnimationFrame(() => {
-    const el = document.querySelector<HTMLElement>('.onboarding__form [aria-invalid="true"]')
-    el?.focus()
-  })
-}
-
