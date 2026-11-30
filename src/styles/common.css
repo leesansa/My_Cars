@@ -1,0 +1,88 @@
+/* 여러 화면이 같이 쓰는 부품: 아이콘, 버튼, 페이지 폭, 접근성 도우미 */
+
+/* 아이콘: public/icons/ui/*.svg 를 마스크로 써서 글자색(currentColor)으로 칠한다. 크기는 --icon */
+.icon {
+  display: inline-block;
+  flex: none;
+  width: var(--icon, 16px);
+  height: var(--icon, 16px);
+  background-color: currentColor;
+  mask: var(--icon-url) center / contain no-repeat;
+}
+
+/* 화면에는 안 보이고 스크린 리더만 읽는 글자 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.page {
+  width: min(var(--page-width), 100% - var(--page-pad) * 2);
+  margin-inline: auto;
+}
+
+/* 버튼 (Figma 컴포넌트 "버튼 / 기본" · "버튼 / 보조") */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button--primary {
+  background: var(--c-primary);
+  color: var(--c-paper);
+  box-shadow: var(--shadow-button);
+}
+
+.button--secondary {
+  border-color: var(--c-line-strong);
+  background: var(--c-paper);
+  color: var(--c-ink);
+}
+
+.button--text {
+  min-height: auto;
+  padding: 0;
+  background: none;
+  color: var(--c-sub);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 아이콘 종류 (Figma 에서 scripts/figma/svg.mjs 로 뽑음) */
+.icon--arrow-left { --icon-url: url('/icons/ui/arrow-left.svg'); }
+.icon--arrow-right { --icon-url: url('/icons/ui/arrow-right.svg'); }
+.icon--bell { --icon-url: url('/icons/ui/bell.svg'); }
+.icon--brand { --icon-url: url('/icons/ui/brand.svg'); }
+.icon--calendar { --icon-url: url('/icons/ui/calendar.svg'); }
+.icon--car { --icon-url: url('/icons/ui/car.svg'); }
+.icon--check { --icon-url: url('/icons/ui/check.svg'); }
+.icon--chevron-down { --icon-url: url('/icons/ui/chevron-down.svg'); }
+.icon--chevron-right { --icon-url: url('/icons/ui/chevron-right.svg'); }
+.icon--clock { --icon-url: url('/icons/ui/clock.svg'); }
+.icon--gauge { --icon-url: url('/icons/ui/gauge.svg'); }
+.icon--gear { --icon-url: url('/icons/ui/gear.svg'); }
+.icon--grid { --icon-url: url('/icons/ui/grid.svg'); }
+.icon--info { --icon-url: url('/icons/ui/info.svg'); }
+.icon--news { --icon-url: url('/icons/ui/news.svg'); }
+.icon--pencil { --icon-url: url('/icons/ui/pencil.svg'); }
+.icon--pin { --icon-url: url('/icons/ui/pin.svg'); }
+.icon--snowflake { --icon-url: url('/icons/ui/snowflake.svg'); }
+.icon--tag { --icon-url: url('/icons/ui/tag.svg'); }
+.icon--warning { --icon-url: url('/icons/ui/warning.svg'); }
+.icon--wrench { --icon-url: url('/icons/ui/wrench.svg'); }
