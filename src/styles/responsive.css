@@ -1,0 +1,390 @@
+/* 넓은 화면 조정은 여기 한 곳에 모은다 (모바일 우선). 기준 폭: Figma 모바일 390 · 데스크톱 1440 */
+@media (min-width: 900px) {
+  :root {
+    --page-pad: 24px;
+  }
+
+  /* 브랜드 | 가운데 내비 | 오른쪽 (Figma 9:92) */
+  .app-header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    min-height: 73px;
+    padding: 0 max(var(--page-pad), (100% - var(--page-width)) / 2);
+  }
+
+  .app-header__context {
+    justify-self: end;
+  }
+
+  .app-header__brand {
+    gap: 10px;
+    font-size: 18px;
+  }
+
+  .app-header__mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .app-header__nav {
+    display: flex;
+  }
+
+  .bottom-tabs {
+    display: none;
+  }
+
+  .site-footer {
+    padding: 0 max(var(--page-pad), (100% - var(--page-width)) / 2);
+  }
+
+  .site-footer__inner {
+    padding: 18px 0;
+  }
+}
+
+/* ── 온보딩 데스크톱 (Figma 7:91: 카드 1120, 왼쪽 패널 320) ── */
+@media (min-width: 900px) {
+  .onboarding__main {
+    padding: 44px var(--page-pad);
+  }
+
+  .onboarding__card {
+    flex-direction: row;
+    min-height: 685px;
+    border-radius: 24px;
+  }
+
+  .onboarding__tabs-wrap {
+    display: none;
+  }
+
+  .onboarding__aside {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 29px;
+    width: 320px;
+    padding: 36px 25px 26px;
+    border-radius: 23px 0 0 23px;
+    background: linear-gradient(160deg, #0c2040 4%, #112b54 64%, #1c4783 100%);
+    color: var(--c-light);
+  }
+
+  .onboarding__aside-title {
+    padding: 0 11px;
+    font-size: 25px;
+    line-height: 1.35;
+    letter-spacing: -0.8px;
+    color: var(--c-paper);
+  }
+
+  .onboarding__aside-lead {
+    margin-top: -24px;
+    padding: 0 11px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .onboarding__steps {
+    display: grid;
+    gap: 8px;
+  }
+
+  .onboarding__steps .onboarding__step {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 62px;
+    padding: 9px 10px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+  }
+
+  .onboarding__steps .onboarding__step.is-on {
+    border-color: rgb(149 185 241 / 38%);
+    background: rgb(255 255 255 / 8%);
+  }
+
+  .onboarding__steps .onboarding__step-num {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 7%);
+    font-size: 13px;
+    font-weight: 700;
+    --icon: 15px;
+  }
+
+  .onboarding__steps .is-on .onboarding__step-num {
+    background: var(--c-sky);
+    color: var(--c-navy);
+  }
+
+  .onboarding__steps .is-done .onboarding__step-num {
+    background: #284b7f;
+    color: var(--c-sky);
+  }
+
+  .onboarding__step-text {
+    display: grid;
+    gap: 2px;
+    font-size: 14px;
+  }
+
+  .onboarding__steps .is-on b {
+    color: var(--c-paper);
+  }
+
+  .onboarding__step-text small {
+    font-size: 12px;
+    color: #b9cbeb;
+  }
+
+  .onboarding__step-state {
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .onboarding__car {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: auto;
+    padding: 12px;
+    border: 1px solid rgb(129 166 220 / 34%);
+    border-radius: 12px;
+    background: #183864;
+  }
+
+  .onboarding__car-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #284b7f;
+    --icon: 20px;
+  }
+
+  .onboarding__car b {
+    display: block;
+    font-size: 13px;
+    color: var(--c-paper);
+  }
+
+  .onboarding__car small {
+    font-size: 12px;
+    color: #cfe1ff;
+  }
+
+  .onboarding__body {
+    padding: 35px 42px 25px;
+  }
+
+  .onboarding__eyebrow {
+    font-size: 13px;
+  }
+
+  .onboarding__title {
+    font-size: 32px;
+    letter-spacing: -1.1px;
+  }
+
+  .onboarding__lead {
+    font-size: 14px;
+  }
+
+  .onboarding__fields {
+    gap: 18px;
+    padding: 24px 0;
+  }
+
+  .onboarding__grid {
+    gap: 14px 16px;
+  }
+
+  .onboarding__grid.is-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .onboarding__grid.is-three .is-wide {
+    grid-column: auto;
+  }
+
+  .onboarding__label {
+    font-size: 14px;
+  }
+
+  .onboarding__input {
+    padding: 0 11px;
+    font-size: 15px;
+  }
+
+  .onboarding__subhead {
+    font-size: 16px;
+  }
+
+  .onboarding__choice {
+    font-size: 14px;
+  }
+
+  .onboarding__result-title {
+    font-size: 13px;
+  }
+
+  .onboarding__result-row dt {
+    font-size: 12px;
+  }
+
+  .onboarding__result-row dd {
+    font-size: 23px;
+  }
+
+  .onboarding__record .onboarding__label {
+    font-size: 13px;
+  }
+}
+
+/* ── 대시보드 데스크톱 (Figma 9:91: 폭 1200) ── */
+@media (min-width: 900px) {
+  .dashboard__main {
+    gap: 21px;
+    padding: 32px 0 31px;
+  }
+
+  .dashboard__title {
+    font-size: 34px;
+    letter-spacing: -1.2px;
+  }
+
+  .dashboard__date {
+    font-size: 13px;
+  }
+
+  .dashboard__car {
+    grid-template-areas: 'main odo';
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    padding: 24px 26px;
+    border-radius: 22px;
+  }
+
+  .dashboard__car-main {
+    grid-area: main;
+    display: grid;
+    gap: 15px;
+  }
+
+  .dashboard__car-name,
+  .dashboard__car-stats {
+    grid-area: auto;
+  }
+
+  .dashboard__car-name {
+    gap: 11px;
+  }
+
+  .dashboard__car-icon {
+    width: 47px;
+    height: 47px;
+    border-radius: 12px;
+    --icon: 25px;
+  }
+
+  .dashboard__car-title {
+    font-size: 22px;
+  }
+
+  .dashboard__car-sub {
+    font-size: 13px;
+  }
+
+  .dashboard__car-stats {
+    display: flex;
+  }
+
+  .dashboard__car-stats > div {
+    padding: 7px 11px;
+  }
+
+  .dashboard__car-stats dd {
+    font-size: 16px;
+  }
+
+  .dashboard__car-odo {
+    align-content: center;
+    margin: 0;
+    padding: 0 24px;
+    border-block: 0;
+    border-left: 1px solid rgb(158 185 231 / 31%);
+  }
+
+  .dashboard__car-odo-label {
+    font-size: 13px;
+  }
+
+  .dashboard__car-odo-value {
+    font-size: 40px;
+  }
+
+  .dashboard__car-odo-value small {
+    font-size: 18px;
+  }
+
+  .dashboard__car-odo-note {
+    font-size: 12px;
+  }
+
+  .dashboard__heading {
+    font-size: 21px;
+  }
+
+  .dashboard__attention {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dashboard__panel {
+    gap: 9px;
+    padding: 15px 16px 10px;
+  }
+
+  .dashboard__count {
+    font-size: 12px;
+  }
+
+  /* 표: 정비 항목 / 상태 / 진행률 / 예상 도래일 (Figma 열 폭 418 · 174 · 286 · 204) */
+  .dashboard__columns,
+  .dashboard__item {
+    grid-template-areas: 'name status progress due';
+    grid-template-columns: minmax(0, 418fr) 174fr 286fr 204fr;
+    column-gap: 13px;
+  }
+
+  .dashboard__columns {
+    display: grid;
+    padding: 6px 8px;
+    border-radius: 7px;
+    background: var(--c-fog);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--c-sub);
+  }
+
+  .dashboard__item {
+    min-height: 60px;
+    padding: 6px 8px;
+  }
+
+  .dashboard__item-status {
+    justify-self: start;
+  }
+
+  .dashboard__item-progress {
+    max-width: none;
+  }
+}
