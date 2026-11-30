@@ -44,3 +44,6 @@ next-env.d.ts
 
 # Office 잠금 파일
 ~$*
+
+# Figma 원본(.fig) · 참고 이미지 (커밋하지 않음)
+/design/

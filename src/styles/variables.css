@@ -1,27 +1,62 @@
-/* 디자인 토큰: 색·글꼴·간격은 여기 값만 쓴다 */
+/* 디자인 토큰: 색 · 글꼴 · 간격은 여기 값만 쓴다.
+   원본은 Figma 변수(컬렉션 "MyCar Note") — node scripts/figma/dump.mjs --vars 로 다시 확인할 수 있다 */
 :root {
-  /* 기본 색 */
-  --c-bg: #f5f7fa;
-  --c-surface: #ffffff;
-  --c-text: #1b2430;
-  --c-sub: #5b6676;
-  --c-line: #dde2e8;
-  --c-primary: #1f3a5f;
+  /* Figma 변수 */
+  --c-ink: #10213b;
+  --c-sub: #495e78;
+  --c-line: #dce5f1;
+  --c-paper: #ffffff;
+  --c-fog: #f4f7fc;
+  --c-primary: #225bd4;
+  --c-navy: #0c2040;
+  --c-sky: #9bc0ff;
+  --c-light: #d4e3fc;
+  --c-pastel: #e8f0ff;
+  --c-red: #a72d35;
+  --c-red-bg: #fcebec;
+  --c-amber: #8f4909;
+  --c-amber-bg: #fff1db;
+  --radius-card: 16px;
+
+  /* Figma 화면에서 읽은 값 (변수로 묶이지 않은 것) */
+  --c-line-strong: #bdcadc; /* 입력칸 · 보조 버튼 테두리 */
+  --c-navy-grad: linear-gradient(135deg, #0c2040 6%, #143160 71%, #1c4783 100%); /* 차량 카드 · 온보딩 패널 */
+  --shadow-card: 0 15px 40px rgb(16 33 59 / 4%);
+  --shadow-button: 0 2px 7px rgb(31 77 134 / 38%);
+  --radius-control: 10px; /* 입력칸 · 버튼 */
+  --radius-badge: 6px;
 
   /* 정비 상태 (설계 5.4): 색만으로 구분하지 않고 텍스트 배지를 함께 쓴다 */
-  --c-ok: #2e8b57;
-  --c-soon: #d97706;
-  --c-over: #c0392b;
-  --c-unknown: #8a94a3;
+  --c-over: var(--c-red);
+  --c-over-bg: var(--c-red-bg);
+  --c-over-bar: #c65259;
+  --c-soon: var(--c-amber);
+  --c-soon-bg: var(--c-amber-bg);
+  --c-soon-bar: #be7227;
+  --c-ok: #226747;
+  --c-ok-bg: #e6f4eb;
+  --c-ok-bar: #31845f;
+  --c-unknown: #47566d;
+  --c-unknown-bg: #e9eef5;
+  --c-guess: #435471; /* "기록 없음 · 추정 기준" 배지 */
+  --c-guess-bg: #edf1f7;
+  --c-track: #e6edf5; /* 진행 막대 바탕 */
+
+  /* 예전 이름 (로그인 화면이 씀) */
+  --c-bg: var(--c-fog);
+  --c-surface: var(--c-paper);
+  --c-text: var(--c-ink);
+  --radius: var(--radius-control);
 
   /* 외부 브랜드 (로그인 버튼) */
   --c-kakao: #fee500;
   --c-kakao-text: rgb(0 0 0 / 85%);
 
-  /* 글꼴 */
-  --f-kr: 'Pretendard', 'Malgun Gothic', system-ui, sans-serif;
+  /* 글꼴: Figma 는 Noto Sans KR (layout.tsx 의 next/font 가 --font-noto-kr 를 넣는다) */
+  --f-kr: var(--font-noto-kr), 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
 
-  /* 간격·모서리 */
+  /* 간격 · 폭 */
   --gap: 16px;
-  --radius: 12px;
+  --page-width: 1200px; /* 데스크톱 1440 에서 좌우 120 */
+  --page-pad: 16px; /* 모바일 좌우 */
 }
