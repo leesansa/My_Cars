@@ -1,7 +1,7 @@
 // 온보딩 화면 상태 → 서버 입력(OnboardingInput 모양)으로 바꾸는 순수 함수들
 import { dailyFromMonthly, dailyKmFromCalculator } from '@/lib/domain/odometer'
 import type { FuelType, IsoDate } from '@/lib/domain/types'
-import { ONBOARDING_RECORD_ITEMS } from '@/lib/validation/onboarding'
+import { ONBOARDING_RECORD_ITEMS } from '@/lib/onboarding/schema'
 
 export type RecordCode = (typeof ONBOARDING_RECORD_ITEMS)[number]
 export const OTHER_MAKER = '기타'

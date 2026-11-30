@@ -1,6 +1,6 @@
 // 화면 맨 위 바 (Figma 대시보드 9:92 · 온보딩 7:92). app = 내비 있음, onboarding = 오른쪽에 "차량 설정" 글자만
 import Link from 'next/link'
-import { NAV_ITEMS, type NavKey } from './nav'
+import { NAV_ITEMS, type NavKey } from '@/lib/navigation'
 
 export function AppHeader({ variant = 'app', active }: { variant?: 'app' | 'onboarding'; active?: NavKey }) {
   return (

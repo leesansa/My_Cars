@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createTestDb } from '@/server/db/test-db'
-import { sendToUser, type Vapid } from './send'
-import { deleteSubscription, parseSubscription, upsertSubscription } from './subscriptions'
+import { sendToUser, type Vapid } from '../send'
+import { deleteSubscription, parseSubscription, upsertSubscription } from '../subscriptions'
 
 const b64url = (bytes: ArrayBuffer | Uint8Array) => Buffer.from(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)).toString('base64url')
 

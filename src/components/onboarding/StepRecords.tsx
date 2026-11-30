@@ -1,8 +1,8 @@
 // 3단계: 최근 정비 (선택) — 항목마다 "기억 안 남 / 기록 입력" (Figma 7:990, 설계 5.3)
 import type { IsoDate } from '@/lib/domain/types'
-import type { FieldErrors } from '@/lib/validation/onboarding'
+import type { FieldErrors } from '@/lib/onboarding/schema'
 import { Field, UnitInput } from './Field'
-import { RECORD_LABELS, type RecordCode, type WizardState, withCommas } from './form'
+import { RECORD_LABELS, type RecordCode, type WizardState, withCommas } from '@/lib/onboarding/form'
 
 export function StepRecords({ state, set, codes, today, errors }: {
   state: WizardState

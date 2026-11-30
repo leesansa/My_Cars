@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bearerToken, isValidJobToken } from './token'
+import { bearerToken, isValidJobToken } from '../token'
 
 describe('isValidJobToken', () => {
   it('토큰이 없거나 비어 있으면 거절', () => {
