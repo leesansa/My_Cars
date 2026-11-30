@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest'
+import { parseOnboarding } from '@/lib/validation/onboarding'
+import { dailyKmOf, initialState, OTHER_MAKER, stepOfField, toInput, toNumber, withCommas } from '../form'
+
+const TODAY = '2026-11-26'
+const filled = () => ({
+  ...initialState(TODAY),
+  maker: '현대', vehicleModelId: 'hyundai-avante-cn7', modelYear: '2021', fuelType: 'GASOLINE' as const,
+  odometerKm: '42,000', odometerDate: '2026-11-01', nickname: '내 아반떼',
+  commuteOneWayKm: '18', commuteDaysPerWeek: '5', weekendTotalKm: '40',
+})
+
+describe('온보딩 화면 상태 → 입력', () => {
+  it('숫자 정리', () => {
+    expect(toNumber('42,000 km')).toBe(42000)
+    expect(toNumber('')).toBeNaN()
+    expect(withCommas('42000')).toBe('42,000')
+    expect(withCommas('abc')).toBe('')
+  })
+
+  it('계산기 (18×2×5+40)/7 = 31, 직접 입력 월 940 → 일 31', () => {
+    expect(dailyKmOf(filled())).toBe(31)
+    expect(dailyKmOf({ ...filled(), habitMode: 'direct', directBasis: 'monthly', directKm: '940' })).toBe(31)
+    expect(dailyKmOf({ ...filled(), weekendTotalKm: '' })).toBeNaN()
+  })
+
+  it('채운 상태는 서버 검증을 통과하고, 기록은 "기록 입력"을 고른 것만', () => {
+    const s = filled()
+    s.records.ENGINE_OIL = { mode: 'input', month: '2025-12', km: '32,000' }
+    s.records.TIRE_REPLACE = { mode: 'none', month: '2024-01', km: '1' }
+    const input = toInput(s, ['ENGINE_OIL', 'TIRE_REPLACE'])
+    expect(input.records).toEqual([{ itemCode: 'ENGINE_OIL', month: '2025-12', km: 32000 }])
+    expect(parseOnboarding(input, TODAY).ok).toBe(true)
+  })
+
+  it('"기타"는 모델 id 대신 이름', () => {
+    const input = toInput({ ...filled(), maker: OTHER_MAKER, customModelName: '포니' }, [])
+    expect(input).toMatchObject({ vehicleModelId: null, customModelName: '포니' })
+  })
+
+  it('오류 경로의 단계', () => {
+    expect(['odometerKm', 'dailyKm', 'records.0.km'].map(stepOfField)).toEqual([1, 2, 3])
+  })
+})

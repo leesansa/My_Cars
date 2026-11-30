@@ -1,0 +1,450 @@
+/* 온보딩 (Figma 7:89). 모바일 390 기준, 데스크톱 조정은 responsive.css */
+.onboarding {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.onboarding__main {
+  flex: 1;
+  padding: 18px 12px 20px;
+}
+
+.onboarding__card {
+  display: flex;
+  flex-direction: column;
+  max-width: 1120px;
+  margin-inline: auto;
+  border: 1px solid var(--c-line);
+  border-radius: 17px;
+  background: var(--c-paper);
+  box-shadow: var(--shadow-card);
+}
+
+/* ── 단계: 데스크톱 패널(aside) · 모바일 탭(tabs) ── */
+.onboarding__aside {
+  display: none;
+}
+
+.onboarding__tabs-wrap {
+  padding: 13px 12px 11px;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.onboarding__tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.onboarding__tabs .onboarding__step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 43px;
+  padding: 4px 2px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 11px;
+  color: var(--c-sub);
+}
+
+.onboarding__tabs .onboarding__step.is-on {
+  border-color: #bad0f5;
+  background: var(--c-pastel);
+  color: var(--c-primary);
+}
+
+.onboarding__tabs .onboarding__step-num {
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #edf2f8;
+  font-size: 10px;
+  font-weight: 700;
+  --icon: 12px;
+}
+
+.onboarding__tabs .is-on .onboarding__step-num {
+  background: var(--c-primary);
+  color: var(--c-paper);
+}
+
+.onboarding__tabs .is-done .onboarding__step-num {
+  background: var(--c-pastel);
+  color: var(--c-primary);
+}
+
+/* ── 본문 ── */
+.onboarding__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 18px 13px 14px;
+}
+
+.onboarding__head {
+  display: grid;
+  gap: 6px;
+}
+
+.onboarding__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 22px;
+  color: var(--c-primary);
+}
+
+.onboarding__title {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.33;
+  letter-spacing: -0.8px;
+  color: var(--c-ink);
+}
+
+.onboarding__lead {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--c-sub);
+}
+
+.onboarding__form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.onboarding__fields {
+  display: grid;
+  gap: 14px;
+  padding: 19px 0;
+}
+
+.onboarding__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 8px;
+}
+
+.onboarding__field {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+}
+
+.onboarding__field.is-wide {
+  grid-column: 1 / -1;
+}
+
+.onboarding__label {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--c-ink);
+}
+
+.onboarding__optional {
+  font-weight: 500;
+  color: var(--c-sub);
+}
+
+.onboarding__control {
+  position: relative;
+  display: block;
+}
+
+.onboarding__input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 8px;
+  border: 1px solid #bac9db;
+  border-radius: 9px;
+  background: var(--c-paper);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-ink);
+}
+
+.onboarding__input::placeholder {
+  font-weight: 400;
+  color: #8799b4;
+}
+
+.onboarding__input:disabled {
+  background: var(--c-fog);
+  color: var(--c-sub);
+}
+
+.onboarding__input[aria-invalid='true'] {
+  border-color: var(--c-red);
+}
+
+.onboarding__control:has(.onboarding__unit) .onboarding__input {
+  padding-right: 32px;
+}
+
+.onboarding__select {
+  appearance: none;
+}
+
+/* 날짜 · 월 입력: 브라우저 달력 버튼을 투명하게 펼쳐 Figma 달력 아이콘 자리에서 열리게 */
+.onboarding__input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.onboarding__unit {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  translate: 0 -50%;
+  font-size: 12px;
+  color: var(--c-sub);
+  pointer-events: none;
+  --icon: 14px;
+}
+
+.onboarding__hint,
+.onboarding__note {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--c-sub);
+}
+
+.onboarding__note {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  --icon: 14px;
+}
+
+.onboarding__note .icon {
+  margin-top: 2px;
+}
+
+.onboarding__error {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--c-red);
+}
+
+/* ── 2단계: 입력 방법 · 계산 결과 ── */
+.onboarding__group {
+  display: grid;
+  gap: 11px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.onboarding__subhead {
+  padding: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--c-ink);
+}
+
+.onboarding__choices {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.onboarding__choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 49px;
+  border: 1px solid #bac9db;
+  border-radius: var(--radius-control);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-ink);
+  cursor: pointer;
+}
+
+.onboarding__choice.is-on {
+  border-color: var(--c-primary);
+  background: var(--c-pastel);
+  color: var(--c-primary);
+}
+
+/* 라디오: Figma 의 동그라미 (바깥 테두리 + 안쪽 점) */
+.onboarding__choice input,
+.onboarding__record-mode input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid #8799b4;
+  border-radius: 50%;
+}
+
+.onboarding__choice input:checked,
+.onboarding__record-mode input:checked {
+  border-color: var(--c-primary);
+}
+
+.onboarding__choice input:checked::after,
+.onboarding__record-mode input:checked::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c-primary);
+}
+
+.onboarding__result {
+  display: grid;
+  gap: 7px;
+  padding: 13px 14px 14px;
+  border-radius: 12px;
+  background: var(--c-pastel);
+}
+
+.onboarding__result-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #234672;
+}
+
+.onboarding__result-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  margin: 0;
+}
+
+.onboarding__result-row > div + div {
+  padding-left: 15px;
+  border-left: 1px solid #c5d5f0;
+}
+
+.onboarding__result-row dt {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-sub);
+}
+
+.onboarding__result-row dd {
+  margin: 2px 0 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  color: var(--c-ink);
+}
+
+.onboarding__result-row small {
+  font-size: 12px;
+}
+
+/* ── 3단계: 최근 정비 ── */
+.onboarding__records {
+  display: grid;
+  gap: 7px;
+}
+
+.onboarding__record {
+  display: grid;
+  gap: 9px;
+  padding: 9px 11px;
+  border: 1px solid var(--c-line);
+  border-radius: 11px;
+  background: var(--c-paper);
+}
+
+.onboarding__record.is-on {
+  border-color: #acc6f2;
+  background: #f8fbff;
+}
+
+.onboarding__record-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.onboarding__record-name {
+  float: left; /* legend 를 같은 줄에 두기 위한 표준 방법 */
+  padding: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-ink);
+}
+
+.onboarding__record-modes {
+  display: flex;
+  gap: 4px;
+}
+
+.onboarding__record-mode {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-sub);
+  cursor: pointer;
+}
+
+.onboarding__record-mode input {
+  width: 14px;
+  height: 14px;
+}
+
+.onboarding__record-mode input:checked::after {
+  width: 6px;
+  height: 6px;
+}
+
+.onboarding__record-mode.is-on {
+  color: var(--c-primary);
+}
+
+/* ── 아래 버튼 줄 ── */
+.onboarding__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 15px;
+  border-top: 1px solid var(--c-line);
+}
+
+.onboarding__actions-end {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* 1단계는 다음 버튼이 왼쪽, 이전 버튼이 생기면 오른쪽 끝으로 (Figma) */
+.onboarding__actions:has(.button--secondary) .onboarding__actions-end {
+  margin-left: auto;
+}
+
+.onboarding__actions .button--secondary {
+  padding: 0 14px;
+}
