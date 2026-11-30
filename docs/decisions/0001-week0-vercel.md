@@ -1,7 +1,7 @@
 # 0001. 0주차 결과 (Vercel 버전)
 
 - 날짜: 2026-11-27
-- 상태: 확정 (스모크 첫 실행 · Schedules 자동 실행 확인은 남음, 아래 "남은 확인")
+- 상태: 확정 (main 보호 · 로컬 dev 브랜치는 아래 "남은 확인")
 - 관련: 설계 `docs/superpowers/specs/2026-11-27-car-care-design-vercel.md` 15장 · 16장, 계획 `docs/superpowers/plans/2026-11-27-plan1-foundation-vercel.md`
 
 ## 결론
@@ -23,7 +23,7 @@
 | Web Push | 동작 | `web-push` 의 `generateRequestDetails` + fetch. 운영에서 안드로이드 Chrome 수신, `last_success_at` 기록 |
 | 테스트 DB | 동작 | PGlite 에 같은 마이그레이션 SQL. `NULLS NOT DISTINCT` · `text[]` · `date` 문자열까지 검증 (테스트 39개) |
 | CI | 동작 | `ci.yml` (Secrets 없음) 매 push 통과 |
-| 배포 후 스모크 | 설정함, 첫 실행 전 | `smoke.yml` (`deployment_status`). Vercel 설정 `deployment_status Events` 를 켜야 이벤트가 옴(기본 꺼짐) |
+| 배포 후 스모크 | 동작 | `smoke.yml` (`deployment_status`). Vercel 설정 `deployment_status Events` 를 켜야 이벤트가 옴(기본 꺼짐) |
 | DB 응답 시간 | 아래 표 | `/api/health?db=1` 의 `select 1` 왕복 |
 
 ### 응답 시간 (한국 → 운영, curl `time_total` / 서버 측 `dbMs`)
@@ -51,8 +51,8 @@
 
 ## 남은 확인
 
-- [ ] 스모크 첫 실행 (다음 운영 배포 때 Actions 에 Smoke 가 초록색)
-- [ ] Schedules 자동 실행 (2026-11-28 09:00~09:15 KST, `vercel schedules executions list run-daily`)
+- [x] 스모크 첫 실행: 2026-11-28 `d8359da` 운영 배포에서 Smoke 성공 (Actions run 46104078060). 프리뷰 배포 이벤트는 조건에서 걸러져 skipped 로 남는 것이 정상
+- [x] Schedules 자동 실행: 2026-11-30 09:06:51 KST `invokeSource: scheduled` succeeded (`vercel schedules executions list run-daily` 는 최근 24시간만 보여 줌)
 - [ ] GitHub main 브랜치 보호 (PR 필수 + `check` 필수) — 켜면 main 직접 push 대신 PR 로 병합
 - [ ] Neon `dev` 브랜치 + `.env.development.local` 채우기, 로컬 로그인 확인
 
