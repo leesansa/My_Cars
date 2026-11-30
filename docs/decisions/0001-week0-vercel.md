@@ -1,7 +1,7 @@
 # 0001. 0주차 결과 (Vercel 버전)
 
 - 날짜: 2026-11-27
-- 상태: 확정 (로컬 dev 브랜치는 아래 "남은 확인")
+- 상태: 확정
 - 관련: 설계 `docs/superpowers/specs/2026-11-27-car-care-design-vercel.md` 15장 · 16장, 계획 `docs/superpowers/plans/2026-11-27-plan1-foundation-vercel.md`
 
 ## 결론
@@ -43,18 +43,19 @@
 1. **프로젝트 이름은 소문자만.** `MyCars` 거부 → `mycar-note`. create-next-app 도 폴더 이름(`My_Cars`)의 대문자를 거부해서 임시 폴더에서 만들어 옮김.
 2. **create-next-app 기본값이 `cacheComponents` 를 켠다.** 설계 11.3(fetch revalidate)과 맞지 않고 세션 읽는 페이지를 Suspense 로 감싸야 해서 껐다.
 3. **`vercel link` 가 `.gitignore` 끝에 `.env*` 를 덧붙여 `!.env.example` 예외를 덮는다.** 되돌렸다. 다시 link 하면 확인할 것.
-4. **Development 환경 변수가 운영 DB(main 브랜치)를 가리킨다.** Neon 연동은 Preview 만 브랜치를 나눈다. 로컬은 `.env.development.local` 에 Neon `dev` 브랜치 주소를 넣어 쓴다(아직 dev 브랜치 없음 → 남은 확인).
+4. **Development 환경 변수가 운영 DB(main 브랜치)를 가리킨다.** Neon 연동은 Preview 만 브랜치를 나눈다. 로컬은 `.env.development.local` 에 Neon `dev` 브랜치 주소를 넣어 쓴다(Neon `dev` 브랜치, main 에서 분기).
 5. **`deployment_status` 이벤트는 기본 꺼짐.** Settings → Git → `deployment_status Events` 를 켜야 GitHub Deployment 가 생기고 smoke.yml 이 돈다.
 6. **스모크는 배포별 주소가 아닌 운영 도메인을 검사한다.** 배포별 주소(`environment_url`)는 Standard Protection 으로 로그인이 필요해 401.
 7. **`web-push` 는 CommonJS** 라 기본 import 가 테스트(vitest)에서 비어 있음 → 이름 import.
 8. Git Bash 에서 `vercel api /v9/...` 는 경로가 Windows 경로로 바뀜 → `MSYS_NO_PATHCONV=1`.
+9. **로그인 키(`AUTH_*`)는 Production 에만 있다.** 그래서 프리뷰 배포에선 로그인이 안 되고, 로컬은 `.env.development.local` 에 카카오 · 구글 키를 직접 넣고 `AUTH_SECRET` 은 로컬 전용 값을 쓴다. 두 콘솔에 `http://localhost:3000/api/auth/callback/*` 는 등록돼 있음
 
 ## 남은 확인
 
 - [x] 스모크 첫 실행: 2026-11-28 `d8359da` 운영 배포에서 Smoke 성공 (Actions run 46104078060). 프리뷰 배포 이벤트는 조건에서 걸러져 skipped 로 남는 것이 정상
 - [x] Schedules 자동 실행: 2026-11-30 09:06:51 KST `invokeSource: scheduled` succeeded (`vercel schedules executions list run-daily` 는 최근 24시간만 보여 줌)
 - [x] GitHub main 브랜치 보호: 켜져 있음(2026-11-30 확인, main 직접 push 거절됨). 이제 PR 로만 병합
-- [ ] Neon `dev` 브랜치 + `.env.development.local` 채우기, 로컬 로그인 확인
+- [x] 로컬 개발 DB: Neon `dev` 브랜치 주소를 `.env.development.local` 에 넣음(2026-11-30). `npm run dev` 에서 카카오 · 구글 로그인 → 세션이 dev 브랜치에만 생기고 운영은 그대로
 
 ## 다시 검토할 때
 
