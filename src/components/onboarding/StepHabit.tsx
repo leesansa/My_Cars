@@ -2,7 +2,7 @@
 import { isValidDailyKm, monthlyFromDaily } from '@/lib/domain/odometer'
 import { formatKm } from '@/lib/format'
 import type { FieldErrors } from '@/lib/onboarding/schema'
-import { Field, SelectInput, UnitInput } from './Field'
+import { Field, SelectInput, UnitInput } from '@/components/common/Field'
 import { dailyKmOf, type WizardState } from '@/lib/onboarding/form'
 
 export function StepHabit({ state, set, errors }: { state: WizardState; set: (patch: Partial<WizardState>) => void; errors: FieldErrors }) {
@@ -72,7 +72,7 @@ export function StepHabit({ state, set, errors }: { state: WizardState; set: (pa
       </section>
 
       {(errors.dailyKm || (!Number.isNaN(daily) && !valid)) && (
-        <p className="onboarding__error" role="alert">
+        <p className="field__error" role="alert">
           {errors.dailyKm ?? '일 평균은 1~500km 사이로 입력해 주세요'}
         </p>
       )}

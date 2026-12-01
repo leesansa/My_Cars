@@ -53,7 +53,7 @@ export function OnboardingWizard({ models, today, submit }: {
             {step === 1 && <StepVehicle state={state} set={set} models={models} today={today} errors={errors} />}
             {step === 2 && <StepHabit state={state} set={set} errors={errors} />}
             {step === 3 && <StepRecords state={state} set={set} codes={recordCodes} today={today} errors={errors} />}
-            {errors._ && <p className="onboarding__error" role="alert">{errors._}</p>}
+            {errors._ && <p className="field__error" role="alert">{errors._}</p>}
           </div>
 
           <div className="onboarding__actions">

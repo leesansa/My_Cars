@@ -216,11 +216,11 @@
     grid-column: auto;
   }
 
-  .onboarding__label {
+  .onboarding .field__label {
     font-size: 14px;
   }
 
-  .onboarding__input {
+  .onboarding .field__input {
     padding: 0 11px;
     font-size: 15px;
   }
@@ -245,7 +245,7 @@
     font-size: 23px;
   }
 
-  .onboarding__record .onboarding__label {
+  .onboarding__record .field__label {
     font-size: 13px;
   }
 }
@@ -386,5 +386,29 @@
 
   .dashboard__item-progress {
     max-width: none;
+  }
+}
+
+/* ── 창 데스크톱 (Figma 10:698: 560 폭, 가운데) ── */
+@media (min-width: 900px) {
+  .dialog {
+    margin: auto;
+    border-radius: 18px;
+  }
+
+  .dialog.is-sm {
+    border-radius: 17px;
+  }
+
+  .dialog__panel {
+    padding: 18px 21px;
+  }
+
+  .dialog__title {
+    font-size: 26px;
+  }
+
+  .dialog__desc {
+    font-size: 13px;
   }
 }
