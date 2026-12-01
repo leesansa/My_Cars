@@ -4,7 +4,7 @@ import type { IsoDate, ItemResult } from '../domain/types'
 import { formatDueDate, formatKm, formatMonthDay, STATUS_LABELS } from '../format'
 import type { ItemDetail } from '@/types'
 
-type DetailCore = Omit<ItemDetail, 'itemCode' | 'name' | 'vehicleLabel' | 'description' | 'mapKeyword' | 'records' | 'readings' | 'latestReading'>
+type DetailCore = Omit<ItemDetail, 'itemCode' | 'name' | 'vehicleLabel' | 'description' | 'mapKeyword' | 'shopKeyword' | 'records' | 'readings' | 'latestReading'>
 
 /** '12월 1일', 다른 해면 '2025년 10월 10일' */
 function longDate(date: IsoDate, today: IsoDate): string {

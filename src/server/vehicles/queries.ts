@@ -1,12 +1,11 @@
 // 차량 · 차종 조회. 사용자 데이터는 항상 user_id 로 범위를 좁힌다 (설계 12장)
 import { asc, eq } from 'drizzle-orm'
+import { FUEL_LABELS } from '@/lib/format'
 import type { Db } from '@/server/db/client'
 import { vehicleModels, vehicles } from '@/server/db/schema'
 import type { VehicleModelOption } from '@/types'
 
-export type { VehicleModelOption }
-
-export type VehicleRow = typeof vehicles.$inferSelect
+type VehicleRow = typeof vehicles.$inferSelect
 
 /** 온보딩 선택 목록: 제조사 → 모델 이름(한글 순) → 최신 세대 먼저 */
 export async function listVehicleModels(db: Db): Promise<VehicleModelOption[]> {
@@ -18,4 +17,18 @@ export async function listVehicleModels(db: Db): Promise<VehicleModelOption[]> {
 export async function getUserVehicle(db: Db, userId: string): Promise<VehicleRow | null> {
   const [row] = await db.select().from(vehicles).where(eq(vehicles.userId, userId)).orderBy(asc(vehicles.createdAt)).limit(1)
   return row ?? null
+}
+
+/** 화면에 표시할 차량과 차종을 한 번에 읽는다. 직접 입력한 차종도 포함한다. */
+export async function getVehicleSummary(db: Db, userId: string) {
+  const [row] = await db.select({
+    vehicle: vehicles,
+    model: { id: vehicleModels.id, maker: vehicleModels.maker, name: vehicleModels.name, generation: vehicleModels.generation },
+  }).from(vehicles).leftJoin(vehicleModels, eq(vehicles.vehicleModelId, vehicleModels.id))
+    .where(eq(vehicles.userId, userId)).orderBy(asc(vehicles.createdAt)).limit(1)
+  if (!row) return null
+  const { vehicle, model } = row
+  const title = vehicle.nickname ?? model?.name ?? vehicle.customModelName ?? '내 차'
+  const subtitle = [model?.generation, vehicle.modelYear, FUEL_LABELS[vehicle.fuelType]].filter(Boolean).join(' · ')
+  return { vehicle, model, title, subtitle }
 }

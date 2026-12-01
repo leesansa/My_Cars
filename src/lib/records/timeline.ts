@@ -39,7 +39,7 @@ export function buildTimeline(src: TimelineSource, filter: TimelineFilter): Omit
       km: `${formatKm(r.km)} km`, cost: null, record: null, linkedReading: null,
     }))
 
-  const dateOf = (e: TimelineEntry) => (e.kind === 'maintenance' ? src.records.find((r) => r.id === e.id)!.date : readingById.get(e.id)!.date)
+  const dateOf = (e: TimelineEntry) => (e.kind === 'maintenance' ? e.record!.date : readingById.get(e.id)!.date)
   // 최신순, 같은 날은 정비 먼저
   const entries = [...maintenance, ...odometer].sort((a, b) => dateOf(b).localeCompare(dateOf(a)) || (a.kind === b.kind ? 0 : a.kind === 'maintenance' ? -1 : 1))
 

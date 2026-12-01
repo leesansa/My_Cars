@@ -17,8 +17,5 @@ export const readingSchema = (today: IsoDate) =>
     km: kmField('계기판 주행거리를 입력해 주세요'),
   })
 
-export type RecordInput = z.infer<ReturnType<typeof recordSchema>>
-export type ReadingInput = z.infer<ReturnType<typeof readingSchema>>
-
 export const parseRecord = (input: unknown, today: IsoDate) => parseWith(recordSchema(today), input)
 export const parseReading = (input: unknown, today: IsoDate) => parseWith(readingSchema(today), input)
