@@ -6,5 +6,6 @@ export const NAV_ITEMS: { key: NavKey; href: string; label: string; icon: string
   { key: 'dashboard', href: '/dashboard', label: '대시보드', icon: 'grid' },
   { key: 'map', href: '/map', label: '지도', icon: 'pin' },
   { key: 'shop', href: '/shop', label: '최저가', icon: 'tag' },
+  { key: 'news', href: '/news', label: '소식', icon: 'news' },
   { key: 'settings', href: '/settings', label: '설정', icon: 'gear' },
 ]
