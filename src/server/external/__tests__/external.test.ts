@@ -9,7 +9,7 @@ describe('11번가 상품검색', () => {
     const fetchFn = vi.fn(async () => new Response(body))
     const items = await fetchShop('엔진오일', 'k', fetchFn)
     expect(items.map((i) => i.price)).toEqual(['1,000원'])
-    const url = new URL(fetchFn.mock.calls[0][0] as string)
+    const url = new URL((fetchFn.mock.calls[0] as unknown as [string])[0])
     expect(Object.fromEntries(url.searchParams)).toMatchObject({ apiCode: 'ProductSearch', keyword: '엔진오일', sortCd: 'L', key: 'k' })
   })
 
