@@ -1,0 +1,310 @@
+/* 차량용품 최저가 (Figma 22:89). 모바일 390 기준(목록형 카드), 데스크톱 4열은 responsive.css */
+.shop {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.shop__main {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 11px;
+  padding: 12px 0 17px;
+}
+
+/* ── 남색 검색 카드 ── */
+.shop__hero {
+  display: grid;
+  gap: 9px;
+  padding: 12px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #0c2040 6%, #143160 71%, #1c4783 100%);
+  color: var(--c-paper);
+}
+
+.shop__hero-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+
+.shop__hero-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.shop__hero-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgb(155 192 255 / 34%);
+  border-radius: 8px;
+  background: rgb(155 192 255 / 14%);
+  color: var(--c-light);
+  --icon: 17px;
+}
+
+.shop__title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.shop__context {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border: 1px solid rgb(155 192 255 / 40%);
+  border-radius: 6px;
+  background: rgb(155 192 255 / 9%);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-light);
+  --icon: 14px;
+}
+
+.shop__search {
+  display: flex;
+  gap: 6px;
+}
+
+.shop__field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 8px;
+  border: 1px solid #c5d4ec;
+  border-radius: 8px;
+  background: var(--c-paper);
+  color: var(--c-sub);
+  --icon: 15px;
+}
+
+.shop__field:focus-within {
+  outline: 2px solid var(--c-sky);
+  outline-offset: 1px;
+}
+
+.shop__field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-ink);
+}
+
+.shop__search-button {
+  flex: none;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0 10px;
+  border: 1px solid #c9dbf9;
+  border-radius: 8px;
+  background: #eaf2ff;
+  font-size: 13px;
+  font-weight: 700;
+  color: #143d84;
+  cursor: pointer;
+}
+
+.shop__hint {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--c-light);
+  --icon: 14px;
+}
+
+/* ── 결과 ── */
+.shop__results {
+  display: grid;
+  gap: 8px;
+}
+
+.shop__results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.shop__results-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.shop__results-title b {
+  font-size: 13px;
+  color: var(--c-primary);
+}
+
+.shop__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-sub);
+  --icon: 14px;
+}
+
+.shop__sort .icon {
+  transform: rotate(90deg);
+}
+
+.shop__grid {
+  display: grid;
+  gap: 6px;
+}
+
+.shop__card {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid var(--c-line);
+  border-radius: 8px;
+  background: var(--c-paper);
+}
+
+.shop__card.is-skeleton {
+  min-height: 147px;
+  background: var(--c-fog);
+}
+
+.shop__image {
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  width: 82px;
+  height: 82px;
+  border-radius: 7px;
+  background: #e4ebf4;
+}
+
+.shop__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.shop__info {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  padding: 0 2px 2px;
+}
+
+.shop__name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.42;
+  letter-spacing: -0.2px;
+}
+
+.shop__price {
+  font-size: 18px;
+  letter-spacing: -0.3px;
+  color: #183d83;
+}
+
+.shop__mall {
+  font-size: 11px;
+  color: var(--c-sub);
+}
+
+.shop__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 44px;
+  margin-top: 3px;
+  border: 1px solid #b8c8de;
+  border-radius: 8px;
+  background: var(--c-paper);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-primary);
+  --icon: 13px;
+}
+
+.shop__loading {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-sub);
+}
+
+.shop__state {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 24px 12px;
+  border: 1px solid var(--c-line);
+  border-radius: 11px;
+  background: var(--c-paper);
+  text-align: center;
+}
+
+.shop__state-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background: var(--c-pastel);
+  color: var(--c-primary);
+  --icon: 22px;
+}
+
+.shop__state-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.shop__state-text {
+  font-size: 12px;
+  color: var(--c-sub);
+}
+
+.shop__retry {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.shop__notes {
+  display: grid;
+  gap: 3px;
+}
+
+.shop__notes p {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--c-sub);
+  --icon: 14px;
+}

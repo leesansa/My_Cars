@@ -35,6 +35,7 @@ export async function getItemDetail(db: Db, userId: string, itemCode: string, to
     vehicleLabel: `${ctx.title} · ${ctx.subtitle}`,
     description: item.description,
     mapKeyword: item.mapKeyword,
+    shopKeyword: item.shopKeyword,
     ...toItemDetail({ result, item, rule, dailyKm: ctx.vehicle.dailyKm, estimatedKm: ctx.estimate(today), today }),
     records,
     readings: ctx.readings.map(({ id, date, km }) => ({ id, date, km })),
