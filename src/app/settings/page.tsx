@@ -11,7 +11,7 @@ import { requirePageUser } from '@/server/auth/session'
 import { getDb } from '@/server/db/client'
 import { getNotificationSettings } from '@/server/notifications/prefs'
 import { getSettings } from '@/server/settings/queries'
-import { removeDeviceAction, setPrefAction } from './actions'
+import { deleteAccountAction, removeDeviceAction, setPrefAction } from './actions'
 
 export const metadata: Metadata = { title: '설정 | 마이카노트' }
 
@@ -42,7 +42,7 @@ export default async function SettingsPage() {
           <div className="settings__sections">
             <CarSection s={s} />
             <NotificationSections data={noti} setPref={setPrefAction} removeDevice={removeDeviceAction} />
-            <AccountSection s={s} logout={logout} />
+            <AccountSection s={s} logout={logout} deleteAccount={deleteAccountAction} />
           </div>
         </div>
       </main>
