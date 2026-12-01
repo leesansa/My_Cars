@@ -1,4 +1,4 @@
-// 설정 화면의 절 (Figma 18:90): 설정 메뉴 · 내 차 · 계정. 알림 · 개인정보 안내 · 탈퇴는 계획 5
+// 설정 화면의 절 (Figma 18:90): 설정 메뉴 · 내 차 · 계정. 알림 절은 NotificationSections
 import Link from 'next/link'
 import type { SettingsView } from '@/types'
 
@@ -6,6 +6,7 @@ export function SettingsNav() {
   return (
     <nav className="settings__nav" aria-label="설정 메뉴">
       <a className="settings__nav-link" href="#car"><span className="icon icon--car" />내 차</a>
+      <a className="settings__nav-link" href="#notifications"><span className="icon icon--bell" />알림</a>
       <a className="settings__nav-link" href="#account"><span className="icon icon--user" />계정</a>
     </nav>
   )
