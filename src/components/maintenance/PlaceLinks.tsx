@@ -1,4 +1,4 @@
-// 정비소 · 부품 가격 조회 카드 (Figma 10:222 · 10:407): 근처 정비소(지도) · 최저가(11번가)
+// 정비소 · 부품 가격 조회 카드 (Figma 10:222 · 10:407): 근처 정비소(지도) · 쇼핑몰 검색
 import Link from 'next/link'
 import type { ItemDetail } from '@/types'
 

@@ -4,11 +4,16 @@ import type { IsoDate, Reading } from './types'
 
 const DAYS_PER_MONTH = 30.4
 
+/** 날짜가 같으면 주행거리가 큰 기록을 최신으로 본다. */
+export function isLaterReading(candidate: Reading, current: Reading): boolean {
+  return candidate.date > current.date || (candidate.date === current.date && candidate.km > current.km)
+}
+
 /** 최신 실측 = 날짜가 가장 늦고, 같으면 km 가 가장 큰 것 (배열 순서와 무관). 정비 기록에도 같은 규칙을 쓴다 */
 export function latestReading<T extends Reading>(readings: T[]): T | null {
   let best: T | null = null
   for (const x of readings) {
-    if (!best || x.date > best.date || (x.date === best.date && x.km > best.km)) best = x
+    if (!best || isLaterReading(x, best)) best = x
   }
   return best
 }

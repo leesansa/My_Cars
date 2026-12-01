@@ -2,9 +2,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { AppHeader } from '@/components/common/AppHeader'
-import { BottomTabs } from '@/components/common/BottomTabs'
-import { SiteFooter } from '@/components/common/SiteFooter'
+import { PageLayout } from '@/components/common/PageLayout'
 import { BasisCard } from '@/components/maintenance/BasisCard'
 import { DueCard } from '@/components/maintenance/DueCard'
 import { PlaceLinks } from '@/components/maintenance/PlaceLinks'
@@ -26,8 +24,7 @@ export default async function MaintenancePage({ params }: { params: Promise<{ it
   if (!d) notFound()
 
   return (
-    <div className="maintenance">
-      <AppHeader active="dashboard" />
+    <PageLayout className="maintenance" active="dashboard">
       <main className="maintenance__main page">
         <Link className="maintenance__back" href="/dashboard"><span className="icon icon--arrow-left" />대시보드</Link>
         <div className="maintenance__title-row">
@@ -49,8 +46,6 @@ export default async function MaintenancePage({ params }: { params: Promise<{ it
         <RecordTable d={d} today={today} update={updateRecordAction} />
         <p className="maintenance__footnote">정비 주기는 참고용이며 차량 설명서와 다를 수 있어요.</p>
       </main>
-      <SiteFooter />
-      <BottomTabs active="dashboard" />
-    </div>
+    </PageLayout>
   )
 }

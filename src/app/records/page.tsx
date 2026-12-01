@@ -2,9 +2,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { AppHeader } from '@/components/common/AppHeader'
-import { BottomTabs } from '@/components/common/BottomTabs'
-import { SiteFooter } from '@/components/common/SiteFooter'
+import { PageLayout } from '@/components/common/PageLayout'
 import { Timeline } from '@/components/records/Timeline'
 import { OdometerButton } from '@/components/vehicles/OdometerButton'
 import { toKstDate } from '@/lib/domain/dates'
@@ -31,8 +29,7 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
   const [title, subtitle] = [data.vehicleLabel.split(' · ')[0], data.vehicleLabel.split(' · ').slice(1).join(' · ')]
 
   return (
-    <div className="records">
-      <AppHeader active="dashboard" />
+    <PageLayout className="records" active="dashboard">
       <main className="records__main page">
         <Link className="maintenance__back" href="/dashboard"><span className="icon icon--arrow-left" />대시보드</Link>
         <div>
@@ -69,8 +66,6 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
           <Timeline data={data} today={toKstDate(new Date())} update={updateRecordAction} remove={deleteRecordAction} />
         </section>
       </main>
-      <SiteFooter />
-      <BottomTabs active="dashboard" />
-    </div>
+    </PageLayout>
   )
 }

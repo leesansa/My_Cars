@@ -7,7 +7,7 @@ import { seasonalItemsFor, seasonOf } from '@/lib/domain/season'
 import type { IsoDate, ItemStatus } from '@/lib/domain/types'
 import type { DashboardData } from '@/types'
 import type { Db } from '@/server/db/client'
-import { seasonalChecks, seasonalItems } from '@/server/db/schema'
+import { calibrationDismissals, seasonalChecks, seasonalItems } from '@/server/db/schema'
 import { loadVehicleContext } from '@/server/vehicles/context'
 
 const SEVERITY: Record<ItemStatus, number> = { OVERDUE: 0, DUE_SOON: 1, OK: 2, UNKNOWN: 3 }
@@ -23,15 +23,15 @@ export async function getDashboard(db: Db, userId: string, today: IsoDate): Prom
     .map((r) => toItemView(r, { name: itemByCode.get(r.itemCode)?.name ?? r.itemCode }, { intervalMonths: ruleByItem.get(r.itemCode)?.intervalMonths ?? null }, today))
     .sort((a, b) => SEVERITY[a.status] - SEVERITY[b.status] || order(a.itemCode) - order(b.itemCode))
 
-  // 보정 제안 (설계 7.6): "그대로 두기"를 누른 실측 이후 새 실측이 없으면 띄우지 않는다
-  const suggestion = calibrationSuggestion(readings, vehicle.dailyKm, ctx.dismissal?.dismissedAtReadingId ?? null)
-
   // 계절 점검 (설계 6.3): 이번 시즌 · 연료에 맞는 항목과 이번 시즌 체크
   const { season, seasonKey } = seasonOf(today)
-  const [allSeasonal, checks] = await Promise.all([
+  const [allSeasonal, checks, [dismissal]] = await Promise.all([
     db.select().from(seasonalItems),
     db.select({ id: seasonalChecks.seasonalItemId }).from(seasonalChecks).where(and(eq(seasonalChecks.vehicleId, vehicle.id), eq(seasonalChecks.seasonKey, seasonKey))),
+    db.select({ dismissedAtReadingId: calibrationDismissals.dismissedAtReadingId }).from(calibrationDismissals).where(eq(calibrationDismissals.vehicleId, vehicle.id)),
   ])
+  // 보정 제안 (설계 7.6): "그대로 두기"를 누른 실측 이후 새 실측이 없으면 띄우지 않는다
+  const suggestion = calibrationSuggestion(readings, vehicle.dailyKm, dismissal?.dismissedAtReadingId ?? null)
   const checked = new Set(checks.map((c) => c.id))
   const seasonalList = seasonalItemsFor(allSeasonal, season, vehicle.fuelType).sort((a, b) => a.sortOrder - b.sortOrder)
 
