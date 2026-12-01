@@ -92,6 +92,20 @@ export function useKakaoMap(category: MapCategoryKey) {
     else mapRef.current.setCenter(pos)
   }, [sdk, center])
 
+  // 지도 상자 크기가 바뀌면(화면 회전 · 창 크기) 다시 그리고 중심을 맞춘다 (카카오맵은 스스로 맞추지 않음)
+  useEffect(() => {
+    const box = boxRef.current
+    if (sdk !== 'ready' || !box || !center) return
+    const ro = new ResizeObserver(() => {
+      const m = mapRef.current
+      if (!m) return
+      m.relayout()
+      m.setCenter(new window.kakao.maps.LatLng(center.lat, center.lng))
+    })
+    ro.observe(box)
+    return () => ro.disconnect()
+  }, [sdk, center])
+
   // 4) 장소 검색 (중심 · 탭이 바뀔 때마다)
   useEffect(() => {
     if (sdk !== 'ready' || !center) return
