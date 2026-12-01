@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { getDashboard } from '../queries'
 import { seedReferenceData } from '@/server/db/seed'
 import { createTestDb } from '@/server/db/test-db'
+import { setSeasonalCheck } from '@/server/seasonal/mutations'
+import { addOdometerReading, dismissCalibration } from '@/server/vehicles/mutations'
 import { createVehicleFromOnboarding } from '@/server/vehicles/onboarding'
 
 const TODAY = '2026-11-26'
@@ -60,5 +62,31 @@ describe('getDashboard', () => {
 
   it('차가 없으면 null', async () => {
     expect(await getDashboard(t.db, 'none', TODAY)).toBeNull()
+  })
+})
+
+describe('getDashboard — 보정 · 계절 · 링크 (계획 4)', () => {
+  it('항목마다 상세 주소', async () => {
+    const d = await getDashboard(t.db, 'a', TODAY)
+    expect(d?.items.find((x) => x.itemCode === 'ENGINE_OIL')?.href).toBe('/maintenance/ENGINE_OIL')
+  })
+
+  it('보정 제안: 실측 11/15 42,532 가 생기면 31 → 38, 그대로 두기 후 없음', async () => {
+    expect((await getDashboard(t.db, 'a', TODAY))?.calibration).toBeNull()
+    await addOdometerReading(t.db, 'a', { date: '2026-11-15', km: 42532 }, TODAY)
+    expect((await getDashboard(t.db, 'a', TODAY))?.calibration).toEqual({ currentDailyKm: 31, suggestedDailyKm: 38 })
+    await dismissCalibration(t.db, 'a')
+    expect((await getDashboard(t.db, 'a', TODAY))?.calibration).toBeNull()
+  })
+
+  it('겨울 점검: 가솔린 4개 · 전기 3개, 체크 반영', async () => {
+    await setSeasonalCheck(t.db, 'a', 'WINTER_BATTERY', true, TODAY)
+    const s = (await getDashboard(t.db, 'a', TODAY))!.seasonal
+    expect(s).toMatchObject({ title: '겨울철 점검', months: '11~2월' })
+    expect(s.items.map((i) => [i.id, i.checked])).toEqual([
+      ['WINTER_BATTERY', true], ['WINTER_ANTIFREEZE', false], ['WINTER_WASHER', false], ['WINTER_TIRE_CHAIN', false],
+    ])
+    await createVehicleFromOnboarding(t.db, 'b', { ...onboarding, vehicleModelId: 'hyundai-ioniq5', modelYear: 2022, fuelType: 'EV', records: [] }, TODAY)
+    expect((await getDashboard(t.db, 'b', TODAY))!.seasonal.items).toHaveLength(3)
   })
 })

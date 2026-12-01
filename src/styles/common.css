@@ -74,6 +74,7 @@
 .icon--check { --icon-url: url('/icons/ui/check.svg'); }
 .icon--chevron-down { --icon-url: url('/icons/ui/chevron-down.svg'); }
 .icon--chevron-right { --icon-url: url('/icons/ui/chevron-right.svg'); }
+.icon--close { --icon-url: url('/icons/ui/close.svg'); }
 .icon--clock { --icon-url: url('/icons/ui/clock.svg'); }
 .icon--gauge { --icon-url: url('/icons/ui/gauge.svg'); }
 .icon--gear { --icon-url: url('/icons/ui/gear.svg'); }
@@ -84,6 +85,7 @@
 .icon--pin { --icon-url: url('/icons/ui/pin.svg'); }
 .icon--snowflake { --icon-url: url('/icons/ui/snowflake.svg'); }
 .icon--tag { --icon-url: url('/icons/ui/tag.svg'); }
+.icon--user { --icon-url: url('/icons/ui/user.svg'); }
 .icon--warning { --icon-url: url('/icons/ui/warning.svg'); }
 .icon--wrench { --icon-url: url('/icons/ui/wrench.svg'); }
 
@@ -209,3 +211,100 @@
 .status-badge.is-soon { background: var(--c-soon-bg); color: var(--c-soon); }
 .status-badge.is-over { background: var(--c-over-bg); color: var(--c-over); }
 .status-badge.is-unknown { background: var(--c-unknown-bg); color: var(--c-unknown); }
+
+/* ── 입력 칸 (Field 부품, 온보딩 · 창 · 설정 공용. Figma 7:160) ── */
+.field {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+}
+
+.field.is-wide {
+  grid-column: 1 / -1;
+}
+
+.field__label {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--c-ink);
+}
+
+.field__optional {
+  font-weight: 500;
+  color: var(--c-sub);
+}
+
+.field__control {
+  position: relative;
+  display: block;
+}
+
+.field__input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 8px;
+  border: 1px solid #bac9db;
+  border-radius: 9px;
+  background: var(--c-paper);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-ink);
+}
+
+.field__input::placeholder {
+  font-weight: 400;
+  color: #8799b4;
+}
+
+.field__input:disabled {
+  background: var(--c-fog);
+  color: var(--c-sub);
+}
+
+.field__input[aria-invalid='true'] {
+  border-color: var(--c-red);
+}
+
+.field__control:has(.field__unit) .field__input {
+  padding-right: 32px;
+}
+
+.field__select {
+  appearance: none;
+}
+
+/* 날짜 · 월 입력: 브라우저 달력 버튼을 투명하게 펼쳐 Figma 달력 아이콘 자리에서 열리게 */
+.field__input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.field__unit {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  translate: 0 -50%;
+  font-size: 12px;
+  color: var(--c-sub);
+  pointer-events: none;
+  --icon: 14px;
+}
+
+.field__hint {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--c-sub);
+}
+
+.field__error {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--c-red);
+}
+

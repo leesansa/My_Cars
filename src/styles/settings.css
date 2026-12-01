@@ -1,0 +1,221 @@
+/* 설정 · 차량 수정 (Figma 18:90 · 18:587). 모바일 390 기준, 데스크톱 조정은 responsive.css */
+.settings {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.settings__main {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 8px;
+  padding: 12px 0 17px;
+}
+
+/* ── 맨 위 남색 카드 ── */
+.settings__hero {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 13px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #0c2040 6%, #143160 71%, #1c4783 100%);
+  color: var(--c-paper);
+}
+
+.settings__hero-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgb(155 192 255 / 34%);
+  border-radius: 9px;
+  background: rgb(155 192 255 / 14%);
+  color: var(--c-light);
+  --icon: 17px;
+}
+
+.settings__title {
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.26;
+  letter-spacing: -0.4px;
+}
+
+.settings__lead {
+  font-size: 11px;
+  color: var(--c-light);
+}
+
+/* ── 메뉴 · 절 ── */
+.settings__layout,
+.settings__sections {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.settings__nav {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--c-line);
+  border-radius: 11px;
+  background: var(--c-paper);
+}
+
+.settings__nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-sub);
+  --icon: 15px;
+}
+
+.settings__nav-link:hover {
+  background: var(--c-pastel);
+  color: var(--c-primary);
+}
+
+.settings__section {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--c-line);
+  border-radius: 9px;
+  background: var(--c-paper);
+}
+
+.settings__section-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.settings__section-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--c-pastel);
+  color: var(--c-primary);
+  --icon: 14px;
+}
+
+.settings__heading {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.settings__button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 6px;
+  border: 1px solid #b8c8de;
+  border-radius: 8px;
+  background: var(--c-paper);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-primary);
+  cursor: pointer;
+  --icon: 13px;
+}
+
+.settings__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.settings__facts > div {
+  display: grid;
+  gap: 2px;
+  padding: 4px 5px;
+  border: 1px solid #e5ecf6;
+  border-radius: 8px;
+  background: var(--c-fog);
+}
+
+.settings__facts dt,
+.settings__row-sub {
+  font-size: 11px;
+  color: var(--c-sub);
+}
+
+.settings__facts dd,
+.settings__row-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.settings__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-top: 1px solid #e8eef6;
+}
+
+.settings__row-title {
+  margin: 0;
+}
+
+/* ── 차량 · 주행 습관 수정 ── */
+.settings__page-title {
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.27;
+  letter-spacing: -0.6px;
+}
+
+.settings__page-lead {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--c-sub);
+}
+
+.settings__form,
+.settings__edit-grid {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.settings__form .settings__section {
+  gap: 9px;
+  padding: 12px;
+}
+
+.settings__monthly {
+  padding: 7px 8px;
+  border-radius: 7px;
+  background: var(--c-pastel);
+  font-size: 13px;
+  color: #244983;
+}
+
+.settings__actions {
+  display: flex;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--c-line);
+}

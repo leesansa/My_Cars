@@ -1,17 +1,22 @@
-// 정비 현황 대시보드 1차 (설계 기능 바, Figma 9:90). 보정 · 계절 · 알림 카드와 계기판 업데이트는 계획 4
+// 정비 현황 대시보드 (설계 기능 바, Figma 9:90). 알림 카드는 계획 5
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { AppHeader } from '@/components/common/AppHeader'
 import { BottomTabs } from '@/components/common/BottomTabs'
 import { SiteFooter } from '@/components/common/SiteFooter'
 import { AttentionList } from '@/components/dashboard/AttentionList'
+import { CalibrationCard } from '@/components/dashboard/CalibrationCard'
 import { ItemList } from '@/components/dashboard/ItemList'
+import { SeasonalCard } from '@/components/dashboard/SeasonalCard'
 import { VehicleSummary } from '@/components/dashboard/VehicleSummary'
+import { OdometerButton } from '@/components/vehicles/OdometerButton'
 import { toKstDate } from '@/lib/domain/dates'
 import { formatMonthDay } from '@/lib/format'
 import { requirePageUser } from '@/server/auth/session'
 import { getDashboard } from '@/server/dashboard/queries'
 import { getDb } from '@/server/db/client'
+import { addReadingAction } from '../records/actions'
+import { applyCalibrationAction, dismissCalibrationAction, setSeasonalCheckAction } from './actions'
 
 export const metadata: Metadata = { title: '정비 현황 대시보드 | 마이카노트' }
 
@@ -28,8 +33,14 @@ export default async function DashboardPage() {
           <h1 className="dashboard__title">정비 현황</h1>
           <p className="dashboard__date">{formatMonthDay(data.today)} 기준</p>
         </div>
-        <VehicleSummary vehicle={data.vehicle} />
+        <VehicleSummary vehicle={data.vehicle}>
+          <OdometerButton className="records__odo-button" today={data.today} onSubmit={addReadingAction} />
+        </VehicleSummary>
         <AttentionList items={data.attention} />
+        <div className="dashboard__cards">
+          {data.calibration && <CalibrationCard c={data.calibration} apply={applyCalibrationAction} dismiss={dismissCalibrationAction} />}
+          <SeasonalCard s={data.seasonal} setCheck={setSeasonalCheckAction} />
+        </div>
         <ItemList items={data.items} />
         <p className="dashboard__footnote">정비 주기는 참고용이며 차량 설명서와 다를 수 있어요.</p>
       </main>

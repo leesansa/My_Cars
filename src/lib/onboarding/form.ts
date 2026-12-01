@@ -42,6 +42,21 @@ export function initialState(today: IsoDate): WizardState {
   }
 }
 
+/** 설정의 차량 수정: 저장된 차를 폼 상태로. 주행 습관은 지금 일 평균을 '직접 입력'에 넣어 둔다 */
+export function stateFromVehicle(
+  v: { vehicleModelId: string | null; customModelName: string | null; modelYear: number; fuelType: FuelType; nickname: string | null; dailyKm: number },
+  models: { id: string; maker: string }[],
+  today: IsoDate,
+): WizardState {
+  const maker = models.find((m) => m.id === v.vehicleModelId)?.maker ?? OTHER_MAKER
+  return {
+    ...initialState(today),
+    maker, vehicleModelId: v.vehicleModelId ?? '', customModelName: v.customModelName ?? '',
+    modelYear: String(v.modelYear), fuelType: v.fuelType, nickname: v.nickname ?? '',
+    habitMode: 'direct', directBasis: 'daily', directKm: String(v.dailyKm),
+  }
+}
+
 /** 숫자만 남긴다 ('42,000 km' → 42000). 비어 있으면 NaN (검증에서 걸리게) */
 export function toNumber(s: string): number {
   const digits = s.replace(/[^\d.]/g, '')

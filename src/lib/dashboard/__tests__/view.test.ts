@@ -18,7 +18,7 @@ describe('toItemView', () => {
     expect(toItemView(r, { name: '엔진오일·오일필터' }, { intervalMonths: 12 }, TODAY)).toEqual({
       itemCode: 'ENGINE_OIL', name: '엔진오일·오일필터', status: 'DUE_SOON', statusLabel: '곧 교체', guessed: false,
       summary: '약 525km 남음', attentionSummary: '약 525km 남음 · 12/1 예상',
-      progressPercent: 99, expectedLabel: '12/1', expectedByLabel: '기간 기준',
+      progressPercent: 99, expectedLabel: '12/1', expectedByLabel: '기간 기준', href: '/maintenance/ENGINE_OIL',
     })
   })
 

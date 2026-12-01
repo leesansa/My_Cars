@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseOnboarding } from '@/lib/onboarding/schema'
-import { clearTouchedErrors, dailyKmOf, initialState, OTHER_MAKER, stepErrors, stepOfField, toInput, toNumber, withCommas } from '../form'
+import { clearTouchedErrors, dailyKmOf, initialState, OTHER_MAKER, stateFromVehicle, stepErrors, stepOfField, toInput, toNumber, withCommas } from '../form'
 
 const TODAY = '2026-11-26'
 const filled = () => ({
@@ -55,5 +55,22 @@ describe('온보딩 화면 상태 → 입력', () => {
 
   it('오류 경로의 단계', () => {
     expect(['odometerKm', 'dailyKm', 'records.0.km'].map(stepOfField)).toEqual([1, 2, 3])
+  })
+})
+
+describe('설정 차량 수정: 저장된 차 → 폼 상태', () => {
+  const models = [{ id: 'hyundai-avante-cn7', maker: '현대', name: '아반떼', generation: 'CN7', yearFrom: 2020, yearTo: null, fuelTypes: ['GASOLINE' as const] }]
+  const saved = { vehicleModelId: 'hyundai-avante-cn7', customModelName: null, modelYear: 2021, fuelType: 'GASOLINE' as const, nickname: '내 아반떼', dailyKm: 31 }
+
+  it('다시 입력으로 바꾸면 저장된 값 그대로', () => {
+    const input = toInput(stateFromVehicle(saved, models, TODAY), [])
+    expect(input).toMatchObject(saved)
+  })
+
+  it('목록에 없는 차는 기타 · 별명 없음은 빈칸', () => {
+    const other = { ...saved, vehicleModelId: null, customModelName: '포니', nickname: null }
+    const s = stateFromVehicle(other, models, TODAY)
+    expect(s).toMatchObject({ maker: OTHER_MAKER, customModelName: '포니', nickname: '' })
+    expect(toInput(s, [])).toMatchObject({ vehicleModelId: null, customModelName: '포니', dailyKm: 31 })
   })
 })

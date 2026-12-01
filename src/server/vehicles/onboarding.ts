@@ -3,7 +3,8 @@ import { and, eq, isNull, or, sql } from 'drizzle-orm'
 import type { IsoDate } from '@/lib/domain/types'
 import { type FieldErrors, parseOnboarding } from '@/lib/onboarding/schema'
 import type { Db } from '@/server/db/client'
-import { maintenanceRecords, maintenanceRules, odometerReadings, users, vehicleModels, vehicles } from '@/server/db/schema'
+import { maintenanceRecords, maintenanceRules, odometerReadings, users, vehicles } from '@/server/db/schema'
+import { checkVehicleModel } from './mutations'
 
 export type OnboardingResult =
   | { ok: true; vehicleId: string }
@@ -16,17 +17,7 @@ export async function createVehicleFromOnboarding(db: Db, userId: string, input:
   const v = parsed.data
 
   // DB 를 봐야 하는 조건: 고른 차종의 연료 · 생산 연식, 연료에 해당하는 정비 항목
-  const fieldErrors: FieldErrors = {}
-  if (v.vehicleModelId) {
-    const [model] = await db.select().from(vehicleModels).where(eq(vehicleModels.id, v.vehicleModelId))
-    if (!model) fieldErrors.vehicleModelId = '차종을 다시 골라 주세요'
-    else {
-      if (!model.fuelTypes.includes(v.fuelType)) fieldErrors.fuelType = '이 차종에는 없는 연료예요'
-      if (v.modelYear < model.yearFrom || v.modelYear > (model.yearTo ?? Number(today.slice(0, 4)) + 1)) {
-        fieldErrors.modelYear = '이 차종의 생산 연식이 아니에요'
-      }
-    }
-  }
+  const fieldErrors: FieldErrors = await checkVehicleModel(db, v, today)
   const rules = await db
     .select({ itemCode: maintenanceRules.itemCode })
     .from(maintenanceRules)
