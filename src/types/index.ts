@@ -145,3 +145,9 @@ export interface Inbox {
   total: number
   groups: { date: string; items: InboxItem[] }[]
 }
+
+/** 설정의 알림 · 구독 기기 절 (Figma 18:1214 · 18:893) */
+export interface NotificationSettings {
+  prefs: { dueSoon: boolean; overdue: boolean; seasonal: boolean; allOff: boolean }
+  devices: { id: string; endpoint: string; label: string; registered: string; mobile: boolean }[]
+}

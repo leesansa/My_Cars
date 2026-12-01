@@ -219,3 +219,194 @@
   padding-top: 8px;
   border-top: 1px solid var(--c-line);
 }
+
+/* ── 알림 설정 · 구독 기기 (Figma 18:1214 · 18:893) ── */
+.settings__switches,
+.settings__devices {
+  display: grid;
+}
+
+.settings__switch-row,
+.settings__device {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 53px;
+  padding: 4px 0;
+  border-top: 1px solid #e8eef6;
+}
+
+.settings__switch-row > div,
+.settings__device > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings__switch-row.is-master {
+  margin-bottom: 4px;
+  padding: 5px 7px;
+  border: 1px solid #e4ecf6;
+  border-radius: 8px;
+  background: var(--c-fog);
+}
+
+.settings__switch-row.is-master + .settings__switch-row {
+  border-top: 0;
+}
+
+.settings__switch-row.is-muted .settings__row-title {
+  color: var(--c-sub);
+}
+
+.settings__switch {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.settings__switch:disabled {
+  cursor: not-allowed;
+}
+
+.settings__switch-track {
+  position: relative;
+  width: 37px;
+  height: 22px;
+  border-radius: 22px;
+  background: #a8b7c9;
+}
+
+.is-master .settings__switch-track {
+  background: #708299;
+}
+
+.settings__switch.is-on .settings__switch-track {
+  background: var(--c-primary);
+}
+
+.settings__switch-track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--c-paper);
+  transition: left 0.15s;
+}
+
+.settings__switch.is-on .settings__switch-track::after {
+  left: 18px;
+}
+
+.settings__switch:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+.settings__switch-text {
+  width: 21px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-sub);
+}
+
+.settings__note {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--c-sub);
+  --icon: 15px;
+}
+
+.settings__count {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--c-sub);
+}
+
+.settings__device-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--c-line);
+  border-radius: 6px;
+  background: var(--c-fog);
+  color: var(--c-sub);
+  --icon: 16px;
+}
+
+.settings__this {
+  margin-left: 4px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--c-pastel);
+  font-size: 10px;
+  color: #2552a0;
+  vertical-align: 1px;
+}
+
+.settings__empty {
+  padding: 7px 8px;
+  border: 1px solid #c3d4ea;
+  border-radius: 7px;
+  background: var(--c-fog);
+  font-size: 11px;
+  color: var(--c-sub);
+}
+
+.settings__ios {
+  padding: 7px;
+  border: 1px solid #bed3f8;
+  border-radius: 8px;
+  background: var(--c-pastel);
+  font-size: 11px;
+  color: #244877;
+}
+
+.settings__ios summary {
+  display: flex;
+  gap: 5px;
+  cursor: pointer;
+  --icon: 15px;
+}
+
+.settings__ios p {
+  margin-top: 6px;
+}
+
+.settings__device-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.settings__button.is-plain {
+  margin-left: 0;
+}
+
+.settings__button:disabled {
+  border-color: #cad3df;
+  background: #f0f3f7;
+  color: #5f728a;
+  cursor: not-allowed;
+}
+
+.settings__test {
+  min-height: 44px;
+  gap: 5px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  --icon: 16px;
+}

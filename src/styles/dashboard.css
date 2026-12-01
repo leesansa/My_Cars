@@ -481,3 +481,32 @@
   height: 16px;
   accent-color: #225bd4;
 }
+
+/* ── 정비 알림 켜기 카드 (Figma 9:279 · 9:680) ── */
+.dashboard__push {
+  display: grid;
+  grid-template-columns: 35px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 9px;
+  padding: 10px;
+  border: 1px solid var(--c-line);
+  border-radius: 14px;
+  background: var(--c-paper);
+}
+
+.dashboard__push-text {
+  display: grid;
+}
+
+.dashboard__push-button {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #a9bfe1;
+  border-radius: 9px;
+  background: var(--c-paper);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-primary);
+  cursor: pointer;
+}
