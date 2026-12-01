@@ -412,3 +412,126 @@
     font-size: 13px;
   }
 }
+
+/* ── 정비 항목 상세 데스크톱 (Figma 10:91) ── */
+@media (min-width: 900px) {
+  .maintenance__main {
+    gap: 16px;
+    padding: 23px 0 33px;
+  }
+
+  .maintenance__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .maintenance__title-row .maintenance__notice {
+    flex-basis: 100%;
+  }
+
+  .maintenance__title {
+    font-size: 36px;
+    letter-spacing: -1.4px;
+  }
+
+  .maintenance__sub {
+    font-size: 14px;
+  }
+
+  .maintenance__cards {
+    grid-template-columns: 635fr 552fr;
+    gap: 13px;
+  }
+
+  .maintenance__due {
+    padding: 21px 23px;
+    border-radius: 18px;
+  }
+
+  .maintenance__due-art {
+    top: 0;
+    right: 0;
+    --icon: 230px;
+  }
+
+  .maintenance__due-title {
+    font-size: 15px;
+  }
+
+  .maintenance__due-date {
+    margin-top: 30px;
+    font-size: 44px;
+    letter-spacing: -1.9px;
+  }
+
+  .maintenance__due-basis {
+    font-size: 13px;
+  }
+
+  .maintenance__due-stats {
+    margin-top: 30px;
+  }
+
+  .maintenance__due-stats dd {
+    font-size: 17px;
+  }
+
+  .maintenance__basis,
+  .maintenance__about,
+  .maintenance__records {
+    padding: 16px 17px;
+    border-radius: 14px;
+  }
+
+  .maintenance__heading {
+    font-size: 19px;
+  }
+
+  .maintenance__basis-grid dd {
+    font-size: 14px;
+  }
+
+  .maintenance__about p {
+    font-size: 14px;
+  }
+
+  .maintenance__more {
+    font-size: 13px;
+  }
+
+  /* 표 (정비일 · 주행거리 · 비용 · 메모, Figma 열 폭 257 · 234 · 280 · 350) */
+  .maintenance__table thead {
+    display: table-header-group;
+  }
+
+  .maintenance__table tr {
+    display: table-row;
+  }
+
+  .maintenance__table thead th {
+    padding: 6px 5px;
+    background: var(--c-fog);
+    font-size: 13px;
+  }
+
+  .maintenance__table thead th:first-child { border-radius: 6px 0 0 6px; width: 22%; }
+  .maintenance__table thead th:last-child { border-radius: 0 6px 6px 0; width: 56px; }
+
+  .maintenance__table tbody th,
+  .maintenance__table tbody td {
+    padding: 5px;
+    border-bottom: 1px solid #e7edf6;
+    font-size: 13px;
+    vertical-align: middle;
+  }
+
+  .maintenance__table tbody th {
+    font-size: 14px;
+  }
+
+  .maintenance__table tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+}

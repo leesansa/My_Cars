@@ -41,7 +41,7 @@ export function toItemDetail(a: {
     guessed: r.basis === 'GUESS',
     nextDueLabel: r.expectedDate ? longDate(r.expectedDate, today) : '—',
     nextDueBasis: unknown ? '정비 기록을 입력하면 계산해요' : `${r.expectedBy === 'DISTANCE' ? '거리' : '기간'} 기준 · ${formatMonthDay(today)} 현재`,
-    remainingDays: r.remainingDays === null ? '—' : r.remainingDays <= 0 ? `${-r.remainingDays}일 지남` : `${r.remainingDays}일`,
+    remainingDays: r.remainingDays === null ? '—' : r.remainingDays === 0 ? '오늘' : r.remainingDays < 0 ? `${-r.remainingDays}일 지남` : `${r.remainingDays}일`,
     remainingKm: r.remainingKm === null ? '—' : r.remainingKm <= 0 ? `약 ${formatKm(-r.remainingKm)} km 초과` : `약 ${formatKm(r.remainingKm)} km`,
     basis: [
       { label: '마지막 교체', value: lastDone },
