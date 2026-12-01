@@ -1,0 +1,297 @@
+/* 정비 · 실측 기록 (Figma 13:90). 모바일 390 기준, 데스크톱 조정은 responsive.css */
+.records {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.records__main {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 12px;
+  padding: 8px 0 17px;
+}
+
+.records__title-main {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.27;
+  letter-spacing: -0.7px;
+}
+
+.records__lead {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--c-sub);
+}
+
+.records__notice,
+.odometer-notice {
+  padding: 8px 10px;
+  border: 1px solid #bee0ff;
+  border-radius: 9px;
+  background: var(--c-pastel);
+  font-size: 13px;
+  color: var(--c-primary);
+}
+
+/* ── 차량 · 최근 실측 카드 (남색) ── */
+.records__car {
+  display: grid;
+  gap: 10px;
+  padding: 13px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #0c2040 4%, #143160 72%, #1c4783 100%);
+  color: var(--c-paper);
+}
+
+.records__car-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.records__car-name b {
+  display: block;
+  font-size: 16px;
+}
+
+.records__car-name small,
+.records__car-odo small {
+  font-size: 12px;
+  color: var(--c-light);
+}
+
+.records__car-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgb(155 192 255 / 34%);
+  border-radius: 8px;
+  background: rgb(155 192 255 / 14%);
+  color: var(--c-light);
+  --icon: 18px;
+}
+
+.records__car-odo {
+  display: grid;
+  padding: 10px;
+  border: 1px solid rgb(188 210 251 / 40%);
+  border-radius: 10px;
+}
+
+.records__car-odo b {
+  font-size: 20px;
+  letter-spacing: -0.4px;
+}
+
+.records__odo-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid #88a2cd;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 8%);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-paper);
+  cursor: pointer;
+  --icon: 16px;
+}
+
+/* ── 타임라인 ── */
+.records__panel {
+  display: grid;
+  gap: 10px;
+  padding: 11px 10px;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  background: var(--c-paper);
+}
+
+.records__panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.records__heading {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.records__count {
+  font-size: 12px;
+  color: var(--c-sub);
+}
+
+.records__filters {
+  display: flex;
+  gap: 5px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.records__filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--c-line);
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-sub);
+  --icon: 15px;
+}
+
+.records__filter.is-on {
+  border-color: #b2cbf7;
+  background: var(--c-pastel);
+  color: var(--c-primary);
+}
+
+.records__month {
+  display: grid;
+  gap: 6px;
+}
+
+.records__month-title {
+  padding: 0 5px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.records__list {
+  display: grid;
+  gap: 7px;
+}
+
+.records__entry {
+  display: grid;
+  grid-template-columns: 32px 28px minmax(0, 1fr);
+  align-items: start;
+}
+
+.records__day {
+  padding-top: 11px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-sub);
+}
+
+.records__dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-top: 6px;
+  border: 1px solid #bbcff1;
+  border-radius: 50%;
+  background: #eef5ff;
+  color: var(--c-primary);
+  --icon: 13px;
+}
+
+.is-odometer .records__dot {
+  border-color: #b8dce8;
+  background: #e9f7fb;
+  color: #265b70;
+}
+
+.records__card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  padding: 5px 5px 5px 7px;
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+}
+
+.records__main {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 3px;
+}
+
+.records__title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+.records__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.records__kind,
+.records__badge.is-linked {
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: #eaf2ff;
+  font-size: 10px;
+  font-weight: 700;
+  color: #244984;
+}
+
+.is-odometer .records__kind,
+.records__badge.is-linked {
+  background: #e9f7fb;
+  color: #265b70;
+}
+
+.records__badge {
+  font-size: 11px;
+  color: var(--c-sub);
+}
+
+.records__values {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--c-sub);
+}
+
+.records__values b {
+  color: var(--c-ink);
+}
+
+.records__actions {
+  display: flex;
+  gap: 4px;
+}
+
+.records__actions button {
+  min-height: 44px;
+  padding: 0 7px;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-primary);
+  cursor: pointer;
+}
+
+.records__actions .is-danger {
+  color: var(--c-red);
+}
+
+.records__empty,
+.records__footnote {
+  font-size: 12px;
+  color: var(--c-sub);
+}

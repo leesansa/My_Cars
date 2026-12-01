@@ -535,3 +535,106 @@
     border-bottom: 0;
   }
 }
+
+/* ── 기록 타임라인 데스크톱 (Figma 13:91) ── */
+@media (min-width: 900px) {
+  .records__main {
+    gap: 16px;
+    padding: 19px 0 29px;
+  }
+
+  .records__title-main {
+    font-size: 36px;
+    letter-spacing: -1.4px;
+  }
+
+  .records__lead {
+    font-size: 14px;
+  }
+
+  .records__car {
+    grid-template-columns: 1fr 1fr auto;
+    align-items: center;
+    padding: 16px 20px;
+    border-radius: 17px;
+  }
+
+  .records__car-name b {
+    font-size: 19px;
+  }
+
+  .records__car-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    --icon: 22px;
+  }
+
+  .records__car-odo {
+    padding: 0 20px;
+    border-width: 0 0 0 1px;
+    border-radius: 0;
+  }
+
+  .records__car-odo b {
+    font-size: 27px;
+  }
+
+  .records__car .odometer-notice {
+    grid-column: 1 / -1;
+  }
+
+  .records__panel {
+    gap: 12px;
+    padding: 15px 16px;
+    border-radius: 15px;
+  }
+
+  .records__heading {
+    font-size: 19px;
+  }
+
+  .records__month-title {
+    font-size: 15px;
+  }
+
+  .records__entry {
+    grid-template-columns: 67px 39px minmax(0, 1fr);
+  }
+
+  .records__day {
+    padding: 22px 5px 0;
+    font-size: 13px;
+  }
+
+  .records__dot {
+    width: 30px;
+    height: 30px;
+    margin-top: 18px;
+    --icon: 15px;
+  }
+
+  .records__card {
+    grid-template-columns: minmax(0, 1fr) 347px auto;
+    align-items: center;
+    min-height: 68px;
+    padding: 8px 10px;
+  }
+
+  .records__main {
+    grid-column: auto;
+  }
+
+  .records__title {
+    font-size: 14px;
+  }
+
+  .records__values {
+    gap: 16px;
+    font-size: 12px;
+  }
+
+  .records__values b {
+    font-size: 13px;
+  }
+}
