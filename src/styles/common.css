@@ -85,6 +85,7 @@
 .icon--pin { --icon-url: url('/icons/ui/pin.svg'); }
 .icon--snowflake { --icon-url: url('/icons/ui/snowflake.svg'); }
 .icon--tag { --icon-url: url('/icons/ui/tag.svg'); }
+.icon--user { --icon-url: url('/icons/ui/user.svg'); }
 .icon--warning { --icon-url: url('/icons/ui/warning.svg'); }
 .icon--wrench { --icon-url: url('/icons/ui/wrench.svg'); }
 
