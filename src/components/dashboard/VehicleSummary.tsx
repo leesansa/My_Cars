@@ -2,7 +2,7 @@
 import { formatKm, formatMonthDay } from '@/lib/format'
 import type { DashboardData } from '@/types'
 
-export function VehicleSummary({ vehicle }: { vehicle: DashboardData['vehicle'] }) {
+export function VehicleSummary({ vehicle, children }: { vehicle: DashboardData['vehicle']; children?: React.ReactNode }) {
   return (
     <section className="dashboard__car" aria-labelledby="car-title">
       <div className="dashboard__car-main">
@@ -32,6 +32,7 @@ export function VehicleSummary({ vehicle }: { vehicle: DashboardData['vehicle'] 
           {formatKm(vehicle.estimatedKm)} <small>km</small>
         </p>
         <p className="dashboard__car-odo-note">{formatMonthDay(vehicle.lastReadingDate)} 실측 기준</p>
+        {children}
       </div>
     </section>
   )

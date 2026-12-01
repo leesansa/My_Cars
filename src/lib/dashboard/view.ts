@@ -1,4 +1,5 @@
 // 규칙 엔진 결과 → 대시보드에 보일 문구 (설계 5.2 · 5.4)
+import type { Season } from '@/lib/domain/season'
 import type { IsoDate, ItemResult } from '@/lib/domain/types'
 import { formatDueDate, formatKm, STATUS_LABELS } from '@/lib/format'
 import type { ItemView } from '@/types'
@@ -26,5 +27,14 @@ export function toItemView(result: ItemResult, item: { name: string }, rule: { i
     progressPercent: status === 'UNKNOWN' ? null : Math.round(result.progress * 100),
     expectedLabel,
     expectedByLabel: result.expectedBy === 'DISTANCE' ? '거리 기준' : result.expectedBy === 'PERIOD' ? '기간 기준' : null,
+    href: `/maintenance/${result.itemCode}`,
   }
+}
+
+/** 계절 점검 카드의 제목 · 기간 (설계 6.3) */
+export const SEASON_LABELS: Record<Season, { title: string; months: string }> = {
+  SPRING: { title: '봄철 점검', months: '3~5월' },
+  SUMMER: { title: '여름철 점검', months: '6~8월' },
+  FALL: { title: '가을철 점검', months: '9~10월' },
+  WINTER: { title: '겨울철 점검', months: '11~2월' },
 }

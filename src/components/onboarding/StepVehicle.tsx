@@ -1,9 +1,9 @@
-// 1단계: 차량 등록 (Figma 7:144)
+// 1단계: 차량 등록 (Figma 7:144). 설정의 차량 수정(Figma 18:587)은 계기판 칸 없이(withOdometer=false) 다시 쓴다
 import { FUEL_TYPES, type FuelType, type IsoDate } from '@/lib/domain/types'
 import { FUEL_LABELS } from '@/lib/format'
 import type { FieldErrors } from '@/lib/onboarding/schema'
 import type { VehicleModelOption } from '@/types'
-import { Field, SelectInput, UnitInput } from './Field'
+import { Field, SelectInput, UnitInput } from '@/components/common/Field'
 import { OTHER_MAKER, type WizardState, withCommas } from '@/lib/onboarding/form'
 
 // 국산 제조사를 먼저 (설계 6.4), 나머지는 가나다순
@@ -13,7 +13,8 @@ export function modelLabel(m: VehicleModelOption): string {
   return m.generation ? `${m.name} (${m.generation})` : m.name
 }
 
-export function StepVehicle({ state, set, models, today, errors }: {
+export function StepVehicle({ state, set, models, today, errors, withOdometer = true }: {
+  withOdometer?: boolean
   state: WizardState
   set: (patch: Partial<WizardState>) => void
   models: VehicleModelOption[]
@@ -47,8 +48,8 @@ export function StepVehicle({ state, set, models, today, errors }: {
         {other ? (
           <Field id="customModelName" label="모델명" error={errors.customModelName ?? (state.maker ? errors.vehicleModelId : undefined)}>
             {(a) => (
-              <span className="onboarding__control">
-                <input {...a} className="onboarding__input" value={state.customModelName} maxLength={40} placeholder="예: 포니" onChange={(e) => set({ customModelName: e.target.value })} />
+              <span className="field__control">
+                <input {...a} className="field__input" value={state.customModelName} maxLength={40} placeholder="예: 포니" onChange={(e) => set({ customModelName: e.target.value })} />
               </span>
             )}
           </Field>
@@ -91,31 +92,38 @@ export function StepVehicle({ state, set, models, today, errors }: {
         </Field>
       </div>
 
-      <p className="onboarding__note">
-        <span className="icon icon--info" />
-        목록에 없는 차종은 ‘기타’를 선택해 직접 입력할 수 있어요.
-      </p>
+      {withOdometer && note}
 
       <div className="onboarding__grid">
+        {withOdometer && <>
         <Field id="odometerKm" label="계기판 주행거리" error={errors.odometerKm}>
           {(a) => <UnitInput {...a} unit="km" value={withCommas(state.odometerKm)} placeholder="예: 42,000" onChange={(e) => set({ odometerKm: e.target.value })} />}
         </Field>
         <Field id="odometerDate" label="주행거리 기준일" hint="기본값은 오늘이에요." error={errors.odometerDate}>
           {(a) => (
-            <span className="onboarding__control">
-              <input {...a} className="onboarding__input" type="date" max={today} value={state.odometerDate} onChange={(e) => set({ odometerDate: e.target.value })} />
-              <span className="icon icon--calendar onboarding__unit" />
+            <span className="field__control">
+              <input {...a} className="field__input" type="date" max={today} value={state.odometerDate} onChange={(e) => set({ odometerDate: e.target.value })} />
+              <span className="icon icon--calendar field__unit" />
             </span>
           )}
         </Field>
+        </>}
         <Field id="nickname" label="차량 별명" optional wide error={errors.nickname}>
           {(a) => (
-            <span className="onboarding__control">
-              <input {...a} className="onboarding__input" value={state.nickname} maxLength={20} placeholder="예: 내 아반떼" onChange={(e) => set({ nickname: e.target.value })} />
+            <span className="field__control">
+              <input {...a} className="field__input" value={state.nickname} maxLength={20} placeholder="예: 내 아반떼" onChange={(e) => set({ nickname: e.target.value })} />
             </span>
           )}
         </Field>
       </div>
+      {!withOdometer && note}
     </>
   )
 }
+
+const note = (
+  <p className="onboarding__note">
+    <span className="icon icon--info" />
+    목록에 없는 차종은 ‘기타’를 선택해 직접 입력할 수 있어요.
+  </p>
+)

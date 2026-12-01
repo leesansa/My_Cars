@@ -1,4 +1,5 @@
-// 먼저 확인할 정비: 교체 필요 → 곧 교체 카드 (Figma 9:174). 상세 화면이 생기면(계획 4) 카드를 링크로 바꾼다
+// 먼저 확인할 정비: 교체 필요 → 곧 교체 카드 (Figma 9:174). 카드를 누르면 항목 상세로
+import Link from 'next/link'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import type { ItemView } from '@/types'
 
@@ -9,7 +10,8 @@ export function AttentionList({ items }: { items: ItemView[] }) {
       <h2 className="dashboard__heading" id="attention-title">먼저 확인할 정비</h2>
       <ul className="dashboard__attention">
         {items.map((item) => (
-          <li key={item.itemCode} className={`dashboard__alert ${item.status === 'OVERDUE' ? 'is-over' : 'is-soon'}`}>
+          <li key={item.itemCode}>
+            <Link href={item.href} className={`dashboard__alert ${item.status === 'OVERDUE' ? 'is-over' : 'is-soon'}`}>
             <span className="dashboard__alert-icon">
               <span className={`icon icon--${item.status === 'OVERDUE' ? 'warning' : 'clock'}`} />
             </span>
@@ -18,6 +20,8 @@ export function AttentionList({ items }: { items: ItemView[] }) {
               <b className="dashboard__alert-name">{item.name}</b>
               <span className="dashboard__alert-summary">{item.attentionSummary}</span>
             </span>
+            <span className="icon icon--chevron-right dashboard__chevron" />
+            </Link>
           </li>
         ))}
       </ul>

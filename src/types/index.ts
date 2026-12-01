@@ -28,6 +28,8 @@ export interface ItemView {
   /** '12/1' | '2027/03' | '—' */
   expectedLabel: string
   expectedByLabel: '거리 기준' | '기간 기준' | null
+  /** 상세 화면 주소 */
+  href: string
 }
 
 export interface DashboardData {
@@ -37,4 +39,90 @@ export interface DashboardData {
   attention: ItemView[]
   /** 상태(교체 필요 > 곧 교체 > 양호 > 정보 없음) → 항목 순서 */
   items: ItemView[]
+  calibration: CalibrationView | null
+  seasonal: SeasonalView
+  /** 계기판 업데이트 창 미리보기용 */
+  readings: { id: string; date: IsoDate; km: number }[]
+}
+
+/** 정비 기록 입력값 (창에서 수정할 때 원래 값) */
+export interface RecordValue {
+  date: IsoDate
+  km: number
+  cost: number | null
+  memo: string | null
+}
+
+/** 대시보드 보정 제안 카드 (설계 기능 아) */
+export interface CalibrationView {
+  currentDailyKm: number
+  suggestedDailyKm: number
+}
+
+/** 대시보드 계절 점검 카드 (설계 기능 자) */
+export interface SeasonalView {
+  title: string
+  months: string
+  items: { id: string; label: string; checked: boolean }[]
+}
+
+/** 정비 항목 상세 (설계 기능 사, Figma 10:90). 문구는 서버에서 만들어 화면은 그대로 보여 준다 */
+export interface ItemDetail {
+  itemCode: string
+  name: string
+  vehicleLabel: string
+  description: string
+  status: ItemStatus
+  statusLabel: string
+  guessed: boolean
+  nextDueLabel: string
+  nextDueBasis: string
+  remainingDays: string
+  remainingKm: string
+  basis: { label: string; value: string }[]
+  byPeriod: string | null
+  byDistance: string | null
+  records: { id: string; date: string; km: string; cost: string; memo: string; value: RecordValue }[]
+  /** 정비 완료 창이 "실측도 저장되는지" 미리 보려고 넘긴다 (내 차의 실측) */
+  readings: { id: string; date: IsoDate; km: number }[]
+  latestReading: { date: IsoDate; km: number }
+}
+
+export type TimelineFilter = 'all' | 'maintenance' | 'odometer'
+
+export interface TimelineEntry {
+  id: string
+  kind: 'maintenance' | 'odometer'
+  day: string
+  title: string
+  badge: string | null
+  km: string
+  cost: string | null
+  /** 정비 기록이면 수정 · 삭제에 쓸 원래 값, 실측이면 null */
+  record: RecordValue | null
+  /** 정비 기록에 연결된 실측 ('11/27 · 43,100 km'), 삭제 확인 창에 보인다 */
+  linkedReading: string | null
+}
+
+export interface Timeline {
+  vehicleLabel: string
+  latestReading: { km: string; note: string }
+  count: number
+  groups: { month: string; entries: TimelineEntry[] }[]
+  /** 계기판 업데이트 창 미리보기용 */
+  readings: { id: string; date: IsoDate; km: number }[]
+}
+
+/** Server Action 결과: 칸 오류가 있으면 창에 남고, 없으면 닫으며 notice 를 화면 위에 알린다 */
+export interface ActionResult {
+  fieldErrors?: Record<string, string>
+  notice?: string
+}
+
+/** 설정 화면 (Figma 18:90 의 내 차 · 계정 절) */
+export interface SettingsView {
+  vehicleLabel: string
+  vehicleInfo: string
+  dailyKm: string
+  loginProvider: string
 }

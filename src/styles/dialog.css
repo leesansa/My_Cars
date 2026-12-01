@@ -1,0 +1,172 @@
+/* 창 (Figma 10:698 정비 완료 기록 · 13:1431 삭제 확인). 모바일 390 기준, 데스크톱 조정은 responsive.css */
+.dialog {
+  width: min(560px, 100% - 20px);
+  max-height: calc(100dvh - 28px);
+  margin: 14px auto auto;
+  padding: 0;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  background: var(--c-paper);
+  color: var(--c-ink);
+  box-shadow: 0 22px 55px rgb(12 32 64 / 25%);
+}
+
+.dialog.is-sm {
+  width: min(470px, 100% - 20px);
+}
+
+.dialog::backdrop {
+  background: rgb(12 32 64 / 47%);
+}
+
+.dialog__panel {
+  display: grid;
+  gap: 13px;
+  padding: 13px;
+}
+
+.dialog__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 9px;
+}
+
+.dialog__title {
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.27;
+  letter-spacing: -0.6px;
+}
+
+.dialog__desc {
+  padding-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--c-sub);
+}
+
+.dialog__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--c-line);
+  border-radius: 9px;
+  background: var(--c-paper);
+  color: var(--c-sub);
+  cursor: pointer;
+  --icon: 18px;
+}
+
+.dialog__form {
+  display: grid;
+  gap: 13px;
+}
+
+.dialog__chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: var(--c-pastel);
+  font-size: 13px;
+  font-weight: 700;
+  color: #244a83;
+  --icon: 16px;
+}
+
+.dialog__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* 창 안의 입력 칸은 온보딩보다 작고 글자가 보통 굵기 (Figma 10:724) */
+.dialog .field__label {
+  font-size: 13px;
+}
+
+.dialog .field__input {
+  min-height: 45px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.field__textarea {
+  padding: 8px 9px;
+  resize: vertical;
+}
+
+.dialog__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 8px;
+  border: 1px solid #bee0ff;
+  border-radius: 9px;
+  background: var(--c-pastel);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--c-primary);
+  --icon: 17px;
+}
+
+.dialog__notice .icon {
+  margin-top: 1px;
+}
+
+.dialog__notice > span:not(.icon) {
+  color: var(--c-ink);
+}
+
+.dialog__notice b {
+  display: block;
+  font-size: 13px;
+  color: var(--c-primary);
+}
+
+.dialog__notice.is-warn b {
+  color: var(--c-amber);
+}
+
+.dialog__notice.is-warn {
+  border-color: #edd19f;
+  background: #fff2db;
+  color: var(--c-amber);
+}
+
+.dialog__linked {
+  display: grid;
+  gap: 4px;
+  padding: 9px;
+  border: 1px solid #f0cbd0;
+  border-radius: 8px;
+  background: #fff6f7;
+  font-size: 13px;
+  color: var(--c-ink);
+}
+
+.dialog__linked b {
+  color: var(--c-red);
+}
+
+.dialog__actions {
+  display: flex;
+  gap: 7px;
+  padding-top: 9px;
+  border-top: 1px solid var(--c-line);
+}
+
+.dialog__actions .button {
+  min-height: 46px;
+  padding: 0 14px;
+}
+
+.button--danger {
+  background: var(--c-red);
+  color: var(--c-paper);
+}
