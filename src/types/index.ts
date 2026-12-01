@@ -118,3 +118,11 @@ export interface ActionResult {
   fieldErrors?: Record<string, string>
   notice?: string
 }
+
+/** 설정 화면 (Figma 18:90 의 내 차 · 계정 절) */
+export interface SettingsView {
+  vehicleLabel: string
+  vehicleInfo: string
+  dailyKm: string
+  loginProvider: string
+}

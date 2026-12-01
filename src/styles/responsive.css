@@ -216,10 +216,12 @@
     grid-column: auto;
   }
 
+  .settings .field__label,
   .onboarding .field__label {
     font-size: 14px;
   }
 
+  .settings .field__input,
   .onboarding .field__input {
     padding: 0 11px;
     font-size: 15px;
@@ -640,5 +642,106 @@
 
   .records__values b {
     font-size: 13px;
+  }
+}
+
+/* ── 설정 데스크톱 (Figma 18:91: 메뉴 169 + 절, 차량 수정 636 · 553 두 칸) ── */
+@media (min-width: 900px) {
+  .settings__main {
+    gap: 14px;
+    padding: 25px 0 28px;
+  }
+
+  .settings__hero {
+    gap: 10px;
+    padding: 15px 19px;
+    border-radius: 15px;
+  }
+
+  .settings__hero-icon {
+    width: 39px;
+    height: 39px;
+    --icon: 21px;
+  }
+
+  .settings__title {
+    font-size: 31px;
+    letter-spacing: -0.9px;
+  }
+
+  .settings__lead {
+    font-size: 13px;
+  }
+
+  .settings__layout {
+    grid-template-columns: 169px minmax(0, 1fr);
+    gap: 13px;
+    align-items: start;
+  }
+
+  .settings__nav {
+    grid-auto-flow: row;
+    padding: 7px;
+  }
+
+  .settings__nav-link {
+    justify-content: start;
+    padding: 0 7px;
+    font-size: 13px;
+  }
+
+  .settings__sections {
+    gap: 12px;
+  }
+
+  .settings__section,
+  .settings__form .settings__section {
+    gap: 9px;
+    padding: 12px 14px;
+    border-radius: 12px;
+  }
+
+  .settings__section-icon {
+    width: 31px;
+    height: 31px;
+    --icon: 16px;
+  }
+
+  .settings__heading {
+    font-size: 18px;
+  }
+
+  .settings__button {
+    padding: 0 10px;
+    font-size: 13px;
+    --icon: 16px;
+  }
+
+  .settings__facts {
+    gap: 7px;
+  }
+
+  .settings__facts > div {
+    padding: 6px 8px;
+  }
+
+  .settings__facts dt,
+  .settings__row-sub {
+    font-size: 12px;
+  }
+
+  .settings__facts dd,
+  .settings__row-title {
+    font-size: 14px;
+  }
+
+  .settings__page-title {
+    font-size: 31px;
+    letter-spacing: -0.9px;
+  }
+
+  .settings__edit-grid {
+    grid-template-columns: 636fr 553fr;
+    align-items: start;
   }
 }
