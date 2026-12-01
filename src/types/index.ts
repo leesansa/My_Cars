@@ -112,3 +112,9 @@ export interface Timeline {
   /** 계기판 업데이트 창 미리보기용 */
   readings: { id: string; date: IsoDate; km: number }[]
 }
+
+/** Server Action 결과: 칸 오류가 있으면 창에 남고, 없으면 닫으며 notice 를 화면 위에 알린다 */
+export interface ActionResult {
+  fieldErrors?: Record<string, string>
+  notice?: string
+}

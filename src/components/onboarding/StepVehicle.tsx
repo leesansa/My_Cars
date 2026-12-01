@@ -3,7 +3,7 @@ import { FUEL_TYPES, type FuelType, type IsoDate } from '@/lib/domain/types'
 import { FUEL_LABELS } from '@/lib/format'
 import type { FieldErrors } from '@/lib/onboarding/schema'
 import type { VehicleModelOption } from '@/types'
-import { Field, SelectInput, UnitInput } from './Field'
+import { Field, SelectInput, UnitInput } from '@/components/common/Field'
 import { OTHER_MAKER, type WizardState, withCommas } from '@/lib/onboarding/form'
 
 // 국산 제조사를 먼저 (설계 6.4), 나머지는 가나다순
@@ -47,8 +47,8 @@ export function StepVehicle({ state, set, models, today, errors }: {
         {other ? (
           <Field id="customModelName" label="모델명" error={errors.customModelName ?? (state.maker ? errors.vehicleModelId : undefined)}>
             {(a) => (
-              <span className="onboarding__control">
-                <input {...a} className="onboarding__input" value={state.customModelName} maxLength={40} placeholder="예: 포니" onChange={(e) => set({ customModelName: e.target.value })} />
+              <span className="field__control">
+                <input {...a} className="field__input" value={state.customModelName} maxLength={40} placeholder="예: 포니" onChange={(e) => set({ customModelName: e.target.value })} />
               </span>
             )}
           </Field>
@@ -102,16 +102,16 @@ export function StepVehicle({ state, set, models, today, errors }: {
         </Field>
         <Field id="odometerDate" label="주행거리 기준일" hint="기본값은 오늘이에요." error={errors.odometerDate}>
           {(a) => (
-            <span className="onboarding__control">
-              <input {...a} className="onboarding__input" type="date" max={today} value={state.odometerDate} onChange={(e) => set({ odometerDate: e.target.value })} />
-              <span className="icon icon--calendar onboarding__unit" />
+            <span className="field__control">
+              <input {...a} className="field__input" type="date" max={today} value={state.odometerDate} onChange={(e) => set({ odometerDate: e.target.value })} />
+              <span className="icon icon--calendar field__unit" />
             </span>
           )}
         </Field>
         <Field id="nickname" label="차량 별명" optional wide error={errors.nickname}>
           {(a) => (
-            <span className="onboarding__control">
-              <input {...a} className="onboarding__input" value={state.nickname} maxLength={20} placeholder="예: 내 아반떼" onChange={(e) => set({ nickname: e.target.value })} />
+            <span className="field__control">
+              <input {...a} className="field__input" value={state.nickname} maxLength={20} placeholder="예: 내 아반떼" onChange={(e) => set({ nickname: e.target.value })} />
             </span>
           )}
         </Field>

@@ -1,7 +1,7 @@
 // 3단계: 최근 정비 (선택) — 항목마다 "기억 안 남 / 기록 입력" (Figma 7:990, 설계 5.3)
 import type { IsoDate } from '@/lib/domain/types'
 import type { FieldErrors } from '@/lib/onboarding/schema'
-import { Field, UnitInput } from './Field'
+import { Field, UnitInput } from '@/components/common/Field'
 import { RECORD_LABELS, type RecordCode, type WizardState, withCommas } from '@/lib/onboarding/form'
 
 export function StepRecords({ state, set, codes, today, errors }: {
@@ -42,9 +42,9 @@ export function StepRecords({ state, set, codes, today, errors }: {
               <div className="onboarding__grid">
                 <Field id={`${code}-month`} label="마지막 교체 월" error={errorOf(code, 'month') ?? errorOf(code, 'itemCode')}>
                   {(a) => (
-                    <span className="onboarding__control">
-                      <input {...a} className="onboarding__input" type="month" max={today.slice(0, 7)} value={r.month} onChange={(e) => update(code, { month: e.target.value })} />
-                      <span className="icon icon--calendar onboarding__unit" />
+                    <span className="field__control">
+                      <input {...a} className="field__input" type="month" max={today.slice(0, 7)} value={r.month} onChange={(e) => update(code, { month: e.target.value })} />
+                      <span className="icon icon--calendar field__unit" />
                     </span>
                   )}
                 </Field>

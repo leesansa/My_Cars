@@ -133,89 +133,7 @@
   gap: 14px 8px;
 }
 
-.onboarding__field {
-  display: grid;
-  align-content: start;
-  gap: 5px;
-}
 
-.onboarding__field.is-wide {
-  grid-column: 1 / -1;
-}
-
-.onboarding__label {
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.5;
-  color: var(--c-ink);
-}
-
-.onboarding__optional {
-  font-weight: 500;
-  color: var(--c-sub);
-}
-
-.onboarding__control {
-  position: relative;
-  display: block;
-}
-
-.onboarding__input {
-  width: 100%;
-  min-height: 46px;
-  padding: 0 8px;
-  border: 1px solid #bac9db;
-  border-radius: 9px;
-  background: var(--c-paper);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--c-ink);
-}
-
-.onboarding__input::placeholder {
-  font-weight: 400;
-  color: #8799b4;
-}
-
-.onboarding__input:disabled {
-  background: var(--c-fog);
-  color: var(--c-sub);
-}
-
-.onboarding__input[aria-invalid='true'] {
-  border-color: var(--c-red);
-}
-
-.onboarding__control:has(.onboarding__unit) .onboarding__input {
-  padding-right: 32px;
-}
-
-.onboarding__select {
-  appearance: none;
-}
-
-/* 날짜 · 월 입력: 브라우저 달력 버튼을 투명하게 펼쳐 Figma 달력 아이콘 자리에서 열리게 */
-.onboarding__input::-webkit-calendar-picker-indicator {
-  position: absolute;
-  inset: 0;
-  width: auto;
-  height: auto;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.onboarding__unit {
-  position: absolute;
-  top: 50%;
-  right: 10px;
-  translate: 0 -50%;
-  font-size: 12px;
-  color: var(--c-sub);
-  pointer-events: none;
-  --icon: 14px;
-}
-
-.onboarding__hint,
 .onboarding__note {
   font-size: 12px;
   line-height: 1.55;
@@ -231,13 +149,6 @@
 
 .onboarding__note .icon {
   margin-top: 2px;
-}
-
-.onboarding__error {
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.55;
-  color: var(--c-red);
 }
 
 /* ── 2단계: 입력 방법 · 계산 결과 ── */
