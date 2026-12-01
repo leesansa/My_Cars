@@ -28,6 +28,4 @@ export const MODEL_CHOICE_CHECK: [
 
 export const vehicleEditSchema = (today: IsoDate) => z.object(vehicleFields(today)).refine(...MODEL_CHOICE_CHECK)
 
-export type VehicleEditInput = z.infer<ReturnType<typeof vehicleEditSchema>>
-
 export const parseVehicleEdit = (input: unknown, today: IsoDate) => parseWith(vehicleEditSchema(today), input)

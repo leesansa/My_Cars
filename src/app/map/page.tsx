@@ -1,9 +1,7 @@
 // 주변 장소 지도 (설계 5.1 /map, 기능 카, Figma 19:89). 로그인 없이 열린다.
 // 로그인했으면 연료로 기본 탭, 정비 항목 상세에서 오면(?item=) 그 항목의 지도 키워드로 시작
 import type { Metadata } from 'next'
-import { AppHeader } from '@/components/common/AppHeader'
-import { BottomTabs } from '@/components/common/BottomTabs'
-import { SiteFooter } from '@/components/common/SiteFooter'
+import { PageLayout } from '@/components/common/PageLayout'
 import { MapView } from '@/components/map/MapView'
 import { categoriesFor, categoryFromQuery } from '@/lib/map/places'
 import { getUserId } from '@/server/auth/session'
@@ -20,8 +18,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
   const initial = categories.some((c) => c.key === wanted) ? wanted : categories[0].key
 
   return (
-    <div className="map">
-      <AppHeader active="map" />
+    <PageLayout className="map" active="map">
       <main className="map__main page">
         <div className="map__title-row">
           <div>
@@ -32,8 +29,6 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
         </div>
         <MapView categories={categories} initial={initial} />
       </main>
-      <SiteFooter />
-      <BottomTabs active="map" />
-    </div>
+    </PageLayout>
   )
 }

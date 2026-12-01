@@ -1,9 +1,7 @@
 // 설정 (설계 5.1 /settings, Figma 18:90): 내 차 · 알림 설정 · 구독 기기 · 계정
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
-import { AppHeader } from '@/components/common/AppHeader'
-import { BottomTabs } from '@/components/common/BottomTabs'
-import { SiteFooter } from '@/components/common/SiteFooter'
+import { PageLayout } from '@/components/common/PageLayout'
 import { NotificationSections } from '@/components/settings/NotificationSections'
 import { AccountSection, CarSection, SettingsNav } from '@/components/settings/SettingsSections'
 import { signOut } from '@/server/auth/config'
@@ -27,8 +25,7 @@ export default async function SettingsPage() {
   if (!s) redirect('/onboarding')
 
   return (
-    <div className="settings">
-      <AppHeader active="settings" />
+    <PageLayout className="settings" active="settings">
       <main className="settings__main page">
         <section className="settings__hero">
           <span className="settings__hero-icon"><span className="icon icon--gear" /></span>
@@ -46,8 +43,6 @@ export default async function SettingsPage() {
           </div>
         </div>
       </main>
-      <SiteFooter />
-      <BottomTabs active="settings" />
-    </div>
+    </PageLayout>
   )
 }

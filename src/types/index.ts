@@ -74,6 +74,8 @@ export interface ItemDetail {
   description: string
   /** 지도 검색 키워드(정비소 · 타이어). 없으면 "근처 정비소 보기" 를 숨긴다 */
   mapKeyword: string | null
+  /** 쇼핑 검색 키워드(엔진오일). 없으면 "최저가 보기" 를 숨긴다 */
+  shopKeyword: string | null
   status: ItemStatus
   statusLabel: string
   guessed: boolean
