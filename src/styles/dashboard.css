@@ -352,3 +352,132 @@
   padding-top: 48px;
   color: var(--c-sub);
 }
+
+/* ── 먼저 확인할 정비 · 항목 이름 링크 ── */
+.dashboard__chevron {
+  margin-left: auto;
+  color: var(--c-sub);
+  --icon: 16px;
+}
+
+.dashboard__item-link:hover b {
+  color: var(--c-primary);
+}
+
+/* ── 보정 · 계절 카드 (Figma 9:212 · 9:245) ── */
+.dashboard__cards {
+  display: grid;
+  gap: 12px;
+}
+
+.dashboard__card {
+  display: grid;
+  align-content: start;
+  gap: 11px;
+  padding: 16px 17px;
+  border: 1px solid var(--c-line);
+  border-radius: 14px;
+  background: var(--c-paper);
+}
+
+.dashboard__card.is-calibration {
+  border-color: #c6d8f4;
+  background: #f6faff;
+}
+
+.dashboard__card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dashboard__card-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border-radius: 9px;
+  background: var(--c-pastel);
+  color: var(--c-primary);
+  --icon: 18px;
+}
+
+.dashboard__card-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.dashboard__card-months {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--c-sub);
+}
+
+.dashboard__card-lead,
+.dashboard__card-message {
+  font-size: 13px;
+  color: var(--c-sub);
+}
+
+.dashboard__compare {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--c-sub);
+  --icon: 16px;
+}
+
+.dashboard__compare > span:not(.icon) {
+  display: grid;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: #eaf2ff;
+}
+
+.dashboard__compare small {
+  font-size: 10px;
+  color: var(--c-sub);
+}
+
+.dashboard__compare b {
+  font-size: 16px;
+  color: var(--c-ink);
+}
+
+.dashboard__compare .is-new b {
+  color: var(--c-primary);
+}
+
+.dashboard__card-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.dashboard__card-actions .button {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 9px;
+}
+
+.dashboard__checklist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.dashboard__check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 39px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dashboard__check input {
+  width: 16px;
+  height: 16px;
+  accent-color: #225bd4;
+}

@@ -1,4 +1,5 @@
-// 전체 정비 항목 (Figma 9:292 데스크톱 표 · 9:694 모바일 카드). 행은 상세 화면이 생기면(계획 4) 링크로 바꾼다
+// 전체 정비 항목 (Figma 9:292 데스크톱 표 · 9:694 모바일 카드). 항목 이름이 상세 화면 링크
+import Link from 'next/link'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import type { ItemStatus } from '@/lib/domain/types'
 import type { ItemView } from '@/types'
@@ -22,7 +23,7 @@ export function ItemList({ items }: { items: ItemView[] }) {
         {items.map((item) => (
           <li key={item.itemCode} className="dashboard__item">
             <div className="dashboard__item-name">
-              <b>{item.name}</b>
+              <Link href={item.href} className="dashboard__item-link"><b>{item.name}</b></Link>
               <span>{item.summary}</span>
               {item.guessed && <span className="dashboard__guess">기록 없음 · 추정 기준</span>}
             </div>
