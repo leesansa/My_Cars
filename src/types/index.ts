@@ -126,3 +126,22 @@ export interface SettingsView {
   dailyKm: string
   loginProvider: string
 }
+
+/** 알림함 한 줄 (Figma 16:90) */
+export interface InboxItem {
+  id: string
+  kind: 'over' | 'soon' | 'season' | 'test'
+  badge: string
+  time: string
+  title: string
+  body: string
+  linkLabel: string
+  read: boolean
+}
+
+export interface Inbox {
+  vehicleLabel: string
+  unread: number
+  total: number
+  groups: { date: string; items: InboxItem[] }[]
+}

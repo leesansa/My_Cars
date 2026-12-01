@@ -12,8 +12,13 @@
     padding: 0 max(var(--page-pad), (100% - var(--page-width)) / 2);
   }
 
-  .app-header__context {
+  .app-header__context,
+  .app-header__inbox {
     justify-self: end;
+  }
+
+  .app-header__inbox {
+    padding: 0 10px;
   }
 
   .app-header__brand {
@@ -743,5 +748,100 @@
   .settings__edit-grid {
     grid-template-columns: 636fr 553fr;
     align-items: start;
+  }
+}
+
+/* ── 알림함 데스크톱 (Figma 16:90) ── */
+@media (min-width: 900px) {
+  .inbox__main {
+    gap: 14px;
+    padding: 26px 0 27px;
+  }
+
+  .inbox__hero {
+    padding: 18px 21px;
+    border-radius: 16px;
+  }
+
+  .inbox__hero-name {
+    gap: 11px;
+  }
+
+  .inbox__hero-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 10px;
+    --icon: 22px;
+  }
+
+  .inbox__heading {
+    font-size: 31px;
+    letter-spacing: -0.9px;
+  }
+
+  .inbox__lead {
+    font-size: 13px;
+  }
+
+  .inbox__hero-button,
+  .inbox__read-all {
+    gap: 6px;
+    padding: 0 10px;
+    font-size: 13px;
+    --icon: 16px;
+  }
+
+  .inbox__panel {
+    gap: 11px;
+    padding: 13px 15px;
+    border-radius: 14px;
+  }
+
+  .inbox__filter {
+    padding: 0 9px;
+    font-size: 13px;
+  }
+
+  .inbox__date {
+    font-size: 14px;
+  }
+
+  .inbox__item {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 8px 10px;
+  }
+
+  .inbox__icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    --icon: 19px;
+  }
+
+  .inbox__meta {
+    font-size: 11px;
+  }
+
+  .inbox__badge {
+    font-size: 11px;
+  }
+
+  .inbox__title {
+    font-size: 15px;
+  }
+
+  .inbox__body {
+    font-size: 13px;
+  }
+
+  .inbox__link {
+    grid-column: auto;
+    align-self: center;
+    font-size: 12px;
+  }
+
+  .inbox__empty-title {
+    font-size: 22px;
   }
 }
