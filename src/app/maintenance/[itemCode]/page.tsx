@@ -7,6 +7,7 @@ import { BottomTabs } from '@/components/common/BottomTabs'
 import { SiteFooter } from '@/components/common/SiteFooter'
 import { BasisCard } from '@/components/maintenance/BasisCard'
 import { DueCard } from '@/components/maintenance/DueCard'
+import { PlaceLinks } from '@/components/maintenance/PlaceLinks'
 import { CompleteButton, RecordTable } from '@/components/maintenance/RecordPanel'
 import { toKstDate } from '@/lib/domain/dates'
 import { requirePageUser } from '@/server/auth/session'
@@ -40,6 +41,7 @@ export default async function MaintenancePage({ params }: { params: Promise<{ it
           <DueCard d={d} />
           <BasisCard d={d} />
         </div>
+        <PlaceLinks d={d} />
         <section className="maintenance__about" aria-labelledby="about-title">
           <h2 className="maintenance__heading" id="about-title">왜 교체하나요?</h2>
           <p>{d.description}</p>
