@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 // 실제 작업은 가짜로 바꾸고, CRON_SECRET 은 환경 변수로 넣는다
-const runDaily = vi.fn(async () => ({ startedAt: '2026-11-27T00:00:00.000Z', processed: 0 }))
+const runDaily = vi.fn(async () => ({ startedAt: '2026-11-27T00:00:00.000Z', users: 0, created: 0, pushed: 0 }))
 vi.mock('@/server/jobs/daily', () => ({ runDaily: () => runDaily() }))
 
 const { POST } = await import('../route')
@@ -30,7 +30,7 @@ describe('POST /api/internal/run-daily', () => {
     const res = await call('Bearer s3cret')
     expect(res.status).toBe(200)
     expect(runDaily).toHaveBeenCalledTimes(1)
-    expect(await res.json()).toEqual({ startedAt: '2026-11-27T00:00:00.000Z', processed: 0 })
+    expect(await res.json()).toEqual({ startedAt: '2026-11-27T00:00:00.000Z', users: 0, created: 0, pushed: 0 })
   })
 
   it('CRON_SECRET 이 비어 있으면 어떤 요청도 401', async () => {
