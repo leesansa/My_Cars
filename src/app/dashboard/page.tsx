@@ -1,4 +1,4 @@
-// 정비 현황 대시보드 (설계 기능 바, Figma 9:90). 알림 카드는 계획 5
+// 정비 현황 대시보드 (설계 기능 바, Figma 9:90)
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { AppHeader } from '@/components/common/AppHeader'
@@ -7,6 +7,7 @@ import { SiteFooter } from '@/components/common/SiteFooter'
 import { AttentionList } from '@/components/dashboard/AttentionList'
 import { CalibrationCard } from '@/components/dashboard/CalibrationCard'
 import { ItemList } from '@/components/dashboard/ItemList'
+import { PushPromptCard } from '@/components/dashboard/PushPromptCard'
 import { SeasonalCard } from '@/components/dashboard/SeasonalCard'
 import { VehicleSummary } from '@/components/dashboard/VehicleSummary'
 import { OdometerButton } from '@/components/vehicles/OdometerButton'
@@ -41,6 +42,7 @@ export default async function DashboardPage() {
           {data.calibration && <CalibrationCard c={data.calibration} apply={applyCalibrationAction} dismiss={dismissCalibrationAction} />}
           <SeasonalCard s={data.seasonal} setCheck={setSeasonalCheckAction} />
         </div>
+        <PushPromptCard />
         <ItemList items={data.items} />
         <p className="dashboard__footnote">정비 주기는 참고용이며 차량 설명서와 다를 수 있어요.</p>
       </main>

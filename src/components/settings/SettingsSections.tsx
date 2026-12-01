@@ -1,11 +1,13 @@
-// 설정 화면의 절 (Figma 18:90): 설정 메뉴 · 내 차 · 계정. 알림 · 개인정보 안내 · 탈퇴는 계획 5
+// 설정 화면의 절 (Figma 18:90): 설정 메뉴 · 내 차 · 계정(로그아웃 · 개인정보 안내 · 탈퇴). 알림 절은 NotificationSections
 import Link from 'next/link'
-import type { SettingsView } from '@/types'
+import { DeleteAccountButton } from './DeleteAccountButton'
+import type { ActionResult, SettingsView } from '@/types'
 
 export function SettingsNav() {
   return (
     <nav className="settings__nav" aria-label="설정 메뉴">
       <a className="settings__nav-link" href="#car"><span className="icon icon--car" />내 차</a>
+      <a className="settings__nav-link" href="#notifications"><span className="icon icon--bell" />알림</a>
       <a className="settings__nav-link" href="#account"><span className="icon icon--user" />계정</a>
     </nav>
   )
@@ -27,7 +29,7 @@ export function CarSection({ s }: { s: SettingsView }) {
   )
 }
 
-export function AccountSection({ s, logout }: { s: SettingsView; logout: () => Promise<void> }) {
+export function AccountSection({ s, logout, deleteAccount }: { s: SettingsView; logout: () => Promise<void>; deleteAccount: () => Promise<ActionResult> }) {
   return (
     <section className="settings__section" id="account" aria-labelledby="account-title">
       <div className="settings__section-head">
@@ -41,6 +43,17 @@ export function AccountSection({ s, logout }: { s: SettingsView; logout: () => P
         </div>
         <button className="settings__button" type="submit">로그아웃</button>
       </form>
+      <div className="settings__row">
+        <h3 className="settings__row-title">개인정보 처리 안내</h3>
+        <Link className="settings__button" href="/privacy">내용 보기</Link>
+      </div>
+      <div className="settings__row is-danger">
+        <div>
+          <h3 className="settings__row-title">회원 탈퇴</h3>
+          <p className="settings__row-sub">계정과 차량·정비 기록을 삭제합니다.</p>
+        </div>
+        <DeleteAccountButton onSubmit={deleteAccount} />
+      </div>
     </section>
   )
 }

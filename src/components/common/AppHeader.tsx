@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { NAV_ITEMS, type NavKey } from '@/lib/navigation'
 
-export function AppHeader({ variant = 'app', active }: { variant?: 'app' | 'onboarding'; active?: NavKey }) {
+export function AppHeader({ variant = 'app', active }: { variant?: 'app' | 'onboarding'; active?: NavKey | 'notifications' }) {
   return (
     <header className="app-header">
       <Link className="app-header__brand" href={variant === 'app' ? '/dashboard' : '/'}>
@@ -27,6 +27,12 @@ export function AppHeader({ variant = 'app', active }: { variant?: 'app' | 'onbo
         </nav>
       ) : (
         <span className="app-header__context">차량 설정</span>
+      )}
+
+      {variant === 'app' && (
+        <Link className={`app-header__inbox${active === 'notifications' ? ' is-on' : ''}`} href="/notifications" aria-current={active === 'notifications' ? 'page' : undefined}>
+          <span className="icon icon--bell" />알림함
+        </Link>
       )}
     </header>
   )
