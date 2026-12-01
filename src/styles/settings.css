@@ -410,3 +410,34 @@
   font-size: 12px;
   --icon: 16px;
 }
+
+/* ── 계정: 개인정보 안내 · 회원 탈퇴 (Figma 18:1214) ── */
+.settings__row > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings__row.is-danger {
+  margin-top: 4px;
+  padding: 7px;
+  border: 1px solid #ecd0d3;
+  border-radius: 8px;
+  background: #fff8f8;
+}
+
+.settings__row.is-danger .settings__row-title {
+  color: var(--c-red);
+}
+
+.settings__button.is-danger {
+  border-color: #ecc7cb;
+  color: var(--c-red);
+}
+
+.settings__delete-list {
+  display: grid;
+  gap: 3px;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 12px;
+}
