@@ -14,6 +14,7 @@ import '@/styles/records.css'
 import '@/styles/settings.css'
 import '@/styles/notifications.css'
 import '@/styles/privacy.css'
+import '@/styles/map.css'
 import '@/styles/responsive.css'
 
 // Figma 글꼴. 한글 글리프가 커서 미리 받지 않고(preload: false) 필요한 조각만 받는다
