@@ -152,6 +152,28 @@
   color: var(--c-sub);
 }
 
+.app-header__inbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--c-line);
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-ink);
+  --icon: 17px;
+}
+
+.app-header__inbox .icon {
+  color: var(--c-primary);
+}
+
+.app-header__inbox.is-on {
+  color: var(--c-primary);
+}
+
 /* ── 모바일 하단 탭 (Figma 9:909) ── */
 .bottom-tabs {
   position: sticky;
