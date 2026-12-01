@@ -1074,31 +1074,16 @@
   .news__notice p {
     font-size: 12px;
   }
+}
 
-  .news__results-title {
+/* ── 외부 검색 링크 데스크톱: 3열 ── */
+@media (min-width: 900px) {
+  .search-links__title {
     font-size: 19px;
   }
 
-  .news__item {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 12px;
-    padding: 8px 10px;
-  }
-
-  .news__item.is-top {
-    padding: 10px 12px;
-  }
-
-  .is-top .news__headline {
-    font-size: 20px;
-  }
-
-  .news__headline {
-    font-size: 15px;
-  }
-
-  .news__summary {
-    font-size: 13px;
+  .search-links__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
   }
 }

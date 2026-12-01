@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseElevenSt, shopQuery } from '../shop'
+import { cleanText, parseElevenSt, shopQuery } from '../shop'
 
 const xml = `<?xml version="1.0" encoding="EUC-KR"?>
 <ProductSearchResponse><Request><Arguments/></Request><Products><TotalCount>2</TotalCount>
@@ -10,6 +10,10 @@ const xml = `<?xml version="1.0" encoding="EUC-KR"?>
 </Products></ProductSearchResponse>`
 
 describe('11번가 상품검색 정리', () => {
+  it('태그 제거 · 엔티티 복원 · 공백 정리', () => {
+    expect(cleanText('<b>엔진오일</b> &quot;5W-30&quot; &amp; 필터 &lt;4L&gt;  &#39;세트&#39;')).toBe(`엔진오일 "5W-30" & 필터 <4L> '세트'`)
+  })
+
   it('상품 → 낮은 가격순, 할인가 우선, https, 엔티티 복원', () => {
     expect(parseElevenSt(xml)).toEqual([
       { id: '2', title: '엔진오일 1L', url: 'https://www.11st.co.kr/products/2', image: 'https://cdn.011st.com/b.jpg', price: '8,900원', mall: '판매처 B' },
