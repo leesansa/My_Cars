@@ -49,7 +49,7 @@ export async function addMaintenanceRecord(db: Db, userId: string, itemCode: str
   })
 }
 
-export async function updateMaintenanceRecord(db: Db, userId: string, recordId: string, input: unknown, today: IsoDate): Promise<{ ok: true; readingKept: boolean } | Invalid | NotFound> {
+export async function updateMaintenanceRecord(db: Db, userId: string, recordId: string, input: unknown, today: IsoDate): Promise<{ ok: true; readingRemoved: boolean } | Invalid | NotFound> {
   const record = await ownedRecord(db, userId, recordId)
   if (!record) return NOT_FOUND
   const parsed = parseRecord(input, today)
@@ -66,7 +66,7 @@ export async function updateMaintenanceRecord(db: Db, userId: string, recordId: 
     }
     await tx.update(maintenanceRecords).set({ ...v, odometerReadingId: readingKept ? record.odometerReadingId : null }).where(eq(maintenanceRecords.id, record.id))
     if (record.odometerReadingId && !readingKept) await tx.delete(odometerReadings).where(eq(odometerReadings.id, record.odometerReadingId))
-    return { ok: true, readingKept } as const
+    return { ok: true, readingRemoved: Boolean(record.odometerReadingId) && !readingKept } as const
   })
 }
 

@@ -51,3 +51,11 @@ describe('toItemDetail (Figma 10:90 과 같은 값)', () => {
     expect(d).toMatchObject({ status: 'OVERDUE', remainingDays: '390일 지남', remainingKm: '약 12,775 km 초과', nextDueLabel: '2025년 10월 10일' })
   })
 })
+
+describe('toItemDetail — 예정일 당일', () => {
+  it('남은 기간 0일은 "오늘"', () => {
+    const r = evaluateVehicle({ ...base, records: [oil] }, MAINTENANCE_RULES, '2026-12-01').find((x) => x.itemCode === 'ENGINE_OIL')!
+    const d = toItemDetail({ result: r, item: { name: 'x', description: '' }, rule: { intervalKm: 10000, intervalMonths: 12 }, dailyKm: 31, estimatedKm: 42930, today: '2026-12-01' })
+    expect(d.remainingDays).toBe('오늘')
+  })
+})

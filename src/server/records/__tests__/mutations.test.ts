@@ -70,14 +70,14 @@ describe('updateMaintenanceRecord', () => {
   it('연결된 실측도 같이 고친다', async () => {
     const id = await recordId('2026-11-27')
     expect(await updateMaintenanceRecord(t.db, 'a', id, { ...done, date: '2026-11-28', km: 43200, cost: null, memo: null }, TODAY))
-      .toEqual({ ok: true, readingKept: true })
+      .toEqual({ ok: true, readingRemoved: false })
     expect(await rows(`select date::text, km from odometer_readings where source = 'MAINTENANCE'`)).toEqual([{ date: '2026-11-28', km: 43200 }])
     expect(await rows(`select cost, memo from maintenance_records where id = '${id}'`)).toEqual([{ cost: null, memo: null }])
   })
 
   it('고친 값이 실측 순서와 어긋나면 연결을 풀고 그 실측을 지운다', async () => {
     const id = await recordId('2026-11-27')
-    expect(await updateMaintenanceRecord(t.db, 'a', id, { ...done, km: 41000 }, TODAY)).toEqual({ ok: true, readingKept: false })
+    expect(await updateMaintenanceRecord(t.db, 'a', id, { ...done, km: 41000 }, TODAY)).toEqual({ ok: true, readingRemoved: true })
     expect(await count('odometer_readings')).toBe(1)
     expect(await rows(`select km, odometer_reading_id from maintenance_records where id = '${id}'`)).toEqual([{ km: 41000, odometer_reading_id: null }])
   })
@@ -85,7 +85,7 @@ describe('updateMaintenanceRecord', () => {
   it('연결 없는 기록(온보딩 월 단위)은 실측을 새로 만들지 않는다', async () => {
     const id = await recordId('2025-12-01')
     expect(await updateMaintenanceRecord(t.db, 'a', id, { date: '2025-12-15', km: 33400, cost: null, memo: null }, TODAY))
-      .toEqual({ ok: true, readingKept: false })
+      .toEqual({ ok: true, readingRemoved: false })
     expect(await count('odometer_readings')).toBe(2)
   })
 

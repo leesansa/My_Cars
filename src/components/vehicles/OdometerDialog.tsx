@@ -26,7 +26,7 @@ export function OdometerDialog({ open, onClose, today, onSubmit, onDone }: {
           <Field id="odo-date" label="기준 날짜" required error={errors.date}>
             {(a) => (
               <span className="field__control">
-                <input {...a} className="field__input" type="date" max={today} value={form.date} onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))} />
+                <input {...a} autoFocus className="field__input" type="date" max={today} value={form.date} onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))} />
                 <span className="icon icon--calendar field__unit" />
               </span>
             )}
@@ -39,6 +39,7 @@ export function OdometerDialog({ open, onClose, today, onSubmit, onDone }: {
           <span className="icon icon--info" />
           <span><b>현재 주행거리 추정을 다시 계산해요</b>입력한 값이 새 계기판 실측이 되고, 정비 시기도 이 값을 기준으로 바뀌어요.</span>
         </div>
+        {errors._ && <p className="field__error" role="alert">{errors._}</p>}
         <DialogActions pending={pending} onCancel={close} submitLabel="저장" />
       </form>
     </Dialog>

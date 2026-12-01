@@ -9,6 +9,7 @@ import '@/styles/login.css'
 import '@/styles/onboarding.css'
 import '@/styles/dashboard.css'
 import '@/styles/dialog.css'
+import '@/styles/maintenance.css'
 import '@/styles/responsive.css'
 
 // Figma 글꼴. 한글 글리프가 커서 미리 받지 않고(preload: false) 필요한 조각만 받는다

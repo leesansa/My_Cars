@@ -1,0 +1,307 @@
+/* 정비 항목 상세 (Figma 10:90). 모바일 390 기준, 데스크톱 조정은 responsive.css */
+.maintenance {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.maintenance__main {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 12px;
+  padding: 8px 0 17px;
+}
+
+.maintenance__back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 5px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-sub);
+  --icon: 15px;
+}
+
+.maintenance__title-row {
+  display: grid;
+  gap: 10px;
+}
+
+.maintenance__title {
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.27;
+  letter-spacing: -0.6px;
+}
+
+.maintenance__sub {
+  font-size: 13px;
+  color: var(--c-sub);
+}
+
+.maintenance__notice {
+  padding: 8px 10px;
+  border: 1px solid #bee0ff;
+  border-radius: 9px;
+  background: var(--c-pastel);
+  font-size: 13px;
+  color: var(--c-primary);
+}
+
+.maintenance__cards {
+  display: grid;
+  gap: 9px;
+}
+
+/* ── 다음 교체 예정 (남색 카드) ── */
+.maintenance__due {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  padding: 14px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #0c2040 5%, #152f5a 72%, #1c4783 100%);
+  color: var(--c-paper);
+}
+
+.maintenance__due-art {
+  position: absolute;
+  top: -10px;
+  right: -40px;
+  opacity: 0.2;
+  color: var(--c-sky);
+  --icon: 200px;
+}
+
+.maintenance__due-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.maintenance__due-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-light);
+  --icon: 19px;
+}
+
+.maintenance__due-date {
+  margin-top: 12px;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -1.3px;
+}
+
+.maintenance__due-basis {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-light);
+}
+
+.maintenance__due-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 11px 0 0;
+}
+
+.maintenance__due-stats > div {
+  display: grid;
+  gap: 1px;
+  padding: 7px 10px;
+  border: 1px solid rgb(132 162 206 / 29%);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 7%);
+}
+
+.maintenance__due-stats dt {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-light);
+}
+
+.maintenance__due-stats dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.maintenance__due-guess {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--c-light);
+}
+
+/* ── 흰 카드 공통 ── */
+.maintenance__basis,
+.maintenance__about,
+.maintenance__records {
+  display: grid;
+  gap: 10px;
+  padding: 11px 10px;
+  border: 1px solid var(--c-line);
+  border-radius: 11px;
+  background: var(--c-paper);
+}
+
+.maintenance__heading {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.4px;
+}
+
+.maintenance__basis-grid,
+.maintenance__by {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin: 0;
+}
+
+.maintenance__basis-grid > div {
+  display: grid;
+  gap: 1px;
+  padding: 7px 8px;
+  border: 1px solid #e3eaf5;
+  border-radius: 9px;
+  background: var(--c-fog);
+}
+
+.maintenance__basis-grid dt {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-sub);
+}
+
+.maintenance__basis-grid dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.maintenance__by > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 38px;
+  padding: 0 7px;
+  border-radius: 7px;
+  background: var(--c-fog);
+}
+
+.maintenance__by dt {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-sub);
+}
+
+.maintenance__by dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.maintenance__by .is-on {
+  background: var(--c-pastel);
+}
+
+.maintenance__by .is-on dt { color: #24569c; }
+.maintenance__by .is-on dd { color: #163e86; }
+
+.maintenance__note,
+.maintenance__footnote,
+.maintenance__empty {
+  font-size: 12px;
+  color: var(--c-sub);
+}
+
+.maintenance__about p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--c-sub);
+}
+
+/* ── 정비 기록 표 (모바일은 행이 카드처럼) ── */
+.maintenance__records-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.maintenance__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-primary);
+  --icon: 14px;
+}
+
+.maintenance__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.maintenance__table thead {
+  display: none;
+}
+
+.maintenance__table tr {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 2px 6px;
+  padding: 7px 0;
+  border-bottom: 1px solid #e7edf6;
+}
+
+.maintenance__table tr:last-child {
+  border-bottom: 0;
+}
+
+.maintenance__table th,
+.maintenance__table td {
+  padding: 0;
+  font-size: 12px;
+  font-weight: 400;
+  text-align: left;
+  color: var(--c-sub);
+}
+
+.maintenance__table tbody th {
+  font-weight: 700;
+  color: var(--c-ink);
+}
+
+.maintenance__table td:last-child {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+.maintenance__table td[data-label='메모'] {
+  grid-column: 1 / 3;
+}
+
+.maintenance__edit {
+  white-space: nowrap;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-primary);
+  cursor: pointer;
+}
