@@ -12,7 +12,8 @@ import { toKstDate } from '@/lib/domain/dates'
 import { requirePageUser } from '@/server/auth/session'
 import { getDb } from '@/server/db/client'
 import { getItemDetail } from '@/server/maintenance/queries'
-import { addRecordAction, updateRecordAction } from './actions'
+import { updateRecordAction } from '@/app/records/actions'
+import { addRecordAction } from './actions'
 
 export const metadata: Metadata = { title: '정비 항목 상세 | 마이카노트' }
 
