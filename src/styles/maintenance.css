@@ -305,3 +305,52 @@
   color: var(--c-primary);
   cursor: pointer;
 }
+
+/* ── 정비소 · 최저가 카드 (Figma 10:407 모바일, 데스크톱 10:222) ── */
+.maintenance__links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.maintenance__link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 70px;
+  padding: 8px 6px;
+  border: 1px solid var(--c-line);
+  border-radius: 11px;
+  background: var(--c-paper);
+  color: var(--c-sub);
+  --icon: 15px;
+}
+
+.maintenance__link-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--c-pastel);
+  color: var(--c-primary);
+}
+
+.maintenance__link-text {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+.maintenance__link-text b {
+  font-size: 12px;
+  letter-spacing: -0.1px;
+  color: var(--c-ink);
+}
+
+.maintenance__link-text small {
+  font-size: 11px;
+  color: var(--c-sub);
+}

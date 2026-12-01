@@ -72,6 +72,8 @@ export interface ItemDetail {
   name: string
   vehicleLabel: string
   description: string
+  /** 지도 검색 키워드(정비소 · 타이어). 없으면 "근처 정비소 보기" 를 숨긴다 */
+  mapKeyword: string | null
   status: ItemStatus
   statusLabel: string
   guessed: boolean
