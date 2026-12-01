@@ -4,14 +4,14 @@ import { monthlyFromDaily } from '@/lib/domain/odometer'
 import { formatKm } from '@/lib/format'
 import type { Db } from '@/server/db/client'
 import { accounts } from '@/server/db/schema'
-import { loadVehicleContext } from '@/server/vehicles/context'
+import { getVehicleSummary } from '@/server/vehicles/queries'
 import type { SettingsView } from '@/types'
 
 const PROVIDER_LABELS: Record<string, string> = { google: 'Google 계정', kakao: '카카오 계정' }
 
 export async function getSettings(db: Db, userId: string): Promise<SettingsView | null> {
   const [ctx, [account]] = await Promise.all([
-    loadVehicleContext(db, userId),
+    getVehicleSummary(db, userId),
     db.select({ provider: accounts.provider }).from(accounts).where(eq(accounts.userId, userId)).limit(1),
   ])
   if (!ctx) return null

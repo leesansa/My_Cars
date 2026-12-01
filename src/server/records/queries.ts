@@ -1,15 +1,24 @@
 // 정비 · 실측 기록 타임라인 (Figma 13:90)
+import { eq } from 'drizzle-orm'
+import { maintenanceItems, maintenanceRecords, odometerReadings } from '@/server/db/schema'
 import { buildTimeline } from '@/lib/records/timeline'
 import type { Timeline, TimelineFilter } from '@/types'
 import type { Db } from '@/server/db/client'
-import { loadVehicleContext } from '@/server/vehicles/context'
+import { getVehicleSummary } from '@/server/vehicles/queries'
 
 export async function getTimeline(db: Db, userId: string, filter: TimelineFilter): Promise<Timeline | null> {
-  const ctx = await loadVehicleContext(db, userId)
+  const ctx = await getVehicleSummary(db, userId)
   if (!ctx) return null
-  const t = buildTimeline({
-    readings: ctx.readings,
-    records: ctx.records.map((r) => ({ ...r, itemName: ctx.itemByCode.get(r.itemCode)?.name ?? r.itemCode })),
-  }, filter)
-  return { vehicleLabel: `${ctx.title} · ${ctx.subtitle}`, ...t }
+  const vehicleId = ctx.vehicle.id
+  const [readings, records] = await Promise.all([
+    db.select({ id: odometerReadings.id, date: odometerReadings.date, km: odometerReadings.km, source: odometerReadings.source })
+      .from(odometerReadings).where(eq(odometerReadings.vehicleId, vehicleId)),
+    db.select({
+      id: maintenanceRecords.id, itemName: maintenanceItems.name, date: maintenanceRecords.date,
+      km: maintenanceRecords.km, cost: maintenanceRecords.cost, memo: maintenanceRecords.memo,
+      source: maintenanceRecords.source, odometerReadingId: maintenanceRecords.odometerReadingId,
+    }).from(maintenanceRecords).innerJoin(maintenanceItems, eq(maintenanceRecords.itemCode, maintenanceItems.code))
+      .where(eq(maintenanceRecords.vehicleId, vehicleId)),
+  ])
+  return { vehicleLabel: [ctx.title, ctx.subtitle].join(' · '), ...buildTimeline({ readings, records }, filter) }
 }

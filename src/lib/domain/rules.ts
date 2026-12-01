@@ -1,6 +1,6 @@
 // 정비 규칙 엔진 (설계 기능 마, 7.2 ~ 7.4). 입력: 차량 · 규칙 · 오늘 → 출력: 항목별 결과
 import { addDays, addMonths, daysBetween } from './dates'
-import { estimateOdometer, isValidDailyKm, latestReading } from './odometer'
+import { estimateOdometer, isLaterReading, isValidDailyKm } from './odometer'
 import type { FuelType, IsoDate, ItemResult, ItemStatus, RecordEntry, Rule, VehicleInput } from './types'
 
 const SEVERITY: Record<ItemStatus, number> = { UNKNOWN: 0, OK: 1, DUE_SOON: 2, OVERDUE: 3 }
@@ -22,8 +22,13 @@ export function applicableRules(rules: Rule[], fuel: FuelType, vehicleModelId: s
 export function evaluateVehicle(input: VehicleInput, rules: Rule[], today: IsoDate): ItemResult[] {
   if (!isValidDailyKm(input.dailyKm)) throw new Error(`일 평균 주행거리가 올바르지 않습니다: ${input.dailyKm}`)
   const est = estimateOdometer(input.readings, input.dailyKm, today)
+  const latestByItem = new Map<string, RecordEntry>()
+  for (const record of input.records) {
+    const current = latestByItem.get(record.itemCode)
+    if (!current || isLaterReading(record, current)) latestByItem.set(record.itemCode, record)
+  }
   return applicableRules(rules, input.fuelType, input.vehicleModelId).map((rule) => {
-    const latest = latestReading(input.records.filter((x) => x.itemCode === rule.itemCode))
+    const latest = latestByItem.get(rule.itemCode) ?? null
     return evaluateItem(rule, latest, est, input, today)
   })
 }

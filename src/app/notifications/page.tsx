@@ -1,9 +1,7 @@
 // 알림함 (설계 5.1 /notifications, Figma 16:89). 필터는 주소의 ?filter=unread
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { AppHeader } from '@/components/common/AppHeader'
-import { BottomTabs } from '@/components/common/BottomTabs'
-import { SiteFooter } from '@/components/common/SiteFooter'
+import { PageLayout } from '@/components/common/PageLayout'
 import { InboxList } from '@/components/notifications/InboxList'
 import { requirePageUser } from '@/server/auth/session'
 import { getDb } from '@/server/db/client'
@@ -17,8 +15,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
   const inbox = await getInbox(getDb(), await requirePageUser(), filter)
 
   return (
-    <div className="inbox">
-      <AppHeader active="notifications" />
+    <PageLayout className="inbox" active="notifications">
       <main className="inbox__main page">
         <section className="inbox__hero">
           <div className="inbox__hero-name">
@@ -48,8 +45,6 @@ export default async function NotificationsPage({ searchParams }: { searchParams
 
         <p className="inbox__note"><span className="icon icon--info" />기기 알림을 받지 않아도, 켜 둔 알림 종류는 알림함에 표시돼요.</p>
       </main>
-      <SiteFooter />
-      <BottomTabs />
-    </div>
+    </PageLayout>
   )
 }

@@ -2,9 +2,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { AppHeader } from '@/components/common/AppHeader'
-import { BottomTabs } from '@/components/common/BottomTabs'
-import { SiteFooter } from '@/components/common/SiteFooter'
+import { PageLayout } from '@/components/common/PageLayout'
 import { VehicleEditForm } from '@/components/settings/VehicleEditForm'
 import { toKstDate } from '@/lib/domain/dates'
 import { stateFromVehicle } from '@/lib/onboarding/form'
@@ -23,8 +21,7 @@ export default async function VehicleEditPage() {
   const today = toKstDate(new Date())
 
   return (
-    <div className="settings">
-      <AppHeader active="settings" />
+    <PageLayout className="settings" active="settings">
       <main className="settings__main page">
         <Link className="maintenance__back" href="/settings"><span className="icon icon--arrow-left" />설정</Link>
         <div>
@@ -33,8 +30,6 @@ export default async function VehicleEditPage() {
         </div>
         <VehicleEditForm initial={stateFromVehicle(vehicle, models, today)} models={models} today={today} submit={updateVehicleAction} />
       </main>
-      <SiteFooter />
-      <BottomTabs active="settings" />
-    </div>
+    </PageLayout>
   )
 }
