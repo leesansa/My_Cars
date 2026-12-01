@@ -1,6 +1,19 @@
 // 차량용품 최저가 (설계 기능 타): 11번가 OpenAPI 상품검색(XML) 응답을 화면용으로 정리.
 // 네이버 쇼핑 검색 API 가 2026-07-31 종료돼서 11번가로 바꿨다 (계획 7)
-import { cleanText } from './news'
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'" }
+
+/** 태그를 지우고 HTML 엔티티를 되돌린다 (상품명에 &amp; · <b> 등이 섞여 온다) */
+export function cleanText(s: string): string {
+  return s
+    .replace(/<[^>]*>/g, '')
+    .replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (m, e: string) => {
+      if (ENTITIES[e.toLowerCase()]) return ENTITIES[e.toLowerCase()]
+      if (e[0] === '#') return String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1)))
+      return m
+    })
+    .replace(/\s+/g, ' ')
+    .trim()
+}
 
 export interface ShopItem { id: string; title: string; url: string; image: string; price: string; mall: string }
 

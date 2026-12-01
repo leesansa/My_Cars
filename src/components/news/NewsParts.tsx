@@ -1,6 +1,6 @@
-// 차량 소식 화면 조각 (Figma 23:89): 소개 · 검색과 탭 · 기사 목록 · 로딩 · 결과 없음 · 실패
+// 차량 소식 화면 조각 (Figma 23:90 의 소개 · 검색과 탭 · 차 등록 안내). 결과는 뉴스 검색 링크(계획 7)
 import Link from 'next/link'
-import { NEWS_TABS, type NewsItem, type NewsTab } from '@/lib/external/news'
+import { NEWS_TABS, type NewsTab } from '@/lib/external/links'
 
 export function NewsHero() {
   return (
@@ -43,66 +43,12 @@ export function NewsSearch({ tab, q, hasCar }: { tab: NewsTab; q: string; hasCar
   )
 }
 
-function Head({ title, chip, count }: { title: string; chip?: string | null; count?: number }) {
+export function NewsEmpty() {
   return (
-    <div className="news__results-head">
-      <h2 className="news__results-title">
-        {title}
-        {chip && <span className="news__chip">{chip}</span>}
-        {count !== undefined && <b>{count}건</b>}
-      </h2>
-      <span className="news__sort">최신순</span>
+    <div className="news__state">
+      <span className="news__state-icon"><span className="icon icon--news" /></span>
+      <h2 className="news__state-title">등록한 차가 없어요</h2>
+      <p className="news__state-text">신차 출시나 자동차 일반 탭, 또는 검색으로 소식을 찾아보세요.</p>
     </div>
-  )
-}
-
-export function NewsList({ title, chip, items }: { title: string; chip?: string | null; items: NewsItem[] }) {
-  if (!items.length) return <NewsState title={title} chip={chip} heading="검색 결과가 없어요" text="차종이나 주제를 짧게 입력해 다시 검색해 보세요." count={0} />
-  return (
-    <section className="news__results" aria-label="뉴스 결과">
-      <Head title={title} chip={chip} />
-      <ul className="news__list">
-        {items.map((n, i) => (
-          <li key={n.id} className={`news__item${i === 0 ? ' is-top' : ''}`}>
-            <div className="news__text">
-              <p className="news__meta">{[n.source, n.date].filter(Boolean).join(' · ')}</p>
-              <h3 className="news__headline">{n.title}</h3>
-              {n.summary && <p className="news__summary">{n.summary}</p>}
-            </div>
-            <a className="news__link" href={n.url} target="_blank" rel="noopener noreferrer" aria-label={`${n.title} 기사 원문 보기`}>
-              원문 보기<span className="icon icon--chevron-right" />
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
-export function NewsState({ title, chip, heading, text, count, retryHref }: {
-  title: string; chip?: string | null; heading: string; text: string; count?: number; retryHref?: string
-}) {
-  return (
-    <section className="news__results" aria-label="뉴스 결과">
-      <Head title={title} chip={chip} count={count} />
-      <div className="news__state" role={retryHref ? 'alert' : undefined}>
-        <span className="news__state-icon"><span className={`icon icon--${retryHref ? 'warning' : 'news'}`} /></span>
-        <h3 className="news__state-title">{heading}</h3>
-        <p className="news__state-text">{text}</p>
-        {retryHref && <Link className="button button--primary news__retry" href={retryHref}>다시 시도</Link>}
-      </div>
-    </section>
-  )
-}
-
-export function NewsLoading({ title, chip }: { title: string; chip?: string | null }) {
-  return (
-    <section className="news__results" aria-label="뉴스 결과" aria-busy="true">
-      <Head title={title} chip={chip} />
-      <p className="news__loading" role="status">소식을 불러오는 중이에요.</p>
-      <ul className="news__list" aria-hidden="true">
-        {[0, 1, 2].map((n) => <li key={n} className="news__item is-skeleton" />)}
-      </ul>
-    </section>
   )
 }
