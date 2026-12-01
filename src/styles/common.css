@@ -81,6 +81,8 @@
 .icon--grid { --icon-url: url('/icons/ui/grid.svg'); }
 .icon--info { --icon-url: url('/icons/ui/info.svg'); }
 .icon--news { --icon-url: url('/icons/ui/news.svg'); }
+.icon--monitor { --icon-url: url('/icons/ui/monitor.svg'); }
+.icon--phone { --icon-url: url('/icons/ui/phone.svg'); }
 .icon--pencil { --icon-url: url('/icons/ui/pencil.svg'); }
 .icon--pin { --icon-url: url('/icons/ui/pin.svg'); }
 .icon--snowflake { --icon-url: url('/icons/ui/snowflake.svg'); }
@@ -150,6 +152,28 @@
   font-size: 13px;
   font-weight: 700;
   color: var(--c-sub);
+}
+
+.app-header__inbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--c-line);
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-ink);
+  --icon: 17px;
+}
+
+.app-header__inbox .icon {
+  color: var(--c-primary);
+}
+
+.app-header__inbox.is-on {
+  color: var(--c-primary);
 }
 
 /* ── 모바일 하단 탭 (Figma 9:909) ── */

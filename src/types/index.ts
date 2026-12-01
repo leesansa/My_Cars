@@ -126,3 +126,28 @@ export interface SettingsView {
   dailyKm: string
   loginProvider: string
 }
+
+/** 알림함 한 줄 (Figma 16:90) */
+export interface InboxItem {
+  id: string
+  kind: 'over' | 'soon' | 'season' | 'test'
+  badge: string
+  time: string
+  title: string
+  body: string
+  linkLabel: string
+  read: boolean
+}
+
+export interface Inbox {
+  vehicleLabel: string
+  unread: number
+  total: number
+  groups: { date: string; items: InboxItem[] }[]
+}
+
+/** 설정의 알림 · 구독 기기 절 (Figma 18:1214 · 18:893) */
+export interface NotificationSettings {
+  prefs: { dueSoon: boolean; overdue: boolean; seasonal: boolean; allOff: boolean }
+  devices: { id: string; endpoint: string; label: string; registered: string; mobile: boolean }[]
+}

@@ -1,0 +1,49 @@
+/* 개인정보 처리 안내 (Figma 없음: 토큰으로 만든 단순 텍스트 화면) */
+.privacy {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.privacy__main {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 12px;
+  max-width: 760px;
+  padding: 12px 0 24px;
+}
+
+.privacy__title {
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+}
+
+.privacy__lead {
+  font-size: 14px;
+  color: var(--c-sub);
+}
+
+.privacy__section {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  background: var(--c-paper);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.privacy__section h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.privacy__section ul {
+  display: grid;
+  gap: 3px;
+  padding-left: 18px;
+  list-style: disc;
+}
