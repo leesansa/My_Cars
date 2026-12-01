@@ -51,3 +51,9 @@ export function toPlaces(docs: KakaoPlaceDoc[]): Place[] {
 
 /** 위치를 못 쓸 때 기준점 (설계: 서울시청) */
 export const CITY_HALL = { lat: 37.5666805, lng: 126.9784147, label: '서울시청' }
+
+/** 보이는 탭 (Figma 19:90 휘발유 4개 · 19:659 전기차는 충전소가 맨 앞). 차가 없으면 모두 */
+export function categoriesFor(fuel: FuelType | null) {
+  const keys: MapCategoryKey[] = fuel === 'EV' ? ['ev', 'repair', 'wash', 'tire'] : fuel ? ['repair', 'wash', 'tire', 'gas'] : ['repair', 'wash', 'tire', 'gas', 'ev']
+  return keys.map((k) => MAP_CATEGORIES.find((c) => c.key === k)!)
+}

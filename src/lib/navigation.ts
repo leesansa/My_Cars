@@ -4,5 +4,6 @@ export type NavKey = 'dashboard' | 'map' | 'shop' | 'news' | 'settings'
 
 export const NAV_ITEMS: { key: NavKey; href: string; label: string; icon: string }[] = [
   { key: 'dashboard', href: '/dashboard', label: '대시보드', icon: 'grid' },
+  { key: 'map', href: '/map', label: '지도', icon: 'pin' },
   { key: 'settings', href: '/settings', label: '설정', icon: 'gear' },
 ]

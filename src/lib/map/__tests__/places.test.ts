@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { categoryFromQuery, defaultCategory, formatDistance, MAP_CATEGORIES, toPlaces } from '../places'
+import { categoriesFor, categoryFromQuery, defaultCategory, formatDistance, MAP_CATEGORIES, toPlaces } from '../places'
 
 describe('지도 카테고리', () => {
   it('전기차면 충전소, 아니면 정비소가 기본', () => {
@@ -13,6 +13,12 @@ describe('지도 카테고리', () => {
     expect(categoryFromQuery('정비소', 'EV')).toBe('repair')
     expect(categoryFromQuery('아무거나', 'EV')).toBe('ev')
     expect(categoryFromQuery(undefined, null)).toBe('repair')
+  })
+
+  it('탭 목록: 전기차는 충전소가 맨 앞, 차가 없으면 다섯 개', () => {
+    expect(categoriesFor('EV').map((c) => c.key)).toEqual(['ev', 'repair', 'wash', 'tire'])
+    expect(categoriesFor('DIESEL').map((c) => c.key)).toEqual(['repair', 'wash', 'tire', 'gas'])
+    expect(categoriesFor(null)).toHaveLength(5)
   })
 
   it('주유소만 카카오 카테고리 코드, 나머지는 키워드 검색', () => {

@@ -862,3 +862,93 @@
     font-size: 22px;
   }
 }
+
+/* ── 지도 데스크톱 (Figma 19:90: 지도 756 · 목록 432, 높이 480) ── */
+@media (min-width: 900px) {
+  .map__main {
+    gap: 13px;
+    padding: 26px 0 25px;
+  }
+
+  .map__title {
+    font-size: 32px;
+    letter-spacing: -0.9px;
+  }
+
+  .map__lead {
+    font-size: 13px;
+  }
+
+  .map__search {
+    padding: 9px 10px;
+    border-radius: 12px;
+  }
+
+  .map__search-button,
+  .map__locate,
+  .map__tab {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .map__notice {
+    font-size: 13px;
+  }
+
+  .map__body {
+    grid-template-columns: 757fr 432fr;
+    gap: 11px;
+  }
+
+  .map__canvas {
+    height: 480px;
+    border-radius: 12px;
+  }
+
+  .map__list {
+    overflow-y: auto;
+    max-height: 480px;
+    padding: 9px;
+    border-radius: 12px;
+  }
+
+  .map__list-title {
+    font-size: 18px;
+  }
+
+  .map__fail-title {
+    font-size: 15px;
+  }
+
+  .map__fail-text {
+    font-size: 12px;
+  }
+}
+
+/* ── 상세: 정비소 · 최저가 카드 데스크톱 (Figma 10:222) ── */
+@media (min-width: 900px) {
+  .maintenance__links {
+    gap: 11px;
+  }
+
+  .maintenance__link {
+    gap: 9px;
+    padding: 8px 10px;
+    border-radius: 14px;
+  }
+
+  .maintenance__link-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 9px;
+    --icon: 20px;
+  }
+
+  .maintenance__link-text b {
+    font-size: 14px;
+  }
+
+  .maintenance__link-text small {
+    font-size: 12px;
+  }
+}
