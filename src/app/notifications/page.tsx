@@ -1,6 +1,7 @@
 // 알림함 (설계 5.1 /notifications, Figma 16:89). 필터는 주소의 ?filter=unread
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { DemoBanner } from '@/components/common/DemoBanner'
 import { PageLayout } from '@/components/common/PageLayout'
 import { InboxList } from '@/components/notifications/InboxList'
 import { requirePageUser } from '@/server/auth/session'
@@ -30,7 +31,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
           <Link className="inbox__hero-button" href="/settings#notifications"><span className="icon icon--gear" />알림 설정</Link>
         </section>
 
-        {isDemoUser(userId) && <p className="dashboard__demo"><span className="icon icon--info" />데모 모드 · 예시 알림을 눌러 정비 상세와 계절 점검을 둘러볼 수 있어요.</p>}
+        {isDemoUser(userId) && <DemoBanner>예시 알림을 눌러 정비 상세와 계절 점검을 둘러볼 수 있어요.</DemoBanner>}
         <section className="inbox__panel" aria-label="알림 목록">
           <div className="inbox__toolbar">
             <nav className="inbox__filters" aria-label="알림 읽음 상태">

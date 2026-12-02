@@ -21,7 +21,7 @@
   gap: 4px;
   padding: 11px 9px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #0c2040 6%, #143160 71%, #1c4783 100%);
+  background: var(--c-navy-grad);
   color: var(--c-paper);
 }
 

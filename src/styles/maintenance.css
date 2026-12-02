@@ -13,18 +13,6 @@
   padding: 8px 0 17px;
 }
 
-.maintenance__back {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  gap: 5px;
-  min-height: 44px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--c-sub);
-  --icon: 15px;
-}
-
 .maintenance__title-row {
   display: grid;
   gap: 10px;
@@ -63,7 +51,7 @@
   overflow: hidden;
   padding: 14px;
   border-radius: 13px;
-  background: linear-gradient(135deg, #0c2040 5%, #152f5a 72%, #1c4783 100%);
+  background: var(--c-navy-grad);
   color: var(--c-paper);
 }
 

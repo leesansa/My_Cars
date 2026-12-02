@@ -1,6 +1,7 @@
 // 정비 현황 대시보드 (설계 기능 바, Figma 9:90)
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
+import { DemoBanner } from '@/components/common/DemoBanner'
 import { PageLayout } from '@/components/common/PageLayout'
 import { AttentionList } from '@/components/dashboard/AttentionList'
 import { CalibrationCard } from '@/components/dashboard/CalibrationCard'
@@ -33,9 +34,9 @@ export default async function DashboardPage() {
           <h1 className="dashboard__title">정비 현황</h1>
           <p className="dashboard__date">{formatMonthDay(data.today)} 기준</p>
         </div>
-        {demo && <p className="dashboard__demo"><span className="icon icon--info" />데모 모드 · 예시 차량을 둘러보고 테스트 알림을 받아볼 수 있어요.</p>}
+        {demo && <DemoBanner>예시 차량을 둘러보고 테스트 알림을 받아볼 수 있어요.</DemoBanner>}
         <VehicleSummary vehicle={data.vehicle}>
-          <OdometerButton className="records__odo-button" today={data.today} onSubmit={addReadingAction} />
+          <OdometerButton today={data.today} onSubmit={addReadingAction} />
         </VehicleSummary>
         <AttentionList items={data.attention} />
         <div className="dashboard__cards">

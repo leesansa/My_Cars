@@ -6,6 +6,8 @@ import { addDays, addMonths } from '@/lib/domain/dates'
 import { applicableRules } from '@/lib/domain/rules'
 import { seasonalItemsFor, seasonOf } from '@/lib/domain/season'
 import type { IsoDate } from '@/lib/domain/types'
+import { formatMonthDay } from '@/lib/format'
+import { seasonalMessage } from '@/lib/notifications/message'
 import type { Db } from '@/server/db/client'
 import { maintenanceRecords, maintenanceRules, notifications, odometerReadings, seasonalChecks, seasonalItems, users, vehicles } from '@/server/db/schema'
 
@@ -24,7 +26,8 @@ export async function resetDemo(db: Db, today: IsoDate): Promise<void> {
   const items = applicableRules(ruleRows, 'GASOLINE', MODEL_ID).map((r) => r.itemCode)
   const allSeasonal = await db.select().from(seasonalItems)
   const { season, seasonKey } = seasonOf(today)
-  const checked = seasonalItemsFor(allSeasonal, season, 'GASOLINE').sort((a, b) => a.sortOrder - b.sortOrder).slice(0, 1)
+  const seasonList = seasonalItemsFor(allSeasonal, season, 'GASOLINE').sort((a, b) => a.sortOrder - b.sortOrder)
+  const checked = seasonList.slice(0, 1)
 
   // 실측: 최근 실측(25일 전) 56,400 km, 그 전 120일 동안 하루 45 km 씩 → 설정값 35 와 달라 보정 제안이 뜬다
   const latest = { date: addDays(today, -25), km: 56_400 }
@@ -57,8 +60,8 @@ export async function resetDemo(db: Db, today: IsoDate): Promise<void> {
     // 예시 알림 (Figma 16:951). 실제 일일 작업은 데모를 건너뛰므로 dedupe_key 는 데모 전용
     await tx.insert(notifications).values([
       { type: 'OVERDUE' as const, itemCode: 'BRAKE_FLUID', title: '브레이크액 교체 시기가 지났어요', body: '마지막 교체 후 24개월이 지났어요.', url: '/maintenance/BRAKE_FLUID', createdAt: at9(today), readAt: null },
-      { type: 'DUE_SOON' as const, itemCode: 'ENGINE_OIL', title: '엔진오일·오일필터 교체 시기가 다가와요', body: `${Number(addDays(today, 12).slice(5, 7))}/${Number(addDays(today, 12).slice(8, 10))} 교체 예정이에요.`, url: '/maintenance/ENGINE_OIL', createdAt: at9(addDays(today, -22)), readAt: null },
-      { type: 'SEASONAL' as const, itemCode: null, title: `${{ SPRING: '봄철', SUMMER: '여름철', FALL: '가을철', WINTER: '겨울철' }[season]} 차량 점검 시즌이에요`, body: '계절 점검 항목을 확인해 보세요.', url: '/dashboard', createdAt: at9(addDays(today, -25)), readAt: at9(addDays(today, -24)) },
+      { type: 'DUE_SOON' as const, itemCode: 'ENGINE_OIL', title: '엔진오일·오일필터 교체 시기가 다가와요', body: `${formatMonthDay(addDays(today, 12))} 교체 예정이에요.`, url: '/maintenance/ENGINE_OIL', createdAt: at9(addDays(today, -22)), readAt: null },
+      { type: 'SEASONAL' as const, itemCode: null, ...seasonalMessage(season, seasonList.map((i) => i.label)), createdAt: at9(addDays(today, -25)), readAt: at9(addDays(today, -24)) },
     ].map((n, i) => ({ ...n, userId: DEMO_USER_ID, vehicleId: v.id, dedupeKey: `DEMO:${i}` })))
   })
 }
