@@ -8,7 +8,15 @@ import { dailyKmOf, type WizardState } from '@/lib/onboarding/form'
 
 const HABIT_MODES = [['calc', '주행 습관 계산기'], ['direct', '직접 입력']] as const
 
-export function StepHabit({ state, set, errors, edit = false }: { state: WizardState; set: (patch: Partial<WizardState>) => void; errors: FieldErrors; edit?: boolean }) {
+export function StepHabit({ state, set, errors, fixed, invalid, edit = false }: {
+  state: WizardState
+  set: (patch: Partial<WizardState>) => void
+  errors: FieldErrors
+  /** 온보딩 오류 요약과 함께 쓰는 칸 표시: 고친 칸 · (문구 없이) 틀린 칸의 id */
+  fixed?: ReadonlySet<string>
+  invalid?: ReadonlySet<string>
+  edit?: boolean
+}) {
   const daily = dailyKmOf(state)
   const valid = isValidDailyKm(daily)
 
@@ -30,13 +38,13 @@ export function StepHabit({ state, set, errors, edit = false }: { state: WizardS
         <section className="onboarding__group" aria-labelledby="habit-calc">
           <h3 className="onboarding__subhead" id="habit-calc">평소 주행 습관</h3>
           <div className="onboarding__grid is-three">
-            <Field id="commuteOneWayKm" label="출퇴근 편도 거리">
+            <Field id="commuteOneWayKm" fixed={fixed?.has('commuteOneWayKm')} invalid={invalid?.has('commuteOneWayKm')} label="출퇴근 편도 거리">
               {(a) => <UnitInput {...a} unit="km" value={state.commuteOneWayKm} placeholder="예: 18" onChange={(e) => set({ commuteOneWayKm: e.target.value })} />}
             </Field>
-            <Field id="commuteDaysPerWeek" label="주당 출근 일수">
+            <Field id="commuteDaysPerWeek" fixed={fixed?.has('commuteDaysPerWeek')} invalid={invalid?.has('commuteDaysPerWeek')} label="주당 출근 일수">
               {(a) => <UnitInput {...a} unit="일" value={state.commuteDaysPerWeek} placeholder="예: 5" onChange={(e) => set({ commuteDaysPerWeek: e.target.value })} />}
             </Field>
-            <Field id="weekendTotalKm" label="주말 이틀 주행거리" wide>
+            <Field id="weekendTotalKm" fixed={fixed?.has('weekendTotalKm')} invalid={invalid?.has('weekendTotalKm')} label="주말 이틀 주행거리" wide>
               {(a) => <UnitInput {...a} unit="km" value={state.weekendTotalKm} placeholder="예: 40" onChange={(e) => set({ weekendTotalKm: e.target.value })} />}
             </Field>
           </div>
@@ -53,7 +61,7 @@ export function StepHabit({ state, set, errors, edit = false }: { state: WizardS
                 </SelectInput>
               )}
             </Field>
-            <Field id="directKm" label="주행거리">
+            <Field id="directKm" fixed={fixed?.has('directKm')} invalid={invalid?.has('directKm')} label="주행거리">
               {(a) => <UnitInput {...a} unit="km" value={state.directKm} placeholder={state.directBasis === 'daily' ? '예: 31' : '예: 940'} onChange={(e) => set({ directKm: e.target.value })} />}
             </Field>
           </div>

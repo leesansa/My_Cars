@@ -76,17 +76,58 @@
 }
 
 .login__providers {
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  position: relative;
   display: grid;
   gap: 10px;
   width: 100%;
   padding: 26px 0;
 }
 
+/* 버튼 하나를 누르면 그 버튼만 가운데로 모이고 나머지는 그 쪽으로 접혀 사라진다 (SocialLogin.tsx, 변환만 쓰므로 자리는 그대로) */
+.login__providers > form {
+  position: relative;
+  transform: translateY(var(--y, 0));
+  transition: transform 0.6s var(--ease-spring), opacity 0.3s;
+  transition-delay: calc(var(--d, 0) * 50ms);
+  animation: login-pop 0.7s var(--ease-spring) backwards;
+}
+
+.login__providers > form:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.login__providers > form.is-pick {
+  z-index: 1;
+}
+
+.login__providers > form.is-gone {
+  opacity: 0;
+  transform: translateY(var(--y)) scale(0.9);
+  pointer-events: none;
+}
+
+@keyframes login-pop {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.94);
+  }
+}
+
+.login__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 .login__provider {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   width: 100%;
   min-height: 54px;
   padding: 0 38px;
@@ -97,9 +138,62 @@
   cursor: pointer;
 }
 
+.login__provider {
+  transition: box-shadow 0.3s var(--ease-out), filter 0.2s;
+}
+
+.login__provider:hover {
+  box-shadow: 0 10px 22px -12px rgb(16 33 59 / 45%);
+  filter: brightness(0.97);
+}
+
+.login__provider:active {
+  transform: scale(0.97, 0.94);
+}
+
 .login__provider img {
   position: absolute;
   left: 17px;
+}
+
+/* 문구와 "연결 중…" 을 같은 자리에 겹쳐 두고 바꿔 보여 준다 */
+.login__provider-label,
+.login__provider-wait {
+  grid-area: 1 / 1;
+  transition: opacity 0.2s, transform 0.45s var(--ease-spring);
+}
+
+.login__provider-wait {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(9px);
+}
+
+.is-pick .login__provider-label {
+  opacity: 0;
+  transform: translateY(-9px);
+}
+
+.is-pick .login__provider-wait {
+  opacity: 1;
+  transform: none;
+}
+
+.login__spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentcolor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: login-spin 0.7s linear infinite;
+}
+
+@keyframes login-spin {
+  to {
+    rotate: 360deg;
+  }
 }
 
 .login__provider.is-kakao {

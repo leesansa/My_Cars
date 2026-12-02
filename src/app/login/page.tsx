@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { DemoButton } from '@/components/common/DemoButton'
+import { SocialLogin } from '@/components/login/SocialLogin'
 import { auth, signIn } from '@/server/auth/config'
 import { getDb } from '@/server/db/client'
 import { endDemoSession } from '@/server/demo/session'
@@ -11,9 +12,9 @@ import { isDemoUser } from '@/server/demo/user'
 
 export const metadata: Metadata = { title: '로그인 | 마이카노트' }
 
-function Provider({ id, className, icon, label }: { id: 'kakao' | 'google'; className: string; icon: string; label: string }) {
+function Provider({ id, name, className, icon, label }: { id: 'kakao' | 'google'; name: string; className: string; icon: string; label: string }) {
   return (
-    <form action={async () => {
+    <form data-name={name} action={async () => {
       'use server'
       await endDemoSession(getDb())
       await signIn(id, { redirectTo: '/dashboard' })
@@ -21,7 +22,8 @@ function Provider({ id, className, icon, label }: { id: 'kakao' | 'google'; clas
       <button type="submit" className={`login__provider ${className}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={icon} alt="" width={18} height={18} />
-        {label}
+        <span className="login__provider-label">{label}</span>
+        <span className="login__provider-wait" aria-hidden="true"><i className="login__spinner" />연결 중…</span>
       </button>
     </form>
   )
@@ -52,10 +54,10 @@ export default async function LoginPage() {
             <span className="login__box-icon"><span className="icon icon--user" /></span>
             <h1 className="login__title" id="login-title">마이카노트 로그인</h1>
             <p className="login__lead">처음이라면 로그인 후<br />내 차를 등록할 수 있어요.</p>
-            <div className="login__providers">
-              <Provider id="kakao" className="is-kakao" icon="/icons/brand/kakao.svg" label="카카오 로그인" />
-              <Provider id="google" className="is-google" icon="/icons/brand/google.svg" label="Google 계정으로 로그인" />
-            </div>
+            <SocialLogin>
+              <Provider id="kakao" name="카카오" className="is-kakao" icon="/icons/brand/kakao.svg" label="카카오 로그인" />
+              <Provider id="google" name="Google" className="is-google" icon="/icons/brand/google.svg" label="Google 계정으로 로그인" />
+            </SocialLogin>
             <div className="login__demo">
               <p>로그인 없이 먼저 써보고 싶으신가요?</p>
               <DemoButton className="login__demo-button">데모로 둘러보기<span className="icon icon--arrow-right" /></DemoButton>
