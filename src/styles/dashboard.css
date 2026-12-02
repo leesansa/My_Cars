@@ -250,6 +250,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px 10px;
+  position: relative;
   padding: 8px 2px;
   border-bottom: 1px solid #e8eef6;
 }
@@ -362,6 +363,13 @@
 
 .dashboard__item-link:hover b {
   color: var(--c-primary);
+}
+
+/* 이름 링크가 행 전체를 덮어 모바일에서도 터치 대상이 넉넉하게 */
+.dashboard__item-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 
 /* ── 보정 · 계절 카드 (Figma 9:212 · 9:245) ── */

@@ -29,3 +29,17 @@ jobs:
           exit 1
       - run: curl -fsS --retry 3 --retry-delay 5 "$URL/" -o /dev/null
       - run: curl -fsS --retry 3 --retry-delay 5 "$URL/api/health"
+      # 데모 흐름 E2E (설계 14장): 데모는 아무것도 저장하지 않아 운영에 돌려도 된다
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.deployment.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+        env:
+          BASE_URL: ${{ env.URL }}
+          CI: true
