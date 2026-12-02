@@ -359,3 +359,12 @@
 .onboarding__actions .button--secondary {
   padding: 0 14px;
 }
+
+/* 설정의 차량 수정에서 쓰는 월 평균 한 줄 (Figma 18:587) */
+.onboarding__monthly {
+  padding: 7px 8px;
+  border-radius: 7px;
+  background: var(--c-pastel);
+  font-size: 13px;
+  color: #244983;
+}

@@ -8,7 +8,7 @@ import { bundlePush, itemMessage, type Message, seasonalMessage } from '@/lib/no
 import type { Db } from '@/server/db/client'
 import { notificationPrefs, notifications, seasonalItems, users, vehicles } from '@/server/db/schema'
 import type { PushPayload } from '@/server/push/send'
-import { loadVehicleContext } from '@/server/vehicles/context'
+import { loadReferenceData, loadVehicleContext } from '@/server/vehicles/context'
 
 export const DEFAULT_PREFS: AlertPrefs = { dueSoon: true, overdue: true, seasonal: true, allOff: false }
 
@@ -23,7 +23,8 @@ export async function runDailyNotifications(db: Db, now: Date, push: Push): Prom
     ? await db.select().from(notificationPrefs).where(inArray(notificationPrefs.userId, owners.map((o) => o.userId)))
     : []
   const prefsOf = new Map(prefRows.map((p) => [p.userId, p]))
-  const allSeasonal = await db.select().from(seasonalItems)
+  // 규칙 · 항목 · 계절 항목은 모든 차가 같아서 한 번만 읽는다
+  const [allSeasonal, reference] = await Promise.all([db.select().from(seasonalItems), loadReferenceData(db)])
 
   let created = 0
   let pushed = 0
@@ -31,7 +32,7 @@ export async function runDailyNotifications(db: Db, now: Date, push: Push): Prom
     try {
       const prefs = prefsOf.get(userId) ?? DEFAULT_PREFS
       if (prefs.allOff) continue
-      const ctx = await loadVehicleContext(db, userId)
+      const ctx = await loadVehicleContext(db, userId, reference)
       if (!ctx) continue
       const vehicleId = ctx.vehicle.id
       const results = ctx.evaluate(today)

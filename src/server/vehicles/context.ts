@@ -8,16 +8,25 @@ import type { Db } from '@/server/db/client'
 import { maintenanceItems, maintenanceRecords, maintenanceRules, odometerReadings } from '@/server/db/schema'
 import { getVehicleSummary } from './queries'
 
-export async function loadVehicleContext(db: Db, userId: string) {
+/** 모든 차가 같이 쓰는 참조 데이터(규칙 · 항목). 일일 작업은 한 번만 읽어 차마다 넘긴다 */
+export async function loadReferenceData(db: Db) {
+  const [rules, items] = await Promise.all([db.select().from(maintenanceRules), db.select().from(maintenanceItems)])
+  return { rules, items }
+}
+
+export type ReferenceData = Awaited<ReturnType<typeof loadReferenceData>>
+
+export async function loadVehicleContext(db: Db, userId: string, reference?: ReferenceData) {
   const summary = await getVehicleSummary(db, userId)
   if (!summary) return null
   const { vehicle } = summary
-  const [readings, records, rules, items] = await Promise.all([
+  const [readings, records, ref] = await Promise.all([
     db.select({ id: odometerReadings.id, date: odometerReadings.date, km: odometerReadings.km, source: odometerReadings.source }).from(odometerReadings).where(eq(odometerReadings.vehicleId, vehicle.id)),
     db.select().from(maintenanceRecords).where(eq(maintenanceRecords.vehicleId, vehicle.id)),
-    db.select().from(maintenanceRules).where(eq(maintenanceRules.fuelType, vehicle.fuelType)),
-    db.select().from(maintenanceItems),
+    reference ?? loadReferenceData(db),
   ])
+  const rules = ref.rules.filter((r) => r.fuelType === vehicle.fuelType)
+  const items = ref.items
   const applicable = applicableRules(rules, vehicle.fuelType, vehicle.vehicleModelId)
   const itemByCode = new Map(items.map((i) => [i.code, i]))
 

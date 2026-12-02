@@ -31,7 +31,7 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
   return (
     <PageLayout className="records" active="dashboard">
       <main className="records__main page">
-        <Link className="maintenance__back" href="/dashboard"><span className="icon icon--arrow-left" />대시보드</Link>
+        <Link className="back-link" href="/dashboard"><span className="icon icon--arrow-left" />대시보드</Link>
         <div>
           <h1 className="records__title-main">정비·실측 기록</h1>
           <p className="records__lead">정비 이력과 직접 입력한 계기판 주행거리를 날짜순으로 확인하세요.</p>
@@ -47,7 +47,7 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
             <b>{data.latestReading.km}</b>
             <small>{data.latestReading.note}</small>
           </div>
-          <OdometerButton className="records__odo-button" today={toKstDate(new Date())} onSubmit={addReadingAction} />
+          <OdometerButton today={toKstDate(new Date())} onSubmit={addReadingAction} />
         </section>
 
         <section className="records__panel" aria-labelledby="timeline-title">
