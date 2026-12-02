@@ -62,6 +62,28 @@ export function usePushSubscription() {
     }
   }
 
+  /** 데모 테스트 알림: 구독은 서버에 저장하지 않고 1건만 받는다 (설계 4.4). 결과 문구를 돌려준다 */
+  async function sendDemo(): Promise<string> {
+    setState('working')
+    try {
+      if ((await Notification.requestPermission()) !== 'granted') {
+        setState('denied')
+        return '알림이 차단돼 있어요. 브라우저 사이트 설정에서 알림을 허용해 주세요.'
+      }
+      const reg = await navigator.serviceWorker.register('/sw.js')
+      await navigator.serviceWorker.ready
+      const sub = (await reg.pushManager.getSubscription())
+        ?? await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? '') })
+      const res = await fetch('/api/push/demo-test', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(sub) })
+      setState('idle')
+      if (res.ok) return '테스트 알림을 보냈어요. 잠시 뒤 이 기기에 도착해요.'
+      return ((await res.json().catch(() => null)) as { error?: string } | null)?.error ?? '테스트 알림을 보내지 못했어요.'
+    } catch {
+      setState('idle')
+      return '테스트 알림을 보내지 못했어요. 잠시 뒤 다시 눌러 주세요.'
+    }
+  }
+
   /** 이 기기 구독을 서버에서 지웠을 때 브라우저 쪽도 해제한다 */
   async function forgetHere() {
     const sub = await (await navigator.serviceWorker.getRegistration('/'))?.pushManager.getSubscription()
@@ -70,5 +92,5 @@ export function usePushSubscription() {
     setState('idle')
   }
 
-  return { state, endpoint, error, subscribe, forgetHere }
+  return { state, endpoint, error, subscribe, sendDemo, forgetHere }
 }

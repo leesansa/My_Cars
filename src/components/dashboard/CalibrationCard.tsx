@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import type { ActionResult, CalibrationView } from '@/types'
 
-export function CalibrationCard({ c, apply, dismiss }: { c: CalibrationView; apply: () => Promise<ActionResult>; dismiss: () => Promise<ActionResult> }) {
+export function CalibrationCard({ c, apply, dismiss, demo = false }: { c: CalibrationView; apply: () => Promise<ActionResult>; dismiss: () => Promise<ActionResult>; demo?: boolean }) {
   const [pending, startTransition] = useTransition()
   const [message, setMessage] = useState<string | null>(null)
   const run = (action: () => Promise<ActionResult>) => startTransition(async () => {
@@ -24,10 +24,14 @@ export function CalibrationCard({ c, apply, dismiss }: { c: CalibrationView; app
         <span className="is-new"><small>실측 기준 제안</small><b>약 {c.suggestedDailyKm} km/일</b></span>
       </div>
       {message && <p className="dashboard__card-message" role="status">{message}</p>}
-      <div className="dashboard__card-actions">
-        <button type="button" className="button button--primary" disabled={pending} onClick={() => run(apply)}>바꾸기</button>
-        <button type="button" className="button button--secondary" disabled={pending} onClick={() => run(dismiss)}>그대로 두기</button>
-      </div>
+      {demo ? (
+        <p className="dashboard__card-lead">내 차를 등록하면 제안을 적용할 수 있어요.</p>
+      ) : (
+        <div className="dashboard__card-actions">
+          <button type="button" className="button button--primary" disabled={pending} onClick={() => run(apply)}>바꾸기</button>
+          <button type="button" className="button button--secondary" disabled={pending} onClick={() => run(dismiss)}>그대로 두기</button>
+        </div>
+      )}
     </section>
   )
 }

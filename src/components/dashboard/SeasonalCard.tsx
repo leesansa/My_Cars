@@ -3,7 +3,7 @@
 import { useOptimistic, useState, useTransition } from 'react'
 import type { ActionResult, SeasonalView } from '@/types'
 
-export function SeasonalCard({ s, setCheck }: { s: SeasonalView; setCheck: (id: string, checked: boolean) => Promise<ActionResult> }) {
+export function SeasonalCard({ s, setCheck, demo = false }: { s: SeasonalView; setCheck: (id: string, checked: boolean) => Promise<ActionResult>; demo?: boolean }) {
   const [items, setOptimistic] = useOptimistic(s.items, (cur, { id, checked }: { id: string; checked: boolean }) =>
     cur.map((i) => (i.id === id ? { ...i, checked } : i)))
   const [, startTransition] = useTransition()
@@ -30,14 +30,14 @@ export function SeasonalCard({ s, setCheck }: { s: SeasonalView; setCheck: (id: 
         {items.map((i) => (
           <li key={i.id}>
             <label className="dashboard__check">
-              <input type="checkbox" checked={i.checked} onChange={(e) => toggle(i.id, e.target.checked)} />
+              <input type="checkbox" checked={i.checked} disabled={demo} onChange={(e) => toggle(i.id, e.target.checked)} />
               {i.label}
             </label>
           </li>
         ))}
       </ul>
       {error && <p className="field__error" role="alert">{error}</p>}
-      <p className="dashboard__card-lead">{done}/{items.length} 완료</p>
+      <p className="dashboard__card-lead">{demo && '예시 체크리스트 · '}{done}/{items.length} 완료</p>
     </section>
   )
 }

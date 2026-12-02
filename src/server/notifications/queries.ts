@@ -21,3 +21,9 @@ export async function getInbox(db: Db, userId: string, filter: 'all' | 'unread')
     groups: buildInboxGroups(rows),
   }
 }
+
+/** 알림이 가리키는 주소만 (읽음 표시는 바꾸지 않음, 데모용). 내 알림이 아니면 null */
+export async function notificationUrl(db: Db, userId: string, id: string): Promise<string | null> {
+  const [row] = await db.select({ url: notifications.url }).from(notifications).where(and(eq(notifications.id, id), eq(notifications.userId, userId)))
+  return row?.url ?? null
+}
