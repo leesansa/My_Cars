@@ -61,7 +61,7 @@ export function StepHabit({ state, set, errors, edit = false }: { state: WizardS
       )}
 
       {edit ? (
-        <p className="settings__monthly" aria-live="polite">
+        <p className="onboarding__monthly" aria-live="polite">
           예상 월 평균 주행거리 {Number.isNaN(daily) ? '—' : `약 ${formatKm(monthlyFromDaily(daily))} km`}
         </p>
       ) : (

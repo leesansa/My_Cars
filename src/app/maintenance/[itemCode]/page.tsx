@@ -26,7 +26,7 @@ export default async function MaintenancePage({ params }: { params: Promise<{ it
   return (
     <PageLayout className="maintenance" active="dashboard">
       <main className="maintenance__main page">
-        <Link className="maintenance__back" href="/dashboard"><span className="icon icon--arrow-left" />대시보드</Link>
+        <Link className="back-link" href="/dashboard"><span className="icon icon--arrow-left" />대시보드</Link>
         <div className="maintenance__title-row">
           <div>
             <h1 className="maintenance__title">{d.name}</h1>

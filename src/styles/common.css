@@ -406,3 +406,57 @@
   color: var(--c-red);
 }
 
+/* ── 화면 공용: 뒤로 가기 링크 ── */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 5px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-sub);
+  --icon: 15px;
+}
+
+/* ── 계기판 값 업데이트 버튼 · 저장 안내 (대시보드 · 기록의 남색 카드 위) ── */
+.odometer-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid #88a2cd;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 8%);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-paper);
+  cursor: pointer;
+  --icon: 16px;
+}
+
+.odometer-notice {
+  padding: 8px 10px;
+  border: 1px solid #bee0ff;
+  border-radius: 9px;
+  background: var(--c-pastel);
+  font-size: 13px;
+  color: var(--c-primary);
+}
+
+/* ── 데모 안내 띠 (Figma 9:979 · 9:1383 · 16:951) ── */
+.demo-banner {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px;
+  border: 1px solid #b9d1fa;
+  border-radius: 12px;
+  background: var(--c-pastel);
+  font-size: 11px;
+  font-weight: 700;
+  color: #21477c;
+  --icon: 17px;
+}
