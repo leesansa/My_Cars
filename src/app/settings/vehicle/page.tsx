@@ -8,15 +8,14 @@ import { toKstDate } from '@/lib/domain/dates'
 import { stateFromVehicle } from '@/lib/onboarding/form'
 import { requireRealPageUser } from '@/server/auth/session'
 import { getDb } from '@/server/db/client'
-import { getUserVehicle, listVehicleModels } from '@/server/vehicles/queries'
+import { getVehicleForm } from '@/server/vehicles/queries'
 import { updateVehicleAction } from './actions'
 
 export const metadata: Metadata = { title: '차량·주행 습관 수정 | 마이카노트' }
 
 export default async function VehicleEditPage() {
   const userId = await requireRealPageUser()
-  const db = getDb()
-  const [vehicle, models] = await Promise.all([getUserVehicle(db, userId), listVehicleModels(db)])
+  const { vehicle, models } = await getVehicleForm(getDb(), userId)
   if (!vehicle) redirect('/onboarding')
   const today = toKstDate(new Date())
 
