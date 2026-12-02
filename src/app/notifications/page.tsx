@@ -5,6 +5,7 @@ import { PageLayout } from '@/components/common/PageLayout'
 import { InboxList } from '@/components/notifications/InboxList'
 import { requirePageUser } from '@/server/auth/session'
 import { getDb } from '@/server/db/client'
+import { isDemoUser } from '@/server/demo/user'
 import { getInbox } from '@/server/notifications/queries'
 import { markAllReadAction, openNotificationAction } from './actions'
 
@@ -12,7 +13,8 @@ export const metadata: Metadata = { title: '알림함 | 마이카노트' }
 
 export default async function NotificationsPage({ searchParams }: { searchParams: Promise<{ filter?: string }> }) {
   const filter = (await searchParams).filter === 'unread' ? 'unread' : 'all'
-  const inbox = await getInbox(getDb(), await requirePageUser(), filter)
+  const userId = await requirePageUser()
+  const inbox = await getInbox(getDb(), userId, filter)
 
   return (
     <PageLayout className="inbox" active="notifications">
@@ -28,6 +30,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
           <Link className="inbox__hero-button" href="/settings#notifications"><span className="icon icon--gear" />알림 설정</Link>
         </section>
 
+        {isDemoUser(userId) && <p className="dashboard__demo"><span className="icon icon--info" />데모 모드 · 예시 알림을 눌러 정비 상세와 계절 점검을 둘러볼 수 있어요.</p>}
         <section className="inbox__panel" aria-label="알림 목록">
           <div className="inbox__toolbar">
             <nav className="inbox__filters" aria-label="알림 읽음 상태">

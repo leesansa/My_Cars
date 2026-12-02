@@ -510,3 +510,18 @@
   color: var(--c-primary);
   cursor: pointer;
 }
+
+/* ── 데모 안내 띠 (Figma 9:979 · 9:1383) ── */
+.dashboard__demo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px;
+  border: 1px solid #b9d1fa;
+  border-radius: 12px;
+  background: var(--c-pastel);
+  font-size: 11px;
+  font-weight: 700;
+  color: #21477c;
+  --icon: 17px;
+}
