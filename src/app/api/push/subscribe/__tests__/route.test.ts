@@ -8,10 +8,13 @@ vi.mock('@/server/db/client', () => ({ getDb: () => t.db }))
 // 오류 클래스는 진짜(route() 가 instanceof 로 401 을 고름)
 vi.mock('@/server/auth/session', async () => {
   const { UnauthorizedError } = await import('@/server/auth/errors')
+  const { HttpError } = await import('@/server/http')
+  const { isDemoUser } = await import('@/server/demo/user')
   return {
     UnauthorizedError,
-    requireUserId: async () => {
+    requireWriterId: async () => {
       if (!userId) throw new UnauthorizedError()
+      if (isDemoUser(userId)) throw new HttpError(403, '데모에서는 저장되지 않아요')
       return userId
     },
   }
@@ -46,6 +49,12 @@ describe('/api/push/subscribe', () => {
     expect((await POST(req('POST', sub))).status).toBe(200)
     expect(await count()).toBe(1)
     expect((await DELETE(req('DELETE', { endpoint: sub.endpoint }))).status).toBe(200)
+    expect(await count()).toBe(0)
+  })
+
+  it('데모 사용자는 403 이고 저장하지 않는다', async () => {
+    userId = 'demo-user'
+    expect((await POST(req('POST', sub))).status).toBe(403)
     expect(await count()).toBe(0)
   })
 })
