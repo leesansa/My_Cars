@@ -11,7 +11,7 @@ export default function PrivacyPage() {
     <div className="privacy">
       <AppHeader />
       <main className="privacy__main page">
-        <Link className="maintenance__back" href="/settings"><span className="icon icon--arrow-left" />설정</Link>
+        <Link className="back-link" href="/settings"><span className="icon icon--arrow-left" />설정</Link>
         <h1 className="privacy__title">개인정보 처리 안내</h1>
         <p className="privacy__lead">마이카노트는 정비 시기를 계산하고 알려 드리는 데 필요한 정보만 저장해요.</p>
 

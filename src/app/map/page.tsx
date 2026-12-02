@@ -6,13 +6,13 @@ import { MapView } from '@/components/map/MapView'
 import { categoriesFor, categoryFromQuery } from '@/lib/map/places'
 import { getUserId } from '@/server/auth/session'
 import { getDb } from '@/server/db/client'
-import { getMapContext } from '@/server/map/queries'
+import { getSearchContext } from '@/server/external/context'
 
 export const metadata: Metadata = { title: '주변 장소 지도 | 마이카노트' }
 
 export default async function MapPage({ searchParams }: { searchParams: Promise<{ item?: string; q?: string }> }) {
   const { item: itemCode, q } = await searchParams
-  const { fuel, item } = await getMapContext(getDb(), await getUserId(), itemCode)
+  const { fuel, item } = await getSearchContext(getDb(), await getUserId(), itemCode)
   const categories = categoriesFor(fuel)
   const wanted = categoryFromQuery(item?.mapKeyword ?? q, fuel)
   const initial = categories.some((c) => c.key === wanted) ? wanted : categories[0].key

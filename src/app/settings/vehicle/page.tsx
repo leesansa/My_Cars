@@ -23,7 +23,7 @@ export default async function VehicleEditPage() {
   return (
     <PageLayout className="settings" active="settings">
       <main className="settings__main page">
-        <Link className="maintenance__back" href="/settings"><span className="icon icon--arrow-left" />설정</Link>
+        <Link className="back-link" href="/settings"><span className="icon icon--arrow-left" />설정</Link>
         <div>
           <h1 className="settings__page-title">차량·주행 습관 수정</h1>
           <p className="settings__page-lead">차량이나 평소 주행거리가 달라졌다면 정보를 업데이트하세요.</p>

@@ -20,7 +20,7 @@
 
   /* Figma 화면에서 읽은 값 (변수로 묶이지 않은 것) */
   --c-line-strong: #bdcadc; /* 입력칸 · 보조 버튼 테두리 */
-  --c-navy-grad: linear-gradient(135deg, #0c2040 6%, #143160 71%, #1c4783 100%); /* 차량 카드 · 온보딩 패널 */
+  --c-navy-grad: linear-gradient(135deg, #0c2040 6%, #143160 71%, #1c4783 100%); /* 남색 카드 (대시보드 · 상세 · 기록 · 알림함 · 설정 · 최저가) */
   --shadow-card: 0 15px 40px rgb(16 33 59 / 4%);
   --shadow-button: 0 2px 7px rgb(31 77 134 / 38%);
   --radius-control: 10px; /* 입력칸 · 버튼 */

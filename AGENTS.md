@@ -42,7 +42,7 @@ API   app/api/*/route.ts (route() 로 감쌈, 오류는 HttpError → 한국어 
 | 폴더 | 역할 | 규칙 |
 |---|---|---|
 | `src/app/` | 페이지 · Server Action(`actions.ts`) · route handler(`api/*/route.ts`) | 페이지는 로그인 확인 + 조회 함수 하나 + 조각 배치만. route 는 `route()`(`server/http.ts`)로 감싸고 오류는 `throw new HttpError(상태, '한국어')` |
-| `src/components/common/` | 여러 화면이 같이 쓰는 부품(헤더 · 하단 탭 · 푸터 · 상태 배지) | |
+| `src/components/common/` | 여러 화면이 같이 쓰는 부품(`PageLayout` · 헤더 · 하단 탭 · 푸터 · 상태 배지 · `Dialog` · `Field` · `DemoBanner` · `DemoButton` · `SearchLinks`) | 새 부품을 만들기 전에 여기부터 찾는다 |
 | `src/components/<화면>/` | 화면 조각(`onboarding/`, `dashboard/` …) | 마크업 · 클래스만. 데이터 가공 · 상태 규칙을 넣지 않는다 |
 | `src/hooks/` | 클라이언트 화면 상태 훅(`useOnboardingForm`) | 규칙은 lib 순수 함수를 부르고, 훅은 상태 변경 · 포커스 이동만 |
 | `src/lib/domain/` | 정비 계산 순수 로직(추정 · 규칙 엔진 · 보정 · 계절 · 알림 후보) | DB · 네트워크 · 현재 시각에 의존하지 않는다. 오늘 날짜는 인자로 |
@@ -87,6 +87,7 @@ API   app/api/*/route.ts (route() 로 감쌈, 오류는 HttpError → 한국어 
 
 - CSS 는 `src/styles/` 의 전역 CSS 파일(Tailwind 안 씀). `app/layout.tsx` 에서 variables → reset → globals → (공통 · 화면별) → responsive 순으로 불러온다.
 - 클래스 이름은 `화면__요소`, 상태는 `is-` 접두사(`is-on`, `is-over`).
+- 다른 화면의 클래스를 빌려 쓰지 않는다. 여러 화면이 같은 모양이면 `common.css` 의 공용 클래스로 만든다(`back-link` 뒤로 가기, `odometer-button` 계기판 값 업데이트, `demo-banner` 데모 안내, `status-badge`, `button`). 남색 카드 배경은 `--c-navy-grad` 토큰.
 - 색 · 글꼴 · 간격은 `variables.css` 토큰만 쓴다. 인라인 스타일은 계산값(진행률 `--progress` 등)에만.
 - 정비 상태 색(`--c-ok` · `--c-soon` · `--c-over` · `--c-unknown`)은 색만으로 구분하지 않고 텍스트 배지를 함께 쓴다.
 - 모바일 우선. 넓은 화면 조정은 `responsive.css` 한 곳에 모은다.

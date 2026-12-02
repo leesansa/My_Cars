@@ -359,7 +359,7 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .dashboard__demo {
+  .demo-banner {
     padding: 10px 14px;
     font-size: 13px;
   }

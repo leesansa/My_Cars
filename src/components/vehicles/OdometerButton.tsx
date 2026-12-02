@@ -5,8 +5,7 @@ import type { IsoDate } from '@/lib/domain/types'
 import type { ActionResult } from '@/types'
 import { OdometerDialog } from './OdometerDialog'
 
-export function OdometerButton({ className, today, onSubmit }: {
-  className: string
+export function OdometerButton({ today, onSubmit }: {
   today: IsoDate
   onSubmit: (values: { date: IsoDate; km: number }) => Promise<ActionResult>
 }) {
@@ -14,7 +13,7 @@ export function OdometerButton({ className, today, onSubmit }: {
   const [notice, setNotice] = useState<string | null>(null)
   return (
     <>
-      <button type="button" className={className} onClick={() => setOpen(true)}>
+      <button type="button" className="odometer-button" onClick={() => setOpen(true)}>
         <span className="icon icon--pencil" />계기판 값 업데이트
       </button>
       <OdometerDialog open={open} onClose={() => setOpen(false)} today={today} onSubmit={onSubmit} onDone={(r) => setNotice(r.notice ?? null)} />
