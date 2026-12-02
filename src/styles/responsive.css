@@ -1055,3 +1055,190 @@
     gap: 10px;
   }
 }
+
+/* ── 랜딩 데스크톱 (Figma 3:88: 1200 폭, 히어로 2열 · 둥근 카드, 기능 3열) ── */
+@media (min-width: 900px) {
+  .landing__header-inner {
+    width: min(var(--page-width), 100% - var(--page-pad) * 2);
+    min-height: 73px;
+    margin-inline: auto;
+    padding: 0;
+  }
+
+  .landing__hero {
+    grid-template-columns: minmax(0, 535fr) minmax(0, 454fr);
+    align-items: center;
+    gap: 70px;
+    width: min(1344px, 100% - 96px);
+    margin-inline: auto;
+    padding: 61px 72px;
+    border-radius: 28px;
+  }
+
+  .landing__intro {
+    gap: 14px;
+  }
+
+  .landing__eyebrow {
+    font-size: 14px;
+  }
+
+  .landing__title {
+    font-size: 62px;
+    letter-spacing: -3.7px;
+  }
+
+  .landing__lead {
+    font-size: 17px;
+  }
+
+  .landing__br {
+    display: inline;
+  }
+
+  .landing__card {
+    gap: 12px;
+    padding: 20px 23px;
+    border-radius: 23px;
+  }
+
+  .landing__car-km b {
+    font-size: 23px;
+  }
+
+  .landing__features {
+    gap: 20px;
+    width: min(var(--page-width), 100% - var(--page-pad) * 2);
+    margin-inline: auto;
+    padding: 50px 0;
+  }
+
+  .landing__features-title {
+    font-size: 30px;
+    letter-spacing: -1.1px;
+  }
+
+  .landing__feature-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+/* ── 로그인 데스크톱 (Figma 6:90: 소개 570 + 로그인 548, 가운데) ── */
+@media (min-width: 900px) {
+  .login__header {
+    min-height: 73px;
+    padding: 0 max(var(--page-pad), (100% - var(--page-width)) / 2);
+  }
+
+  .login__footer {
+    width: min(var(--page-width), 100% - var(--page-pad) * 2);
+    margin: 0 auto;
+  }
+
+  .login__main {
+    align-content: center;
+    padding: 40px 0;
+  }
+
+  .login__panel {
+    display: grid;
+    grid-template-columns: 570fr 548fr;
+    overflow: hidden;
+    width: min(1120px, 100% - var(--page-pad) * 2);
+    margin-inline: auto;
+    border: 1px solid var(--c-line);
+    border-radius: 24px;
+    background: var(--c-paper);
+    box-shadow: 0 16px 44px rgb(16 33 59 / 5%);
+  }
+
+  .login__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 49px 51px;
+    background: linear-gradient(160deg, #0c2040 10%, #163662 72%, #21528f 100%);
+    color: var(--c-paper);
+  }
+
+  .login__intro-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgb(170 207 255 / 28%);
+    border-radius: 12px;
+    background: rgb(255 255 255 / 8%);
+    color: var(--c-light);
+    --icon: 24px;
+  }
+
+  .login__intro-title {
+    padding: 23px 0;
+    font-size: 46px;
+    line-height: 1.26;
+    letter-spacing: -2.3px;
+  }
+
+  .login__intro-text {
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--c-light);
+  }
+
+  .login__intro-toast {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+    padding: 12px 17px 12px 12px;
+    border: 1px solid rgb(168 201 253 / 44%);
+    border-radius: 14px;
+    background: #183864;
+    box-shadow: 0 10px 24px rgb(12 32 64 / 28%);
+  }
+
+  .login__intro-toast > span:last-child {
+    display: grid;
+  }
+
+  .login__intro-toast small {
+    font-size: 11px;
+    font-weight: 700;
+    color: #b3cefa;
+  }
+
+  .login__intro-toast b {
+    font-size: 14px;
+    letter-spacing: -0.2px;
+  }
+
+  .login__intro-bell {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #2c5490;
+    color: var(--c-light);
+    --icon: 19px;
+  }
+
+  .login__box {
+    align-content: center;
+    padding: 53px 68px 34px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .login__title {
+    font-size: 34px;
+    letter-spacing: -1.3px;
+  }
+
+  .login__lead {
+    font-size: 15px;
+  }
+}
