@@ -3,17 +3,22 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requirePageUser } from '@/server/auth/session'
+import { isDemoUser } from '@/server/demo/user'
 import { getDb } from '@/server/db/client'
 import { markAllRead, openNotification } from '@/server/notifications/mutations'
+import { notificationUrl } from '@/server/notifications/queries'
 
 export async function openNotificationAction(id: string) {
-  const url = await openNotification(getDb(), await requirePageUser(), id)
+  const userId = await requirePageUser()
+  // 데모는 여러 사람이 같이 보는 예시라 읽음 표시를 바꾸지 않는다
+  const url = isDemoUser(userId) ? await notificationUrl(getDb(), userId, id) : await openNotification(getDb(), userId, id)
   revalidatePath('/notifications')
   // 주소는 일일 작업이 만든 내부 경로뿐이지만, 혹시 몰라 '/' 로 시작하는 것만 따른다
   redirect(url?.startsWith('/') && !url.startsWith('//') ? url : '/notifications')
 }
 
 export async function markAllReadAction() {
-  await markAllRead(getDb(), await requirePageUser())
+  const userId = await requirePageUser()
+  if (!isDemoUser(userId)) await markAllRead(getDb(), userId)
   revalidatePath('/notifications')
 }

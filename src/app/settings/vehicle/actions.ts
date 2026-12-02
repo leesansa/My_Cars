@@ -3,13 +3,15 @@
 import { redirect } from 'next/navigation'
 import { toKstDate } from '@/lib/domain/dates'
 import type { FieldErrors } from '@/lib/validation/fields'
-import { requirePageUser } from '@/server/auth/session'
+import { DEMO_BLOCKED, requireWriter } from '@/server/auth/session'
 import { getDb } from '@/server/db/client'
 import { refreshRecordPages } from '@/server/records/refresh'
 import { updateVehicle } from '@/server/vehicles/mutations'
 
 export async function updateVehicleAction(input: unknown): Promise<{ fieldErrors: FieldErrors }> {
-  const r = await updateVehicle(getDb(), await requirePageUser(), input, toKstDate(new Date()))
+  const userId = await requireWriter()
+  if (!userId) return DEMO_BLOCKED
+  const r = await updateVehicle(getDb(), userId, input, toKstDate(new Date()))
   if (!r.ok) {
     if (r.reason === 'NOT_FOUND') redirect('/onboarding')
     return { fieldErrors: r.fieldErrors }
