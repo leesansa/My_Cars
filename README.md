@@ -76,7 +76,7 @@ flowchart LR
    - `dedupe_key` 의 유니크 제약으로 같은 날 작업이 두 번 돌아도 알림은 한 번만 갑니다.
 5. **KST 날짜** ([`dates.ts`](src/lib/domain/dates.ts)): 서버는 UTC 라서 "오늘"을 항상 한국 시간으로 바꿔 계산합니다.
 
-테스트는 Vitest 295개입니다(도메인 단위 + PGlite 로 실제 SQL 까지 도는 서버 통합 테스트). E2E 는 데모 흐름 하나를 모바일 · 데스크톱에서 확인합니다([`e2e/demo.spec.ts`](e2e/demo.spec.ts)).
+테스트는 Vitest 296개입니다(도메인 단위 + PGlite 로 실제 SQL 까지 도는 서버 통합 테스트). E2E 는 데모 흐름 하나를 모바일 · 데스크톱에서 확인합니다([`e2e/demo.spec.ts`](e2e/demo.spec.ts)).
 
 ## 기술적으로 고민한 점
 
