@@ -19,6 +19,12 @@ export async function getUserVehicle(db: Db, userId: string): Promise<VehicleRow
   return row ?? null
 }
 
+/** 온보딩 · 차량 수정 화면: 내 차(없으면 null)와 차종 목록 */
+export async function getVehicleForm(db: Db, userId: string) {
+  const [vehicle, models] = await Promise.all([getUserVehicle(db, userId), listVehicleModels(db)])
+  return { vehicle, models }
+}
+
 /** 화면에 표시할 차량과 차종을 한 번에 읽는다. 직접 입력한 차종도 포함한다. */
 export async function getVehicleSummary(db: Db, userId: string) {
   const [row] = await db.select({

@@ -24,6 +24,10 @@ export async function removeDeviceAction(id: string): Promise<ActionResult> {
   return {}
 }
 
+export async function logoutAction() {
+  await signOut({ redirectTo: '/login' })
+}
+
 /** 탈퇴: 데이터를 모두 지우고 로그아웃 → /login. 성공하면 돌아오지 않는다(redirect) */
 export async function deleteAccountAction(): Promise<ActionResult> {
   const userId = await requireWriter()
