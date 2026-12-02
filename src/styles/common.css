@@ -460,3 +460,27 @@
   color: #21477c;
   --icon: 17px;
 }
+
+/* ── 404 · 오류 안내 화면 (NoticeScreen, Figma 없음) ── */
+.notice-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.notice-screen__main {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  justify-items: start;
+  gap: 12px;
+  padding: 48px 0 24px;
+  color: var(--c-sub);
+}
+
+.notice-screen__title {
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  color: var(--c-ink);
+}
