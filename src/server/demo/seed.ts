@@ -9,7 +9,9 @@ import type { IsoDate } from '@/lib/domain/types'
 import type { Db } from '@/server/db/client'
 import { maintenanceRecords, maintenanceRules, notifications, odometerReadings, seasonalChecks, seasonalItems, users, vehicles } from '@/server/db/schema'
 
-export const DEMO_USER_ID = 'demo-user'
+import { DEMO_USER_ID } from './user'
+
+export { DEMO_USER_ID }
 const MODEL_ID = 'kia-k5-dl3'
 const SET_DAILY = 35
 const REAL_DAILY = 45

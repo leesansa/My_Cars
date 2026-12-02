@@ -1,0 +1,21 @@
+// 데모 세션 (설계 4.4): 데모 사용자의 Auth.js database 세션을 만든다. 그래서 auth() · requirePageUser() 가 그대로 데모 사용자를 읽는다
+import { and, eq, lt } from 'drizzle-orm'
+import { toKstDate } from '@/lib/domain/dates'
+import type { Db } from '@/server/db/client'
+import { sessions } from '@/server/db/schema'
+import { ensureDemo } from './seed'
+import { DEMO_USER_ID } from './user'
+
+const DEMO_SESSION_MS = 2 * 60 * 60 * 1000 // 2시간: 둘러보기에 충분하고, 쌓인 데모 세션은 다음 진입 때 지운다
+
+export async function startDemoSession(db: Db, now: Date): Promise<{ token: string; expires: Date }> {
+  await ensureDemo(db, toKstDate(now))
+  await db.delete(sessions).where(and(eq(sessions.userId, DEMO_USER_ID), lt(sessions.expires, now)))
+  const token = crypto.randomUUID()
+  const expires = new Date(now.getTime() + DEMO_SESSION_MS)
+  await db.insert(sessions).values({ sessionToken: token, userId: DEMO_USER_ID, expires })
+  return { token, expires }
+}
+
+/** Auth.js 와 같은 쿠키 이름 (https 면 __Secure- 접두사) */
+export const sessionCookieName = (secure: boolean) => `${secure ? '__Secure-' : ''}authjs.session-token`

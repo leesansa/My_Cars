@@ -6,7 +6,7 @@ import { PageLayout } from '@/components/common/PageLayout'
 import { VehicleEditForm } from '@/components/settings/VehicleEditForm'
 import { toKstDate } from '@/lib/domain/dates'
 import { stateFromVehicle } from '@/lib/onboarding/form'
-import { requirePageUser } from '@/server/auth/session'
+import { requireRealPageUser } from '@/server/auth/session'
 import { getDb } from '@/server/db/client'
 import { getUserVehicle, listVehicleModels } from '@/server/vehicles/queries'
 import { updateVehicleAction } from './actions'
@@ -14,7 +14,7 @@ import { updateVehicleAction } from './actions'
 export const metadata: Metadata = { title: '차량·주행 습관 수정 | 마이카노트' }
 
 export default async function VehicleEditPage() {
-  const userId = await requirePageUser()
+  const userId = await requireRealPageUser()
   const db = getDb()
   const [vehicle, models] = await Promise.all([getUserVehicle(db, userId), listVehicleModels(db)])
   if (!vehicle) redirect('/onboarding')
