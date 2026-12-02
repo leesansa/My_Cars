@@ -17,5 +17,14 @@ export async function startDemoSession(db: Db, now: Date): Promise<{ token: stri
   return { token, expires }
 }
 
+/**
+ * 데모 세션 행을 지운다(다른 사용자의 세션은 건드리지 않음).
+ * Auth.js 는 로그인된 상태에서 새 OAuth 계정으로 로그인하면 그 계정을 현재 사용자에게 연결하므로,
+ * 데모 상태로 카카오 · 구글 로그인을 하면 실제 계정이 데모 사용자에 붙는다 → 로그인 전에 이걸 부른다
+ */
+export async function deleteDemoSession(db: Db, token: string): Promise<void> {
+  await db.delete(sessions).where(and(eq(sessions.sessionToken, token), eq(sessions.userId, DEMO_USER_ID)))
+}
+
 /** Auth.js 와 같은 쿠키 이름 (https 면 __Secure- 접두사) */
 export const sessionCookieName = (secure: boolean) => `${secure ? '__Secure-' : ''}authjs.session-token`

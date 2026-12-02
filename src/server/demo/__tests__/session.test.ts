@@ -1,9 +1,9 @@
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { sessions, vehicles } from '@/server/db/schema'
+import { sessions, users, vehicles } from '@/server/db/schema'
 import { seedReferenceData } from '@/server/db/seed'
 import { createTestDb } from '@/server/db/test-db'
-import { sessionCookieName, startDemoSession } from '../session'
+import { deleteDemoSession, sessionCookieName, startDemoSession } from '../session'
 import { DEMO_USER_ID, isDemoUser } from '../user'
 
 let t: Awaited<ReturnType<typeof createTestDb>>
@@ -26,6 +26,15 @@ describe('데모 세션', () => {
     await startDemoSession(t.db, new Date('2026-12-01T00:00:00Z'))
     await startDemoSession(t.db, new Date('2026-12-02T00:00:00Z'))
     expect(await t.db.select().from(sessions)).toHaveLength(1)
+  })
+
+  it('로그인 전 정리: 데모 세션만 지우고 실제 사용자 세션은 남긴다', async () => {
+    const demo = await startDemoSession(t.db, new Date())
+    await t.db.insert(users).values({ id: 'real' })
+    await t.db.insert(sessions).values({ sessionToken: 'real-token', userId: 'real', expires: new Date(Date.now() + 3600_000) })
+    await deleteDemoSession(t.db, demo.token)
+    await deleteDemoSession(t.db, 'real-token')
+    expect((await t.db.select().from(sessions)).map((s) => s.sessionToken)).toEqual(['real-token'])
   })
 
   it('쿠키 이름 · 데모 판별', () => {

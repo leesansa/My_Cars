@@ -20,10 +20,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
   session: { strategy: 'database' },
   pages: { signIn: '/login' },
   callbacks: {
-    // database 전략에서는 세션에 사용자 id 가 기본으로 안 들어가서 직접 넣는다
+    // database 전략에서는 세션에 사용자 id 가 기본으로 안 들어가서 직접 넣는다.
+    // 받은 session 에는 sessionToken · 사용자 행 전체가 들어 있어 /api/auth/session 으로 나가지 않게 필요한 것만 돌려준다
     session({ session, user }) {
-      session.user.id = user.id
-      return session
+      return { expires: session.expires, user: { id: user.id, name: user.name, email: user.email, image: user.image } } as typeof session
     },
   },
 }))

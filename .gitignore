@@ -47,3 +47,7 @@ next-env.d.ts
 
 # Figma 원본(.fig) · 참고 이미지 (커밋하지 않음)
 /design/
+
+# Playwright 결과물
+/test-results/
+/playwright-report/

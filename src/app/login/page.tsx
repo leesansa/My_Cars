@@ -4,15 +4,30 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { DemoButton } from '@/components/common/DemoButton'
+import { cookies } from 'next/headers'
 import { auth, signIn } from '@/server/auth/config'
+import { getDb } from '@/server/db/client'
+import { deleteDemoSession, sessionCookieName } from '@/server/demo/session'
 import { isDemoUser } from '@/server/demo/user'
 
 export const metadata: Metadata = { title: '로그인 | 마이카노트' }
+
+// 데모 세션인 채로 로그인하면 실제 계정이 데모 사용자에 연결되므로(deleteDemoSession 설명) 먼저 끊는다
+async function leaveDemo() {
+  const jar = await cookies()
+  for (const name of [sessionCookieName(true), sessionCookieName(false)]) {
+    const token = jar.get(name)?.value
+    if (!token) continue
+    await deleteDemoSession(getDb(), token)
+    jar.delete(name)
+  }
+}
 
 function Provider({ id, className, icon, label }: { id: 'kakao' | 'google'; className: string; icon: string; label: string }) {
   return (
     <form action={async () => {
       'use server'
+      await leaveDemo()
       await signIn(id, { redirectTo: '/dashboard' })
     }}>
       <button type="submit" className={`login__provider ${className}`}>
