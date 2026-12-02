@@ -1,5 +1,6 @@
 // 데모 세션 (설계 4.4): 데모 사용자의 Auth.js database 세션을 만든다. 그래서 auth() · requirePageUser() 가 그대로 데모 사용자를 읽는다
 import { and, eq, lt } from 'drizzle-orm'
+import { cookies } from 'next/headers'
 import { toKstDate } from '@/lib/domain/dates'
 import type { Db } from '@/server/db/client'
 import { sessions } from '@/server/db/schema'
@@ -28,3 +29,14 @@ export async function deleteDemoSession(db: Db, token: string): Promise<void> {
 
 /** Auth.js 와 같은 쿠키 이름 (https 면 __Secure- 접두사) */
 export const sessionCookieName = (secure: boolean) => `${secure ? '__Secure-' : ''}authjs.session-token`
+
+/** 로그인 버튼(Server Action)에서: 쿠키의 세션이 데모면 행과 쿠키를 지운다 (deleteDemoSession 설명) */
+export async function endDemoSession(db: Db): Promise<void> {
+  const jar = await cookies()
+  for (const name of [sessionCookieName(true), sessionCookieName(false)]) {
+    const token = jar.get(name)?.value
+    if (!token) continue
+    await deleteDemoSession(db, token)
+    jar.delete(name)
+  }
+}

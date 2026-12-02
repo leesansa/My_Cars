@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { seedReferenceData } from '@/server/db/seed'
 import { createTestDb } from '@/server/db/test-db'
 import { createVehicleFromOnboarding } from '@/server/vehicles/onboarding'
-import { getSettings } from '../queries'
+import { getSettings, getSettingsPage } from '../queries'
 
 const TODAY = '2026-11-26'
 let t: Awaited<ReturnType<typeof createTestDb>>
@@ -29,5 +29,12 @@ describe('getSettings', () => {
 
   it('차가 없으면 null', async () => {
     expect(await getSettings(t.db, 'b')).toBeNull()
+    expect(await getSettingsPage(t.db, 'b')).toBeNull()
+  })
+
+  it('설정 페이지: 내 차와 알림 설정을 한 번에', async () => {
+    const page = await getSettingsPage(t.db, 'a')
+    expect(page?.settings.loginProvider).toBe('Google 계정')
+    expect(page?.notifications.devices).toEqual([])
   })
 })
