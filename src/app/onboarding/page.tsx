@@ -5,7 +5,7 @@ import { AppHeader } from '@/components/common/AppHeader'
 import { SiteFooter } from '@/components/common/SiteFooter'
 import { OnboardingWizard } from '@/components/onboarding/OnboardingWizard'
 import { toKstDate } from '@/lib/domain/dates'
-import { requirePageUser } from '@/server/auth/session'
+import { requireRealPageUser } from '@/server/auth/session'
 import { getDb } from '@/server/db/client'
 import { getUserVehicle, listVehicleModels } from '@/server/vehicles/queries'
 import { submitOnboarding } from './actions'
@@ -13,7 +13,7 @@ import { submitOnboarding } from './actions'
 export const metadata: Metadata = { title: '차량 온보딩 | 마이카노트' }
 
 export default async function OnboardingPage() {
-  const userId = await requirePageUser()
+  const userId = await requireRealPageUser()
   const db = getDb()
   if (await getUserVehicle(db, userId)) redirect('/dashboard')
   const models = await listVehicleModels(db)

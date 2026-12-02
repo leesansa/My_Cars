@@ -1,42 +1,164 @@
-/* 로그인 화면 */
+/* 로그인 (Figma 6:185 모바일 기준: 로그인 카드만, 데스크톱 6:90 은 소개 칸과 2열 — responsive.css) */
 .login {
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
+}
+
+.login__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--c-line);
+  background: var(--c-paper);
+}
+
+.login__home {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-ink);
+  --icon: 17px;
+}
+
+.login__main {
   display: grid;
-  place-content: center;
-  gap: 8px;
-  padding: var(--gap);
-  text-align: center;
+  flex: 1;
+  align-content: start;
+  padding: 46px 16px;
 }
 
-.login__title {
-  font-size: 28px;
-  color: var(--c-primary);
-}
-
-.login__lead {
-  color: var(--c-sub);
+.login__intro {
+  display: none; /* 모바일은 로그인 카드만 (Figma 6:185) */
 }
 
 .login__box {
   display: grid;
-  gap: 10px;
-  width: min(320px, 100%);
-  margin-top: 24px;
+  justify-items: start;
+  padding: 29px 22px 14px;
+  border: 1px solid var(--c-line);
+  border-radius: 20px;
+  background: var(--c-paper);
+  box-shadow: 0 16px 44px rgb(16 33 59 / 5%);
 }
 
-.login__btn {
+.login__box-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: var(--c-pastel);
+  color: var(--c-primary);
+  --icon: 24px;
+}
+
+.login__title {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -1px;
+}
+
+.login__lead {
+  padding: 10px 0;
+  font-size: 14px;
+  line-height: 1.65;
+  letter-spacing: -0.2px;
+  color: var(--c-sub);
+}
+
+.login__providers {
+  display: grid;
+  gap: 10px;
   width: 100%;
-  padding: 14px;
-  border: 1px solid var(--c-line);
-  border-radius: var(--radius);
-  background: var(--c-surface);
-  font-weight: 600;
+  padding: 26px 0;
+}
+
+.login__provider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 38px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 15px;
+  letter-spacing: -0.2px;
   cursor: pointer;
 }
 
-/* 카카오 로그인 버튼 공식 색 (디자인 가이드) */
-.login__btn--kakao {
-  border-color: var(--c-kakao);
-  background: var(--c-kakao);
-  color: var(--c-kakao-text);
+.login__provider img {
+  position: absolute;
+  left: 17px;
+}
+
+.login__provider.is-kakao {
+  background: #fee500;
+  font-weight: 700;
+  color: rgb(0 0 0 / 87%);
+}
+
+.login__provider.is-google {
+  border-color: #747775;
+  background: var(--c-paper);
+  font-weight: 500;
+  color: #1f1f1f;
+}
+
+.login__demo {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  margin: 25px 0;
+  padding: 19px 0;
+  border-top: 1px solid var(--c-line);
+  text-align: center;
+}
+
+.login__demo p {
+  font-size: 13px;
+  letter-spacing: -0.2px;
+  color: var(--c-sub);
+}
+
+.login__demo-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-primary);
+  cursor: pointer;
+  --icon: 16px;
+}
+
+.login__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 18px 32px;
+  border-top: 1px solid var(--c-line);
+  font-size: 12px;
+  color: var(--c-sub);
+}
+
+.login__footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }

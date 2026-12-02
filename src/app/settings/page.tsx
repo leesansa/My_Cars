@@ -5,7 +5,7 @@ import { PageLayout } from '@/components/common/PageLayout'
 import { NotificationSections } from '@/components/settings/NotificationSections'
 import { AccountSection, CarSection, SettingsNav } from '@/components/settings/SettingsSections'
 import { signOut } from '@/server/auth/config'
-import { requirePageUser } from '@/server/auth/session'
+import { requireRealPageUser } from '@/server/auth/session'
 import { getDb } from '@/server/db/client'
 import { getNotificationSettings } from '@/server/notifications/prefs'
 import { getSettings } from '@/server/settings/queries'
@@ -19,7 +19,7 @@ async function logout() {
 }
 
 export default async function SettingsPage() {
-  const userId = await requirePageUser()
+  const userId = await requireRealPageUser()
   const db = getDb()
   const [s, noti] = await Promise.all([getSettings(db, userId), getNotificationSettings(db, userId)])
   if (!s) redirect('/onboarding')
