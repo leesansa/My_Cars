@@ -359,6 +359,11 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
+  .dashboard__demo {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
   .dashboard__push {
     grid-template-columns: 35px minmax(0, 1fr) auto;
     padding: 12px 16px;
