@@ -114,6 +114,56 @@ export function clearTouchedErrors(errors: FieldErrors, touched: string[]): Fiel
     && !(k === 'dailyKm' && touched.some((t) => /commute|weekend|direct|habit/.test(t)))))
 }
 
+/** 오류 요약에 오르는 입력칸 id 와 라벨 (화면 순서) */
+const STEP1_FIELDS = [
+  ['maker', '제조사'], ['vehicleModelId', '모델'], ['customModelName', '모델명'], ['modelYear', '연식'],
+  ['fuelType', '연료'], ['odometerKm', '계기판 주행거리'], ['odometerDate', '주행거리 기준일'], ['nickname', '차량 별명'],
+] as const
+const HABIT_CALC_FIELDS = [['commuteOneWayKm', '출퇴근 편도 거리'], ['commuteDaysPerWeek', '주당 출근 일수'], ['weekendTotalKm', '주말 이틀 주행거리']] as const
+
+export interface ErrorTarget { id: string; label: string }
+
+/**
+ * 오류가 어느 입력칸에 보이는지 화면 순서로.
+ * - 차종 오류는 제조사 → 모델(또는 모델명) 중 지금 비어 있는 칸에 붙는다 (StepVehicle 과 같은 규칙)
+ * - 2단계의 "일 평균" 오류 하나는 입력칸으로 풀어 준다: 비어 있는 칸들, 모두 채워졌는데 범위를 벗어나면 첫 칸
+ * - 3단계의 records.N.* 는 N 번째로 제출한 기록의 칸(`ENGINE_OIL-month` …)
+ */
+export function errorTargets(errors: FieldErrors, s: WizardState, recordCodes: readonly RecordCode[] = []): ErrorTarget[] {
+  const ids = new Set<string>()
+  if (errors.vehicleModelId) ids.add(!s.maker ? 'maker' : s.maker === OTHER_MAKER ? 'customModelName' : 'vehicleModelId')
+  for (const [id] of STEP1_FIELDS) if (id !== 'maker' && id !== 'vehicleModelId' && errors[id]) ids.add(id)
+
+  if (errors.dailyKm) {
+    const cols = s.habitMode === 'calc' ? HABIT_CALC_FIELDS.map(([id]) => id as string) : ['directKm']
+    const empty = cols.filter((id) => !isFieldFilled(s, id))
+    for (const id of empty.length ? empty : cols.slice(0, 1)) ids.add(id)
+  }
+
+  const submitted = recordCodes.filter((c) => s.records[c].mode === 'input')
+  for (const key of Object.keys(errors)) {
+    const m = /^records\.(\d+)\.(\w+)$/.exec(key)
+    const code = m && submitted[Number(m[1])]
+    if (code) ids.add(`${code}-${m[2] === 'km' ? 'km' : 'month'}`) // itemCode 오류도 교체 월 칸에 보인다 (StepRecords)
+  }
+
+  const ordered: ErrorTarget[] = [
+    ...STEP1_FIELDS.map(([id, label]) => ({ id: id as string, label: label as string })),
+    ...HABIT_CALC_FIELDS.map(([id, label]) => ({ id: id as string, label: label as string })),
+    { id: 'directKm', label: '주행거리' },
+    ...recordCodes.flatMap((c) => [{ id: `${c}-month`, label: `${RECORD_LABELS[c]} 교체 월` }, { id: `${c}-km`, label: `${RECORD_LABELS[c]} 교체 당시 주행거리` }]),
+  ]
+  return ordered.filter((t) => ids.has(t.id))
+}
+
+/** 그 입력칸에 값이 들어 있는지. 제조사를 바꾸면 연식 · 연료가 비워져 오류만 지워지므로, "고쳤다"는 값이 채워진 칸만 */
+export function isFieldFilled(s: WizardState, id: string): boolean {
+  const rec = /^([A-Z_0-9]+)-(month|km)$/.exec(id)
+  if (rec) return Boolean((s.records as Record<string, { month: string; km: string } | undefined>)[rec[1]]?.[rec[2] as 'month' | 'km']?.trim())
+  const v = (s as unknown as Record<string, unknown>)[id]
+  return typeof v === 'string' && v.trim() !== ''
+}
+
 /** 단계를 넘기기 전 검사: 같은 검증 규칙(parseOnboarding)을 돌려 그 단계 칸의 오류만 */
 export function stepErrors(s: WizardState, recordCodes: readonly RecordCode[], today: IsoDate, step: 1 | 2 | 3): FieldErrors {
   const r = parseOnboarding(toInput(s, recordCodes), today)

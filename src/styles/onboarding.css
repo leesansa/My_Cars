@@ -368,3 +368,114 @@
   font-size: 13px;
   color: #244983;
 }
+
+/* ── 1단계 오류 요약 (ErrorSummary) · 틀린 칸 흔들기 ── */
+.error-summary {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s cubic-bezier(0.3, 1, 0.4, 1);
+}
+
+.error-summary.is-open {
+  grid-template-rows: 1fr;
+  margin-top: 14px;
+}
+
+.error-summary__clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.error-summary__box {
+  padding: 11px 13px;
+  border: 1px solid var(--c-red);
+  border-radius: 12px;
+  background: var(--c-red-bg);
+}
+
+.error-summary__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-red);
+}
+
+.error-summary__mark {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--c-red);
+  font-size: 10px;
+  color: var(--c-paper);
+}
+
+.error-summary__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: 6px;
+  padding-left: 22px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-red);
+}
+
+.error-summary__list a {
+  display: inline-block;
+  padding: 4px 0;
+  text-underline-offset: 2px;
+  text-decoration: underline;
+}
+
+.error-summary__list li.is-fixed {
+  color: var(--c-ok);
+}
+
+.error-summary__list li.is-fixed a {
+  text-decoration: line-through;
+}
+
+.error-summary__done {
+  font-weight: 500;
+}
+
+/* 같은 이름의 애니메이션은 다시 시작되지 않아서, 누를 때마다 a · b 를 번갈아 쓴다 */
+.onboarding__form[data-shaking][data-shake='a'] .field:has([aria-invalid='true']) .field__control {
+  animation: onboarding-shake-a 0.4s;
+}
+
+.onboarding__form[data-shaking][data-shake='b'] .field:has([aria-invalid='true']) .field__control {
+  animation: onboarding-shake-b 0.4s;
+}
+
+@keyframes onboarding-shake-a {
+  20%, 60% { translate: -5px 0; }
+  40%, 80% { translate: 5px 0; }
+}
+
+@keyframes onboarding-shake-b {
+  20%, 60% { translate: -5px 0; }
+  40%, 80% { translate: 5px 0; }
+}
+
+/* 오류 문구는 나타날 때 펼쳐진다 */
+.onboarding__form .field__error {
+  overflow: hidden;
+  animation: field-error-in 0.3s cubic-bezier(0.3, 1, 0.4, 1);
+}
+
+@keyframes field-error-in {
+  from {
+    max-height: 0;
+    opacity: 0;
+    translate: 0 -4px;
+  }
+
+  to {
+    max-height: 4.5em;
+  }
+}
