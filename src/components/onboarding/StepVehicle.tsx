@@ -13,8 +13,10 @@ export function modelLabel(m: VehicleModelOption): string {
   return m.generation ? `${m.name} (${m.generation})` : m.name
 }
 
-export function StepVehicle({ state, set, models, today, errors, withOdometer = true }: {
+export function StepVehicle({ state, set, models, today, errors, fixed, withOdometer = true }: {
   withOdometer?: boolean
+  /** 오류를 고친 칸의 id (온보딩 오류 요약과 함께 초록 테두리) */
+  fixed?: ReadonlySet<string>
   state: WizardState
   set: (patch: Partial<WizardState>) => void
   models: VehicleModelOption[]
@@ -35,7 +37,7 @@ export function StepVehicle({ state, set, models, today, errors, withOdometer = 
   return (
     <>
       <div className="onboarding__grid">
-        <Field id="maker" label="제조사" error={errors.vehicleModelId && !state.maker ? errors.vehicleModelId : undefined}>
+        <Field id="maker" fixed={fixed?.has('maker')} label="제조사" error={errors.vehicleModelId && !state.maker ? errors.vehicleModelId : undefined}>
           {(a) => (
             <SelectInput {...a} value={state.maker} onChange={(e) => set({ maker: e.target.value, vehicleModelId: '', modelYear: '', fuelType: '' })}>
               <option value="">선택해 주세요</option>
@@ -46,7 +48,7 @@ export function StepVehicle({ state, set, models, today, errors, withOdometer = 
         </Field>
 
         {other ? (
-          <Field id="customModelName" label="모델명" error={errors.customModelName ?? (state.maker ? errors.vehicleModelId : undefined)}>
+          <Field id="customModelName" fixed={fixed?.has('customModelName')} label="모델명" error={errors.customModelName ?? (state.maker ? errors.vehicleModelId : undefined)}>
             {(a) => (
               <span className="field__control">
                 <input {...a} className="field__input" value={state.customModelName} maxLength={40} placeholder="예: 포니" onChange={(e) => set({ customModelName: e.target.value })} />
@@ -54,7 +56,7 @@ export function StepVehicle({ state, set, models, today, errors, withOdometer = 
             )}
           </Field>
         ) : (
-          <Field id="vehicleModelId" label="모델" error={state.maker ? errors.vehicleModelId : undefined}>
+          <Field id="vehicleModelId" fixed={fixed?.has('vehicleModelId')} label="모델" error={state.maker ? errors.vehicleModelId : undefined}>
             {(a) => (
               <SelectInput
                 {...a}
@@ -73,7 +75,7 @@ export function StepVehicle({ state, set, models, today, errors, withOdometer = 
           </Field>
         )}
 
-        <Field id="modelYear" label="연식" error={errors.modelYear}>
+        <Field id="modelYear" fixed={fixed?.has('modelYear')} label="연식" error={errors.modelYear}>
           {(a) => (
             <SelectInput {...a} value={state.modelYear} disabled={!other && !model} onChange={(e) => set({ modelYear: e.target.value })}>
               <option value="">선택해 주세요</option>
@@ -82,7 +84,7 @@ export function StepVehicle({ state, set, models, today, errors, withOdometer = 
           )}
         </Field>
 
-        <Field id="fuelType" label="연료" error={errors.fuelType}>
+        <Field id="fuelType" fixed={fixed?.has('fuelType')} label="연료" error={errors.fuelType}>
           {(a) => (
             <SelectInput {...a} value={state.fuelType} disabled={!other && !model} onChange={(e) => set({ fuelType: e.target.value as FuelType })}>
               <option value="">선택해 주세요</option>
@@ -96,10 +98,10 @@ export function StepVehicle({ state, set, models, today, errors, withOdometer = 
 
       <div className="onboarding__grid">
         {withOdometer && <>
-        <Field id="odometerKm" label="계기판 주행거리" error={errors.odometerKm}>
+        <Field id="odometerKm" fixed={fixed?.has('odometerKm')} label="계기판 주행거리" error={errors.odometerKm}>
           {(a) => <UnitInput {...a} unit="km" value={withCommas(state.odometerKm)} placeholder="예: 42,000" onChange={(e) => set({ odometerKm: e.target.value })} />}
         </Field>
-        <Field id="odometerDate" label="주행거리 기준일" hint="기본값은 오늘이에요." error={errors.odometerDate}>
+        <Field id="odometerDate" fixed={fixed?.has('odometerDate')} label="주행거리 기준일" hint="기본값은 오늘이에요." error={errors.odometerDate}>
           {(a) => (
             <span className="field__control">
               <input {...a} className="field__input" type="date" max={today} value={state.odometerDate} onChange={(e) => set({ odometerDate: e.target.value })} />

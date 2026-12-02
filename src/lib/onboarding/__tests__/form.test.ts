@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseOnboarding } from '@/lib/onboarding/schema'
-import { clearTouchedErrors, dailyKmOf, initialState, OTHER_MAKER, stateFromVehicle, stepErrors, stepOfField, toInput, toNumber, withCommas } from '../form'
+import { clearTouchedErrors, dailyKmOf, errorTargets, isFieldFilled, initialState, OTHER_MAKER, stateFromVehicle, stepErrors, stepOfField, toInput, toNumber, withCommas } from '../form'
 
 const TODAY = '2026-11-26'
 const filled = () => ({
@@ -72,5 +72,52 @@ describe('설정 차량 수정: 저장된 차 → 폼 상태', () => {
     const s = stateFromVehicle(other, models, TODAY)
     expect(s).toMatchObject({ maker: OTHER_MAKER, customModelName: '포니', nickname: '' })
     expect(toInput(s, [])).toMatchObject({ vehicleModelId: null, customModelName: '포니', dailyKm: 31 })
+  })
+})
+
+describe('오류 요약 항목 (errorTargets)', () => {
+  const blank = initialState(TODAY)
+  const ids = (e: Record<string, string>, s = blank, codes: Parameters<typeof errorTargets>[2] = []) => errorTargets(e, s, codes).map((t) => t.id)
+
+  it('1단계: 화면 순서로, 차종 오류는 지금 비어 있는 칸에 붙는다', () => {
+    const errors = { odometerKm: 'a', fuelType: 'b', modelYear: 'c', vehicleModelId: 'd' }
+    expect(ids(errors)).toEqual(['maker', 'modelYear', 'fuelType', 'odometerKm'])
+    expect(ids(errors, { ...blank, maker: '현대' })).toEqual(['vehicleModelId', 'modelYear', 'fuelType', 'odometerKm'])
+    expect(errorTargets({ vehicleModelId: 'd' }, { ...blank, maker: OTHER_MAKER })).toEqual([{ id: 'customModelName', label: '모델명' }])
+  })
+
+  it('2단계: 일 평균 오류는 비어 있는 칸들로, 모두 채웠는데 범위 밖이면 첫 칸으로', () => {
+    expect(ids({ dailyKm: 'x' }, { ...blank, commuteOneWayKm: '18' })).toEqual(['weekendTotalKm'])
+    expect(ids({ dailyKm: 'x' })).toEqual(['commuteOneWayKm', 'weekendTotalKm'])
+    expect(ids({ dailyKm: 'x' }, { ...blank, commuteOneWayKm: '18', weekendTotalKm: '9999' })).toEqual(['commuteOneWayKm'])
+    expect(ids({ dailyKm: 'x' }, { ...blank, habitMode: 'direct' })).toEqual(['directKm'])
+  })
+
+  it('3단계: records.N 은 N 번째로 제출한 기록의 칸', () => {
+    const s = { ...blank, records: { ...blank.records, TIRE_REPLACE: { mode: 'input' as const, month: '', km: '' } } }
+    expect(errorTargets({ 'records.0.month': 'a', 'records.0.km': 'b' }, s, ['ENGINE_OIL', 'TIRE_REPLACE'])).toEqual([
+      { id: 'TIRE_REPLACE-month', label: '타이어 교체 월' },
+      { id: 'TIRE_REPLACE-km', label: '타이어 교체 당시 주행거리' },
+    ])
+  })
+
+  it('오류가 없으면 빈 목록', () => {
+    expect(ids({})).toEqual([])
+  })
+})
+
+describe('isFieldFilled', () => {
+  it('값이 있어야 채워진 것 (제조사만 바꿔 비워진 연식은 아님)', () => {
+    const s = { ...filled(), modelYear: '' }
+    expect(isFieldFilled(s, 'maker')).toBe(true)
+    expect(isFieldFilled(s, 'modelYear')).toBe(false)
+    expect(isFieldFilled({ ...s, customModelName: '  ' }, 'customModelName')).toBe(false)
+  })
+
+  it('기록 칸', () => {
+    const s = filled()
+    s.records.ENGINE_OIL = { mode: 'input', month: '2025-12', km: '' }
+    expect(isFieldFilled(s, 'ENGINE_OIL-month')).toBe(true)
+    expect(isFieldFilled(s, 'ENGINE_OIL-km')).toBe(false)
   })
 })

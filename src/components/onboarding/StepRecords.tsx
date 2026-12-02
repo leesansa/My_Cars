@@ -4,12 +4,14 @@ import type { FieldErrors } from '@/lib/onboarding/schema'
 import { Field, UnitInput } from '@/components/common/Field'
 import { RECORD_LABELS, type RecordCode, type WizardState, withCommas } from '@/lib/onboarding/form'
 
-export function StepRecords({ state, set, codes, today, errors }: {
+export function StepRecords({ state, set, codes, today, errors, fixed }: {
   state: WizardState
   set: (patch: Partial<WizardState>) => void
   codes: readonly RecordCode[]
   today: IsoDate
   errors: FieldErrors
+  /** 오류를 고친 칸의 id (온보딩 오류 요약과 함께 초록 테두리) */
+  fixed?: ReadonlySet<string>
 }) {
   const update = (code: RecordCode, patch: Partial<WizardState['records'][RecordCode]>) =>
     set({ records: { ...state.records, [code]: { ...state.records[code], ...patch } } })
@@ -40,7 +42,7 @@ export function StepRecords({ state, set, codes, today, errors }: {
             </fieldset>
             {on && (
               <div className="onboarding__grid">
-                <Field id={`${code}-month`} label="마지막 교체 월" error={errorOf(code, 'month') ?? errorOf(code, 'itemCode')}>
+                <Field id={`${code}-month`} fixed={fixed?.has(`${code}-month`)} label="마지막 교체 월" error={errorOf(code, 'month') ?? errorOf(code, 'itemCode')}>
                   {(a) => (
                     <span className="field__control">
                       <input {...a} className="field__input" type="month" max={today.slice(0, 7)} value={r.month} onChange={(e) => update(code, { month: e.target.value })} />
@@ -48,7 +50,7 @@ export function StepRecords({ state, set, codes, today, errors }: {
                     </span>
                   )}
                 </Field>
-                <Field id={`${code}-km`} label="교체 당시 주행거리" error={errorOf(code, 'km')}>
+                <Field id={`${code}-km`} fixed={fixed?.has(`${code}-km`)} label="교체 당시 주행거리" error={errorOf(code, 'km')}>
                   {(a) => <UnitInput {...a} unit="km" value={withCommas(r.km)} placeholder="예: 32,000" onChange={(e) => update(code, { km: e.target.value })} />}
                 </Field>
               </div>

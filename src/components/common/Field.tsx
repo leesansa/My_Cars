@@ -1,7 +1,7 @@
 // 입력칸 한 묶음: 라벨 · 입력 · 도움말 · 오류. 오류는 aria-describedby 로 입력과 연결한다
 import type { ReactNode } from 'react'
 
-export function Field({ id, label, optional, required, hint, error, wide, children }: {
+export function Field({ id, label, optional, required, hint, error, wide, fixed, invalid, children }: {
   id: string
   label: string
   optional?: boolean
@@ -10,17 +10,21 @@ export function Field({ id, label, optional, required, hint, error, wide, childr
   hint?: string
   error?: string
   wide?: boolean
+  /** 오류를 고친 직후 (초록 테두리) */
+  fixed?: boolean
+  /** 문구 없이 틀린 칸으로만 표시 (오류 문구를 따로 보여 주는 칸) */
+  invalid?: boolean
   children: (a11y: { id: string; 'aria-invalid': boolean; 'aria-describedby'?: string }) => ReactNode
 }) {
   const describedBy = [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(' ') || undefined
   return (
-    <div className={`field${wide ? ' is-wide' : ''}`}>
+    <div className={`field${wide ? ' is-wide' : ''}${fixed ? ' is-fixed' : ''}`}>
       <label className="field__label" htmlFor={id}>
         {label}
         {optional && <span className="field__optional"> (선택)</span>}
         {required && <span className="field__optional"> (필수)</span>}
       </label>
-      {children({ id, 'aria-invalid': Boolean(error), 'aria-describedby': describedBy })}
+      {children({ id, 'aria-invalid': Boolean(error) || Boolean(invalid), 'aria-describedby': describedBy })}
       {error && (
         <p className="field__error" id={`${id}-error`}>
           {error}
