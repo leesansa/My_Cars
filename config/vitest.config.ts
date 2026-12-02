@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
-  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  resolve: { alias: { '@': fileURLToPath(new URL('../src', import.meta.url)) } },
   // PGlite(WASM Postgres) 테스트가 많아 병렬로 돌면 5초 기본값을 넘길 수 있다
   test: { include: ['src/**/*.test.ts'], testTimeout: 15_000 },
 })

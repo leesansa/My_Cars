@@ -8,11 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run",
-    "db:generate": "drizzle-kit generate",
-    "vercel-build": "drizzle-kit migrate && tsx scripts/db-seed.ts && next build",
+    "test": "vitest run --config config/vitest.config.ts",
+    "db:generate": "drizzle-kit generate --config config/drizzle.config.ts",
+    "vercel-build": "drizzle-kit migrate --config config/drizzle.config.ts && tsx scripts/db-seed.ts && next build",
     "db:seed": "tsx scripts/db-seed.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test --config config/playwright.config.ts"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "^1.11.3",
