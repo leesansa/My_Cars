@@ -4,6 +4,7 @@ import { useOnboardingForm } from '@/hooks/useOnboardingForm'
 import type { IsoDate } from '@/lib/domain/types'
 import type { FieldErrors } from '@/lib/onboarding/schema'
 import type { VehicleModelOption } from '@/types'
+import { ErrorSummary } from './ErrorSummary'
 import { OnboardingAside, OnboardingSteps } from './OnboardingAside'
 import { StepHabit } from './StepHabit'
 import { StepRecords } from './StepRecords'
@@ -20,7 +21,7 @@ export function OnboardingWizard({ models, today, submit }: {
   today: IsoDate
   submit: (input: unknown) => Promise<{ fieldErrors: FieldErrors }>
 }) {
-  const { state, set, step, errors, pending, recordCodes, summary, goNext, goBack, finish } = useOnboardingForm({ models, today, submit })
+  const { state, set, step, errors, pending, recordCodes, summary, items, fixedIds, invalidIds, shake, goNext, goBack, finish, goToField } = useOnboardingForm({ models, today, submit })
   const heading = HEADINGS[step]
 
   return (
@@ -43,16 +44,19 @@ export function OnboardingWizard({ models, today, submit }: {
         <form
           className="onboarding__form"
           noValidate
+          data-shake={shake % 2 === 0 ? 'a' : 'b'}
+          data-shaking={shake > 0 || undefined}
           onSubmit={(e) => {
             e.preventDefault()
             if (step < 3) goNext()
             else finish(false)
           }}
         >
+          <ErrorSummary items={items} onGo={goToField} />
           <div className="onboarding__fields">
-            {step === 1 && <StepVehicle state={state} set={set} models={models} today={today} errors={errors} />}
-            {step === 2 && <StepHabit state={state} set={set} errors={errors} />}
-            {step === 3 && <StepRecords state={state} set={set} codes={recordCodes} today={today} errors={errors} />}
+            {step === 1 && <StepVehicle state={state} set={set} models={models} today={today} errors={errors} fixed={fixedIds} />}
+            {step === 2 && <StepHabit state={state} set={set} errors={errors} fixed={fixedIds} invalid={invalidIds} />}
+            {step === 3 && <StepRecords state={state} set={set} codes={recordCodes} today={today} errors={errors} fixed={fixedIds} />}
             {errors._ && <p className="field__error" role="alert">{errors._}</p>}
           </div>
 

@@ -364,6 +364,10 @@
   border-color: var(--c-red);
 }
 
+.field.is-fixed .field__input:not([aria-invalid='true']) {
+  border-color: var(--c-ok-bar);
+}
+
 .field__control:has(.field__unit) .field__input {
   padding-right: 32px;
 }
