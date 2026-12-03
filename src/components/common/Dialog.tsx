@@ -46,11 +46,11 @@ export function Dialog({ open, onClose, title, description, size = 'md', childre
 }
 
 /** 창 아래 버튼 줄 */
-export function DialogActions({ pending, onCancel, submitLabel, danger }: { pending: boolean; onCancel: () => void; submitLabel: string; danger?: boolean }) {
+export function DialogActions({ pending, onCancel, submitLabel, danger, disabled }: { pending: boolean; onCancel: () => void; submitLabel: string; danger?: boolean; disabled?: boolean }) {
   return (
     <div className="dialog__actions">
       <button type="button" className="button button--secondary" onClick={onCancel} disabled={pending}>취소</button>
-      <button type="submit" className={`button ${danger ? 'button--danger' : 'button--primary'}`} disabled={pending}>
+      <button type="submit" className={`button ${danger ? 'button--danger' : 'button--primary'}`} disabled={pending || disabled}>
         {pending ? '저장하는 중…' : submitLabel}
       </button>
     </div>
