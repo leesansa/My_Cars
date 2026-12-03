@@ -66,6 +66,31 @@ export function toStations(oils: OpinetOil[]): Station[] {
     })
 }
 
+/** 최저가를 찾을 반경. 오피넷은 한 번에 5km 까지라 10km 는 7번 나눠 부른다 */
+export const RADII = [5, 10] as const
+export type RadiusKm = (typeof RADII)[number]
+export const isRadius = (v: number): v is RadiusKm => (RADII as readonly number[]).includes(v)
+
+const API_RADIUS = 5000 // m (오피넷 최대)
+
+/** 반경 radius(m) 원을 덮는 오피넷 호출 중심(KATEC, m 단위 평면). 5km 이하는 중심 하나,
+ * 그보다 크면 중심 + 둘레 6곳(반지름 r 원은 반지름 r/2 원 7개로 덮인다: 바깥 중심은 r·√3/2 거리) */
+export function coverCenters(x: number, y: number, radius: number): { x: number; y: number }[] {
+  if (radius <= API_RADIUS) return [{ x, y }]
+  const d = radius * Math.sqrt(3) / 2
+  return [{ x, y }, ...Array.from({ length: 6 }, (_, i) => ({ x: x + d * Math.cos(i * Math.PI / 3), y: y + d * Math.sin(i * Math.PI / 3) }))]
+}
+
+/** 여러 번 부른 결과 합치기: 같은 주유소는 한 번, 거리는 실제 중심에서 다시 재고 반경 밖은 뺀다 */
+export function mergeAround(oils: OpinetOil[], x: number, y: number, radius: number): OpinetOil[] {
+  const seen = new Map<string, OpinetOil>()
+  for (const o of oils) {
+    const meters = Math.hypot(Number(o.GIS_X_COOR) - x, Number(o.GIS_Y_COOR) - y)
+    if (meters <= radius && !seen.has(o.UNI_ID)) seen.set(o.UNI_ID, { ...o, DISTANCE: Math.round(meters * 10) / 10 })
+  }
+  return [...seen.values()]
+}
+
 export type StationSort = 'price' | 'distance'
 
 /** 가격순(같으면 가까운 곳 먼저) · 거리순 */

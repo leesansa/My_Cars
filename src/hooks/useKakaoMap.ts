@@ -2,7 +2,7 @@
 // 카카오맵 SDK(+services)를 브라우저에서 불러 지도 · 장소 검색 · 내 위치를 다룬다 (설계 기능 카, 11.1)
 // 화면(MapView)은 그리기만 하고, 지도 객체 · 검색 상태는 여기서 관리한다
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { type OpinetProduct, sortStations, type Station, type StationSort } from '@/lib/map/fuel'
+import { type OpinetProduct, type RadiusKm, sortStations, type Station, type StationSort } from '@/lib/map/fuel'
 import { CITY_HALL, type KakaoPlaceDoc, MAP_CATEGORIES, type MapCategoryKey, type Place, toPlaces } from '@/lib/map/places'
 
 // SDK 는 타입을 제공하지 않아서 쓰는 곳만 느슨하게 둔다
@@ -21,7 +21,7 @@ export type SdkState = 'loading' | 'ready' | 'failed'
 export type ListState = 'loading' | 'ok' | 'empty' | 'error'
 export interface Center { lat: number; lng: number; label: string; mine: boolean }
 
-const searchKey = (c: Center, category: string) => `${c.lat},${c.lng},${category}`
+const searchKey = (c: Center, category: string, radius: number) => `${c.lat},${c.lng},${category}${category === 'gas' ? `,${radius}` : ''}`
 
 function loadSdk(appKey: string): Promise<Kakao> {
   return new Promise((resolve, reject) => {
@@ -36,8 +36,8 @@ function loadSdk(appKey: string): Promise<Kakao> {
   })
 }
 
-/** prod: 주유소 탭에서 오피넷 기름값을 붙일 제품 코드(없으면 카카오 거리순만). sort: 기름값이 있을 때의 정렬 */
-export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null, sort: StationSort) {
+/** prod: 주유소 탭에서 오피넷 기름값을 붙일 제품 코드(없으면 카카오 거리순만). sort · radius: 기름값이 있을 때의 정렬 · 찾을 반경(km) */
+export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null, sort: StationSort, radius: RadiusKm) {
   const boxRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<Kakao>(null)
   const overlaysRef = useRef<Kakao[]>([])
@@ -117,7 +117,7 @@ export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null
     const cat = MAP_CATEGORIES.find((c) => c.key === category)!
     const opts = { location: new k.maps.LatLng(center.lat, center.lng), radius: RADIUS, sort: k.maps.services.SortBy.DISTANCE }
     let alive = true
-    const key = searchKey(center, category)
+    const key = searchKey(center, category, radius)
     const done = (data: KakaoPlaceDoc[], status: string) => {
       if (!alive) return
       if (status === k.maps.services.Status.OK) setResult({ key, places: toPlaces(data).slice(0, MAX_PLACES), status: 'ok' })
@@ -126,7 +126,7 @@ export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null
     const kakao = () => (cat.code ? ps.categorySearch(cat.code, done, opts) : ps.keywordSearch(cat.keyword, done, opts))
     // 주유소: 오피넷 기름값을 먼저 부르고, 키가 없거나 실패하면 카카오 거리순 목록으로
     if (category === 'gas' && prod) {
-      fetch(`/api/fuel/nearby?${new URLSearchParams({ lat: String(center.lat), lng: String(center.lng), prod })}`)
+      fetch(`/api/fuel/nearby?${new URLSearchParams({ lat: String(center.lat), lng: String(center.lng), prod, radius: String(radius) })}`)
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
         .then((b: { stations: Station[] }) => alive && setResult({ key, places: [], stations: b.stations, status: b.stations.length ? 'ok' : 'empty' }))
         .catch(() => alive && kakao())
@@ -134,9 +134,9 @@ export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null
     return () => {
       alive = false
     }
-  }, [sdk, center, category, prod])
+  }, [sdk, center, category, prod, radius])
 
-  const currentKey = center ? searchKey(center, category) : ''
+  const currentKey = center ? searchKey(center, category, radius) : ''
   const fresh = result.key === currentKey
   const stations = fresh ? result.stations : undefined
   const places = useMemo((): (Place | Station)[] => (stations ? sortStations(stations, sort).slice(0, MAX_PLACES) : fresh ? result.places : NO_PLACES), [stations, sort, fresh, result.places])
