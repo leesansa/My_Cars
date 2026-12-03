@@ -8,11 +8,11 @@ import type { Inbox } from '@/types'
 
 export async function getInbox(db: Db, userId: string, filter: 'all' | 'unread'): Promise<Inbox> {
   const mine = eq(notifications.userId, userId)
-  const [ctx, rows, [{ unread }]] = await Promise.all([
+  const [ctx, rows, unread] = await Promise.all([
     getVehicleSummary(db, userId),
     db.select().from(notifications).where(filter === 'unread' ? and(mine, isNull(notifications.readAt)) : mine)
       .orderBy(desc(notifications.createdAt)).limit(100), // shortcut: 최근 100건만, 쌓이면 페이지 나누기
-    db.select({ unread: count() }).from(notifications).where(and(mine, isNull(notifications.readAt))),
+    countUnread(db, userId),
   ])
   return {
     vehicleLabel: ctx ? [ctx.title, ctx.subtitle].join(' · ') : '',
@@ -20,6 +20,12 @@ export async function getInbox(db: Db, userId: string, filter: 'all' | 'unread')
     total: rows.length,
     groups: buildInboxGroups(rows),
   }
+}
+
+/** 안 읽은 알림 수 (알림함 필터 · 헤더 종 아이콘) */
+export async function countUnread(db: Db, userId: string): Promise<number> {
+  const [{ unread }] = await db.select({ unread: count() }).from(notifications).where(and(eq(notifications.userId, userId), isNull(notifications.readAt)))
+  return unread
 }
 
 /** 알림이 가리키는 주소만 (읽음 표시는 바꾸지 않음, 데모용). 내 알림이 아니면 null */

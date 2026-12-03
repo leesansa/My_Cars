@@ -168,8 +168,17 @@
   --icon: 17px;
 }
 
-.app-header__inbox .icon {
+.app-header__inbox .icon,
+.app-header__bell {
   color: var(--c-primary);
+}
+
+/* lucian-icons 종: 스크립트가 붙기 전에도 같은 자리를 잡아 둔다 */
+.app-header__bell {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
 }
 
 .app-header__inbox.is-on {
@@ -439,15 +448,6 @@
   color: var(--c-paper);
   cursor: pointer;
   --icon: 16px;
-}
-
-.odometer-notice {
-  padding: 8px 10px;
-  border: 1px solid #bee0ff;
-  border-radius: 9px;
-  background: var(--c-pastel);
-  font-size: 13px;
-  color: var(--c-primary);
 }
 
 /* ── 데모 안내 띠 (Figma 9:979 · 9:1383 · 16:951) ── */

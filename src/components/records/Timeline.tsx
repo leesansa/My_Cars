@@ -1,6 +1,7 @@
 'use client'
 // 기록 타임라인 (Figma 13:164). 정비 기록에는 수정 · 삭제(창), 실측에는 없음
 import { useState } from 'react'
+import { showToast } from '@/components/common/Toast'
 import type { IsoDate } from '@/lib/domain/types'
 import type { ActionResult, Timeline as TimelineData, TimelineEntry, RecordValue } from '@/types'
 import { DeleteRecordDialog } from './DeleteRecordDialog'
@@ -14,11 +15,9 @@ export function Timeline({ data, today, update, remove }: {
 }) {
   const [editing, setEditing] = useState<TimelineEntry | null>(null)
   const [deleting, setDeleting] = useState<TimelineEntry | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
 
   return (
     <>
-      {notice && <p className="records__notice" role="status">{notice}</p>}
       {data.groups.length === 0 ? (
         <p className="records__empty">아직 기록이 없어요.</p>
       ) : (
@@ -59,11 +58,11 @@ export function Timeline({ data, today, update, remove }: {
 
       {editing?.record && (
         <RecordDialog key={editing.id} open onClose={() => setEditing(null)} mode="edit" itemName={editing.title.replace(/ 교체$/, '')}
-          readings={data.readings} today={today} initial={editing.record} onSubmit={(v) => update(editing.id, v)} onDone={(r) => setNotice(r.notice ?? null)} />
+          readings={data.readings} today={today} initial={editing.record} onSubmit={(v) => update(editing.id, v)} onDone={(r) => r.notice && showToast(r.notice)} />
       )}
       {deleting && (
         <DeleteRecordDialog open onClose={() => setDeleting(null)} title={deleting.title} linkedReading={deleting.linkedReading}
-          onSubmit={() => remove(deleting.id)} onDone={(r) => setNotice(r.notice ?? null)} />
+          onSubmit={() => remove(deleting.id)} onDone={(r) => r.notice && showToast(r.notice)} />
       )}
     </>
   )

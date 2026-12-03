@@ -1,20 +1,11 @@
 // 알림 목록 (Figma 16:90 · 16:499 · 16:759). 알림 한 줄은 버튼: 누르면 읽음 처리 후 해당 화면으로
 import type { Inbox } from '@/types'
+import { InboxEmpty } from './InboxEmpty'
 
 const ICON = { over: 'warning', soon: 'clock', season: 'snowflake', test: 'bell' } as const
 
 export function InboxList({ inbox, filter, open }: { inbox: Inbox; filter: 'all' | 'unread'; open: (id: string) => Promise<void> }) {
-  if (!inbox.groups.length) {
-    return (
-      <div className="inbox__empty">
-        <span className="inbox__empty-icon"><span className="icon icon--bell" /></span>
-        <h2 className="inbox__empty-title">{filter === 'unread' ? '안 읽은 알림이 없어요' : '받은 알림이 없어요'}</h2>
-        <p className="inbox__empty-text">
-          {filter === 'unread' ? '모든 알림을 확인했어요.' : '교체 시기가 가까워지거나 계절 점검 시기가 되면 여기에서 알림을 볼 수 있어요.'}
-        </p>
-      </div>
-    )
-  }
+  if (!inbox.groups.length) return <InboxEmpty key={filter} filter={filter} />
   return (
     <div className="inbox__groups">
       {inbox.groups.map((g) => (

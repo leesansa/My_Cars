@@ -333,18 +333,56 @@
 }
 
 /* ── 로딩 · 오류 (Figma 에 없음) ── */
-.dashboard__skeleton {
-  border-radius: 14px;
-  background: var(--c-track);
-  animation: dashboard-pulse 1.2s ease-in-out infinite alternate;
+/* ── 로딩 뼈대 (Lucian UX/UI #439 · MIT). 카드 · 막대 모양과 반짝임 값은 원본 그대로, 배치는 실제 대시보드 자리에 맞춤 ── */
+.u439 {
+  display: grid;
+  gap: 15px;
 }
 
-.dashboard__skeleton.is-title { width: 40%; height: 32px; }
-.dashboard__skeleton.is-car { height: 220px; }
-.dashboard__skeleton.is-list { height: 420px; }
+.u439 i {
+  display: block;
+  border-radius: 7px;
+  background: var(--ux-surface-3);
+  background-image: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 75%) 50%, transparent 70%);
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  animation: u439-sh 1.25s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
 
-@keyframes dashboard-pulse {
-  to { opacity: 0.5; }
+@keyframes u439-sh {
+  from { background-position: 130% 0; }
+  to { background-position: -30% 0; }
+}
+
+.u439-head { display: grid; gap: 8px; }
+.u439-head .a { width: 52px; height: 11px; }
+.u439-head .b { width: min(320px, 70%); height: 28px; }
+
+.u439-c {
+  display: grid;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--ux-surface);
+  box-shadow: 0 0 0 1px var(--ux-line-2), 0 18px 40px -22px var(--ux-shadow-strong);
+}
+
+.u439-im { height: 104px; border-radius: 13px; }
+
+.u439-mt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.u439-mt .av { flex: none; width: 36px; height: 36px; border-radius: 12px; }
+.u439-mt .c { width: 40%; height: 15px; }
+.u439-mt .d { width: 22%; height: 11px; margin-left: auto; }
+.u439-c.is-list .u439-mt { padding: 6px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .u439 i { animation: none; background-image: none; }
 }
 
 .dashboard__error {

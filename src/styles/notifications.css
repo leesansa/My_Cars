@@ -268,35 +268,61 @@
 }
 
 /* ── 빈 상태 (Figma 16:759) ── */
-.inbox__empty {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
+/* ── 빈 알림함 (Lucian UX/UI #440 · MIT). 그림 · 모션 값은 원본 그대로, 고정 크기 대신 패널 폭에 맞춤 ── */
+.u440 {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   padding: 23px 9px;
   text-align: center;
+  color: var(--ux-ink);
 }
 
-.inbox__empty-icon {
-  display: grid;
-  place-items: center;
-  width: 58px;
-  height: 58px;
-  border-radius: 16px;
-  background: var(--c-pastel);
-  color: var(--c-primary);
-  --icon: 28px;
-}
+.u440-ill { position: relative; }
+.u440-il { width: 176px; height: 132px; overflow: visible; animation: u440-float 3.2s ease-in-out infinite; }
+@keyframes u440-float { 50% { transform: translateY(-6px); } }
+.u440-il .sh { fill: var(--ux-ink); opacity: .08; transform-box: fill-box; transform-origin: center; animation: u440-sh 3.2s ease-in-out infinite; }
+@keyframes u440-sh { 50% { transform: scaleX(.86); opacity: .05; } }
+.u440-il .bk { fill: color-mix(in srgb, var(--ux-accent) 38%, var(--ux-surface)); }
+.u440-il .fr { fill: var(--ux-accent); }
+.u440-il .fh { fill: #fff; opacity: .16; }
+.u440-il .doc rect.p { fill: var(--ux-surface); stroke: var(--ux-line-2); stroke-width: 1.2; }
+.u440-il .doc .ln { fill: var(--ux-line-2); }
+.u440-il .doc .hd { fill: var(--ux-mint); }
+.u440-il .doc { opacity: 0; transform: translateY(-110px) rotate(-10deg); transform-box: view-box; transform-origin: 80px 50px; }
+.u440-il .fol { transform-box: view-box; transform-origin: 80px 112px; }
+.u440-il .sp { fill: var(--ux-warn); transform-box: fill-box; transform-origin: center; animation: u440-tw 2.4s ease-in-out infinite; }
+.u440-il .sp:nth-of-type(2) { animation-delay: -.8s; fill: var(--ux-mint); }
+.u440-il .sp:nth-of-type(3) { animation-delay: -1.6s; fill: var(--ux-accent-2); }
+@keyframes u440-tw { 0%, 100% { transform: scale(.6); opacity: .35; } 50% { transform: scale(1); opacity: 1; } }
+.u440.is-done .u440-il .doc { animation: u440-drop .8s cubic-bezier(.4, 0, .6, 1) forwards; }
+@keyframes u440-drop { 0% { opacity: 0; transform: translateY(-110px) rotate(-10deg); } 20% { opacity: 1; } 62% { transform: translateY(6px) rotate(2deg); } 80% { transform: translateY(-3px) rotate(-1deg); } 100% { opacity: 1; transform: none; } }
+.u440.is-done .u440-il .fol { animation: u440-bump .9s cubic-bezier(.3, 1.4, .5, 1) .38s; }
+@keyframes u440-bump { 0% { transform: none; } 25% { transform: scale(1.06, .9); } 55% { transform: scale(.97, 1.04); } 100% { transform: none; } }
+.u440-burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.u440-burst i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--c); opacity: 0; }
+.u440.is-done .u440-burst i { animation: u440-pop .7s cubic-bezier(.2, .8, .3, 1) .42s forwards; }
+@keyframes u440-pop { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-58px) scale(.4); } }
 
-.inbox__empty-title {
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.4px;
-}
+.u440-h { display: grid; margin: 14px 0 6px; }
+.u440-h b { grid-area: 1 / 1; font-size: 18px; font-weight: 700; letter-spacing: -.025em; transition: opacity .25s var(--ux-ease), transform .45s cubic-bezier(.3, 1.4, .5, 1), filter .25s; }
+.u440-h b + b { opacity: 0; transform: translateY(8px); filter: blur(3px); }
+.u440.is-done .u440-h b:first-child { opacity: 0; transform: translateY(-8px); filter: blur(3px); }
+.u440.is-done .u440-h b + b { opacity: 1; transform: none; filter: none; transition-delay: .45s; }
 
-.inbox__empty-text {
-  max-width: 260px;
-  font-size: 13px;
-  color: var(--c-sub);
+/* 설명 한 줄 (원본에 없는 칸이라 같은 토큰으로) */
+.u440-tx { max-width: 280px; margin: 0 0 16px; font-size: 13px; line-height: 1.5; color: var(--ux-ink-2); }
+
+.u440-go { position: relative; display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--ux-accent); color: var(--ux-accent-ink); font-size: 14px; font-weight: 700; box-shadow: inset 0 1px 0 rgb(255 255 255 / 20%), 0 10px 22px -12px var(--ux-accent); transform: scale(var(--k, 1)); transition: transform .45s cubic-bezier(.34, 1.7, .5, 1), box-shadow .2s; }
+.u440-go:hover { --k: 1.03; }
+.u440-go:active { --k: .94; transition: transform .1s var(--ux-ease); }
+.u440-go svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.u440 .u440-go:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 3px; }
+
+/* 모션 줄이기: 둥실 · 반짝임은 멈추고, 문서는 바로 폴더 안 (최종 상태) */
+@media (prefers-reduced-motion: reduce) {
+  .u440 *, .u440 *::before, .u440 *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
 
 .inbox__note {

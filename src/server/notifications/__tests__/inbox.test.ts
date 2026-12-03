@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { notifications } from '@/server/db/schema'
 import { createTestDb } from '@/server/db/test-db'
 import { markAllRead, openNotification } from '../mutations'
-import { getInbox } from '../queries'
+import { countUnread, getInbox } from '../queries'
 
 let t: Awaited<ReturnType<typeof createTestDb>>
 beforeEach(async () => {
@@ -29,5 +29,7 @@ describe('알림함', () => {
     await markAllRead(t.db, 'a')
     expect((await getInbox(t.db, 'a', 'all')).unread).toBe(0)
     expect((await getInbox(t.db, 'b', 'all')).unread).toBe(1)
+    expect(await countUnread(t.db, 'a')).toBe(0)
+    expect(await countUnread(t.db, 'b')).toBe(1)
   })
 })
