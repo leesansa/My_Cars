@@ -5,7 +5,7 @@ import { InboxEmpty } from './InboxEmpty'
 const ICON = { over: 'warning', soon: 'clock', season: 'snowflake', test: 'bell' } as const
 
 export function InboxList({ inbox, filter, open }: { inbox: Inbox; filter: 'all' | 'unread'; open: (id: string) => Promise<void> }) {
-  if (!inbox.groups.length) return <InboxEmpty filter={filter} />
+  if (!inbox.groups.length) return <InboxEmpty key={filter} filter={filter} />
   return (
     <div className="inbox__groups">
       {inbox.groups.map((g) => (

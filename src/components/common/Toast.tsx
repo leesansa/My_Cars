@@ -17,7 +17,7 @@ export function ToastRegion() {
   useEffect(() => startToasts(ref.current!), [])
   return (
     <div className="u435">
-      <section ref={ref} className="u435-rg" aria-label="알림" />
+      <section ref={ref} className="u435-rg" aria-label="알림" role="status" aria-live="polite" />
     </div>
   )
 }
@@ -68,7 +68,6 @@ function startToasts(rg: HTMLElement) {
   function make(text: string) {
     const el = document.createElement('div')
     el.className = 'u435-t'
-    el.setAttribute('role', 'status')
     el.innerHTML = `<span class="u435-ic" aria-hidden="true"><span class="ok">${CHECK}</span></span>` +
       `<span class="u435-tx"></span><button type="button" class="u435-x" aria-label="알림 닫기">${CROSS}</button><span class="u435-pb" aria-hidden="true"></span>`
     el.querySelector('.u435-tx')!.textContent = text
