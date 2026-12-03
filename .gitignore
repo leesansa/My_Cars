@@ -51,3 +51,8 @@ next-env.d.ts
 # Playwright 결과물
 /test-results/
 /playwright-report/
+
+# 에이전트 스킬 (npx skills add 로 설치, 앱에 필요 없음)
+/.agents/
+/.claude/skills/
+skills-lock.json

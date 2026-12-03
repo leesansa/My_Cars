@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // vitest --coverage 가 만드는 리포트 (gitignore 에도 있음)
     "coverage/**",
+    // 외부 아이콘 원본 (lucian-icons, 고치지 않고 그대로 둠)
+    "src/vendor/**",
   ]),
 ]);
 

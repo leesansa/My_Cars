@@ -168,8 +168,17 @@
   --icon: 17px;
 }
 
-.app-header__inbox .icon {
+.app-header__inbox .icon,
+.app-header__bell {
   color: var(--c-primary);
+}
+
+/* lucian-icons 종: 스크립트가 붙기 전에도 같은 자리를 잡아 둔다 */
+.app-header__bell {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
 }
 
 .app-header__inbox.is-on {
