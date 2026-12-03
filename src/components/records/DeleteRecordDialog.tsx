@@ -22,16 +22,19 @@ export function DeleteRecordDialog({ open, onClose, title, linkedReading, onSubm
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const [phase, setPhase] = useState<'idle' | 'del' | 'gone'>('idle')
   const startedAt = useRef(0)
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const { errors, run } = useDialogForm((r) => {
     // 휴지통 모션(원본 1350ms)이 끝난 뒤 창이 가라앉고(320ms) 닫힌다
     const rm = reduced()
     const wait = Math.max(0, (rm ? 200 : 1350) - (Date.now() - startedAt.current))
-    setTimeout(() => {
+    timers.current.push(setTimeout(() => {
       setPhase('gone')
-      setTimeout(() => { onDone(r); onClose() }, rm ? 0 : 320)
-    }, wait)
+      timers.current.push(setTimeout(() => { onDone(r); onClose() }, rm ? 0 : 320))
+    }, wait))
   })
   const busy = phase !== 'idle'
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), [])
 
   useEffect(() => {
     const d = ref.current
@@ -50,7 +53,12 @@ export function DeleteRecordDialog({ open, onClose, title, linkedReading, onSubm
     startedAt.current = Date.now()
     setPhase('del')
     run(async () => {
-      const r = await onSubmit()
+      let r: ActionResult
+      try {
+        r = await onSubmit()
+      } catch {
+        r = { fieldErrors: { _: '삭제하지 못했어요. 연결을 확인하고 다시 시도해 주세요.' } }
+      }
       // 서버가 오류를 돌려주면(데모 · 실패) 모션을 되돌리고 다시 누를 수 있게
       if (r.fieldErrors && Object.keys(r.fieldErrors).length) setPhase('idle')
       return r
@@ -66,7 +74,8 @@ export function DeleteRecordDialog({ open, onClose, title, linkedReading, onSubm
       aria-describedby={`${uid}p`}
       // 지우는 중에는 Esc 로 닫지 않는다
       onCancel={(e) => { if (busy) e.preventDefault() }}
-      onClose={onClose}
+      // Esc 를 여러 번 누르면 브라우저가 막기를 무시하고 닫을 수 있어, 지우는 중이면 다시 연다
+      onClose={() => { if (busy && phase !== 'gone') ref.current?.showModal(); else onClose() }}
       onClick={(e) => { if (e.target === ref.current && !busy) onClose() }}
     >
       <form className="u436-d" onSubmit={(e) => { e.preventDefault(); submit() }}>
