@@ -1,7 +1,8 @@
 'use client'
-// 정비 완료 버튼 · 정비 기록 표 (Figma 10:139 · 10:253). 창을 열고, 저장 결과를 화면 위 알림으로 보여 준다
+// 정비 완료 버튼 · 정비 기록 표 (Figma 10:139 · 10:253). 창을 열고, 저장 결과를 토스트로 보여 준다
 import Link from 'next/link'
 import { useState } from 'react'
+import { showToast } from '@/components/common/Toast'
 import { RecordDialog } from '@/components/records/RecordDialog'
 import type { IsoDate } from '@/lib/domain/types'
 import type { ActionResult, ItemDetail, RecordValue } from '@/types'
@@ -13,29 +14,25 @@ type Actions = {
 
 export function CompleteButton({ d, today, add }: { d: ItemDetail; today: IsoDate; add: Actions['add'] }) {
   const [open, setOpen] = useState(false)
-  const [notice, setNotice] = useState<string | null>(null)
   return (
     <>
       <button type="button" className="button button--primary" onClick={() => setOpen(true)}>
         <span className="icon icon--check" />정비 완료
       </button>
       <RecordDialog open={open} onClose={() => setOpen(false)} mode="add" itemName={d.name} readings={d.readings} today={today}
-        onSubmit={add} onDone={(r) => setNotice(r.notice ?? null)} />
-      {notice && <p className="maintenance__notice" role="status">{notice}</p>}
+        onSubmit={add} onDone={(r) => r.notice && showToast(r.notice)} />
     </>
   )
 }
 
 export function RecordTable({ d, today, update }: { d: ItemDetail; today: IsoDate; update: Actions['update'] }) {
   const [editing, setEditing] = useState<ItemDetail['records'][number] | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
   return (
     <section className="maintenance__records" aria-labelledby="records-title">
       <div className="maintenance__records-head">
         <h2 className="maintenance__heading" id="records-title">정비 기록</h2>
         <Link className="maintenance__more" href="/records">전체 기록 보기<span className="icon icon--chevron-right" /></Link>
       </div>
-      {notice && <p className="maintenance__notice" role="status">{notice}</p>}
       {d.records.length === 0 ? (
         <p className="maintenance__empty">아직 정비 기록이 없어요. 교체했다면 “정비 완료”로 기록해 주세요.</p>
       ) : (
@@ -60,7 +57,7 @@ export function RecordTable({ d, today, update }: { d: ItemDetail; today: IsoDat
       )}
       {editing && (
         <RecordDialog key={editing.id} open onClose={() => setEditing(null)} mode="edit" itemName={d.name} readings={d.readings} today={today}
-          initial={editing.value} onSubmit={(v) => update(editing.id, v)} onDone={(r) => setNotice(r.notice ?? null)} />
+          initial={editing.value} onSubmit={(v) => update(editing.id, v)} onDone={(r) => r.notice && showToast(r.notice)} />
       )}
     </section>
   )

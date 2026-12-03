@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Noto_Sans_KR } from 'next/font/google'
+import { ToastRegion } from '@/components/common/Toast'
 // 순서 중요: 토큰 → 리셋 → 기본값 → 공통 → 화면별 → 반응형
 import '@/styles/variables.css'
 import '@/styles/reset.css'
@@ -18,6 +19,7 @@ import '@/styles/privacy.css'
 import '@/styles/map.css'
 import '@/styles/shop.css'
 import '@/styles/news.css'
+import '@/styles/toast.css'
 import '@/styles/responsive.css'
 
 // Figma 글꼴. 한글 글리프가 커서 미리 받지 않고(preload: false) 필요한 조각만 받는다
@@ -39,7 +41,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko" className={notoSansKr.variable}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <ToastRegion />
+      </body>
     </html>
   )
 }
