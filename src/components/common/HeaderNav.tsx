@@ -2,7 +2,7 @@
 // 데스크톱 상단 내비. 선택 표시(파란 상자)가 메뉴를 바꿀 때 이전 자리에서 새 자리로 미끄러져 간다.
 // 누르는 순간 바로 출발하고, 새 화면이 그려지면 sessionStorage 에 남긴 이전 자리에서 이어서 움직인다
 import Link from 'next/link'
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { NAV_ITEMS, type NavKey } from '@/lib/navigation'
 
 const KEY = 'header-nav-pill'
@@ -39,7 +39,8 @@ export function HeaderNav({ active }: { active?: NavKey | 'notifications' }) {
     }
   }, [active])
 
-  useEffect(() => {
+  // 첫 그리기 전에 자리를 잡는다 (늦으면 링크 자체 배경이 새 자리에 한 프레임 먼저 보임)
+  useLayoutEffect(() => {
     const n = nav.current!, p = pill.current
     const current = () => n.querySelector<HTMLElement>('[aria-current="page"]')
     const prev = sessionStorage.getItem(KEY)
