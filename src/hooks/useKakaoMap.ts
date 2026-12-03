@@ -1,7 +1,8 @@
 'use client'
 // 카카오맵 SDK(+services)를 브라우저에서 불러 지도 · 장소 검색 · 내 위치를 다룬다 (설계 기능 카, 11.1)
 // 화면(MapView)은 그리기만 하고, 지도 객체 · 검색 상태는 여기서 관리한다
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type OpinetProduct, sortStations, type Station, type StationSort } from '@/lib/map/fuel'
 import { CITY_HALL, type KakaoPlaceDoc, MAP_CATEGORIES, type MapCategoryKey, type Place, toPlaces } from '@/lib/map/places'
 
 // SDK 는 타입을 제공하지 않아서 쓰는 곳만 느슨하게 둔다
@@ -35,7 +36,8 @@ function loadSdk(appKey: string): Promise<Kakao> {
   })
 }
 
-export function useKakaoMap(category: MapCategoryKey) {
+/** prod: 주유소 탭에서 오피넷 기름값을 붙일 제품 코드(없으면 카카오 거리순만). sort: 기름값이 있을 때의 정렬 */
+export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null, sort: StationSort) {
   const boxRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<Kakao>(null)
   const overlaysRef = useRef<Kakao[]>([])
@@ -44,7 +46,8 @@ export function useKakaoMap(category: MapCategoryKey) {
   const [center, setCenter] = useState<Center | null>(null)
   const [locDenied, setLocDenied] = useState(false)
   // 검색 결과는 어떤 (중심, 탭)에 대한 것인지 함께 둔다 → 바뀌면 결과가 올 때까지 '불러오는 중'
-  const [result, setResult] = useState<{ key: string; places: Place[]; status: ListState }>({ key: '', places: [], status: 'loading' })
+  // stations: 오피넷 기름값 목록(반경 안 전부). 있으면 places 대신 이것을 정렬해 보여 준다
+  const [result, setResult] = useState<{ key: string; places: Place[]; stations?: Station[]; status: ListState }>({ key: '', places: [], status: 'loading' })
   const [picked, setPicked] = useState<{ key: string; id: string } | null>(null)
   const [searchError, setSearchError] = useState<string | null>(null)
 
@@ -120,16 +123,23 @@ export function useKakaoMap(category: MapCategoryKey) {
       if (status === k.maps.services.Status.OK) setResult({ key, places: toPlaces(data).slice(0, MAX_PLACES), status: 'ok' })
       else setResult({ key, places: [], status: status === k.maps.services.Status.ZERO_RESULT ? 'empty' : 'error' })
     }
-    if (cat.code) ps.categorySearch(cat.code, done, opts)
-    else ps.keywordSearch(cat.keyword, done, opts)
+    const kakao = () => (cat.code ? ps.categorySearch(cat.code, done, opts) : ps.keywordSearch(cat.keyword, done, opts))
+    // 주유소: 오피넷 기름값을 먼저 부르고, 키가 없거나 실패하면 카카오 거리순 목록으로
+    if (category === 'gas' && prod) {
+      fetch(`/api/fuel/nearby?${new URLSearchParams({ lat: String(center.lat), lng: String(center.lng), prod })}`)
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((b: { stations: Station[] }) => alive && setResult({ key, places: [], stations: b.stations, status: b.stations.length ? 'ok' : 'empty' }))
+        .catch(() => alive && kakao())
+    } else kakao()
     return () => {
       alive = false
     }
-  }, [sdk, center, category])
+  }, [sdk, center, category, prod])
 
   const currentKey = center ? searchKey(center, category) : ''
   const fresh = result.key === currentKey
-  const places = fresh ? result.places : NO_PLACES
+  const stations = fresh ? result.stations : undefined
+  const places = useMemo((): (Place | Station)[] => (stations ? sortStations(stations, sort).slice(0, MAX_PLACES) : fresh ? result.places : NO_PLACES), [stations, sort, fresh, result.places])
   const list: ListState = fresh ? result.status : 'loading'
   const selected = picked?.key === currentKey ? picked.id : null
 
@@ -145,6 +155,17 @@ export function useKakaoMap(category: MapCategoryKey) {
       ...places.map((p, i) => pin(p.lat, p.lng, `<span class="map__marker${p.id === selected ? ' is-on' : ''}" aria-hidden="true">${i + 1}</span>`, p.id === selected ? 3 : 2)),
     ]
   }, [sdk, center, places, selected])
+
+  // 기름값 목록은 가격순이라 싼 곳이 지도 첫 범위(약 2km) 밖에 있다 → 중심과 목록 주유소가 모두 보이게 맞춘다
+  const priced = !!stations
+  useEffect(() => {
+    if (sdk !== 'ready' || !mapRef.current || !center || !priced || !places.length) return
+    const k = window.kakao
+    const bounds = new k.maps.LatLngBounds()
+    bounds.extend(new k.maps.LatLng(center.lat, center.lng))
+    places.forEach((p) => bounds.extend(new k.maps.LatLng(p.lat, p.lng)))
+    mapRef.current.setBounds(bounds, 32, 32, 32, 32) // 가장자리 번호 원이 잘리지 않게 여백
+  }, [sdk, center, places, priced])
 
   /** 주소 · 지역으로 검색 위치 바꾸기: 주소 검색 → 없으면 장소 키워드 첫 결과 */
   const searchArea = useCallback((q: string) => {
@@ -178,5 +199,5 @@ export function useKakaoMap(category: MapCategoryKey) {
     setAttempt((a) => a + 1)
   }, [])
 
-  return { boxRef, sdk, center, locDenied, places, list, selected, searchError, locate, searchArea, select, zoom, retry }
+  return { boxRef, sdk, center, locDenied, places, priced, list, selected, searchError, locate, searchArea, select, zoom, retry }
 }
