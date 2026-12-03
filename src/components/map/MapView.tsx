@@ -2,7 +2,7 @@
 // 주변 장소 지도 (Figma 19:90 정비소 · 19:659 충전소 · 19:1213 위치 없음 · 19:1761 로딩 · 19:1985 실패)
 import { useState } from 'react'
 import { useKakaoMap } from '@/hooks/useKakaoMap'
-import { formatPrice, OPINET_PRODUCTS, type OpinetProduct, type StationSort } from '@/lib/map/fuel'
+import { formatPrice, OPINET_PRODUCTS, type OpinetProduct, RADII, type RadiusKm, type StationSort } from '@/lib/map/fuel'
 import type { MapCategoryKey } from '@/lib/map/places'
 
 const SORTS: { key: StationSort; label: string }[] = [{ key: 'price', label: '최저가순' }, { key: 'distance', label: '거리순' }]
@@ -15,9 +15,12 @@ export function MapView({ categories, initial, prod }: {
   const [category, setCategory] = useState(initial)
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<StationSort>('price')
-  const { boxRef, ...m } = useKakaoMap(category, prod, sort)
+  const [radius, setRadius] = useState<RadiusKm>(5)
+  const { boxRef, ...m } = useKakaoMap(category, prod, sort, radius)
   const label = categories.find((c) => c.key === category)?.label ?? ''
   const listState = m.sdk === 'failed' ? 'error' : m.sdk === 'loading' || !m.center ? 'loading' : m.list
+  // 정렬 · 반경 버튼: 기름값이 왔거나 오는 중일 때 (반경을 바꿔 다시 불러오는 동안 버튼이 사라지지 않게)
+  const pricing = category === 'gas' && !!prod && (m.priced || listState === 'loading')
 
   return (
     <>
@@ -74,7 +77,7 @@ export function MapView({ categories, initial, prod }: {
         <section className="map__list" aria-labelledby="places-title" aria-busy={listState === 'loading'}>
           <div className="map__list-head">
             <h2 className="map__list-title" id="places-title">{listState === 'ok' ? `주변 ${label} ${m.places.length}곳` : `주변 ${label}`}</h2>
-            {m.priced && prod ? (
+            {pricing && prod ? (
               <div className="map__sort" role="group" aria-label={`${OPINET_PRODUCTS[prod]} 가격 정렬`}>
                 {SORTS.map((s) => (
                   <button key={s.key} type="button" className={`map__sort-button${s.key === sort ? ' is-on' : ''}`} aria-pressed={s.key === sort} onClick={() => setSort(s.key)}>{s.label}</button>
@@ -82,9 +85,16 @@ export function MapView({ categories, initial, prod }: {
               </div>
             ) : <span className="map__list-sort">가까운 거리순</span>}
           </div>
+          {pricing && sort === 'price' && (
+            <div className="map__sort" role="group" aria-label="최저가를 찾을 반경">
+              {RADII.map((r) => (
+                <button key={r} type="button" className={`map__sort-button${r === radius ? ' is-on' : ''}`} aria-pressed={r === radius} onClick={() => setRadius(r)}>{r}km 이내</button>
+              ))}
+            </div>
+          )}
           {listState === 'ok' && m.priced && prod && <p className="map__list-note">{OPINET_PRODUCTS[prod]} 1L 가격 · 오피넷 기준이며 실제와 다를 수 있어요.</p>}
           {listState === 'loading' && <p className="map__list-msg" role="status">주변 장소를 불러오는 중이에요.</p>}
-          {listState === 'empty' && <p className="map__list-msg">반경 5km 안에 {label}이(가) 없어요. 다른 지역을 검색해 보세요.</p>}
+          {listState === 'empty' && <p className="map__list-msg">반경 {m.priced ? radius : 5}km 안에 {label}이(가) 없어요. 다른 지역을 검색해 보세요.</p>}
           {listState === 'error' && <p className="map__list-msg">주변 장소를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>}
           {listState === 'ok' && (
             <ol className="map__places">

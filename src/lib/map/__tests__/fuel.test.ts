@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatPrice, fromKatec, isOpinetProduct, productFor, sortStations, toKatec, toStations } from '../fuel'
+import { coverCenters, formatPrice, fromKatec, isOpinetProduct, isRadius, mergeAround, productFor, sortStations, toKatec, toStations } from '../fuel'
 
 describe('오피넷 제품 코드', () => {
   it('연료 → 코드 (하이브리드 · 차 없음은 휘발유, 전기차는 없음)', () => {
@@ -51,5 +51,31 @@ describe('주유소 정리 · 정렬', () => {
 
   it('가격 표시', () => {
     expect(formatPrice(1725)).toBe('1,725원')
+  })
+})
+
+describe('10km 반경 (오피넷은 한 번에 5km)', () => {
+  it('5km 는 한 번, 10km 는 중심 + 둘레 6곳이고 10km 원 안 모든 점이 어느 5km 원 안에 든다', () => {
+    expect(coverCenters(0, 0, 5000)).toEqual([{ x: 0, y: 0 }])
+    const cs = coverCenters(0, 0, 10000)
+    expect(cs).toHaveLength(7)
+    for (let r = 0; r <= 10000; r += 500) {
+      for (let a = 0; a < 360; a += 5) {
+        const px = r * Math.cos(a * Math.PI / 180), py = r * Math.sin(a * Math.PI / 180)
+        expect(cs.some((c) => Math.hypot(px - c.x, py - c.y) <= 5000 + 1e-6)).toBe(true)
+      }
+    }
+  })
+
+  it('합치기: 같은 주유소 한 번, 실제 중심에서 거리 다시 재고 반경 밖은 뺀다', () => {
+    const o = (id: string, x: number, y: number) => ({ UNI_ID: id, OS_NM: id, PRICE: 1700, DISTANCE: 1, GIS_X_COOR: x, GIS_Y_COOR: y })
+    const merged = mergeAround([o('A', 3000, 4000), o('A', 3000, 4000), o('B', 9000, 0), o('C', 11000, 0)], 0, 0, 10000)
+    expect(merged.map((m) => [m.UNI_ID, m.DISTANCE])).toEqual([['A', 5000], ['B', 9000]])
+  })
+
+  it('반경 값 검사', () => {
+    expect(isRadius(5)).toBe(true)
+    expect(isRadius(10)).toBe(true)
+    expect(isRadius(7)).toBe(false)
   })
 })
