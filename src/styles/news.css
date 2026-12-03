@@ -201,3 +201,174 @@
   color: var(--c-sub);
 }
 
+
+/* ── 기사 목록 (Figma 23:314 모바일 · 23:170 데스크톱) ── */
+.news__results {
+  display: grid;
+  gap: 7px;
+}
+
+.news__results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+
+.news__results-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.news__results-chip {
+  padding: 2px 4px;
+  border-radius: 5px;
+  background: var(--c-pastel);
+  font-size: 10px;
+  letter-spacing: 0;
+  color: var(--c-primary);
+}
+
+.news__results-sort {
+  flex: none;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--c-sub);
+}
+
+.news__list {
+  display: grid;
+  gap: 5px;
+}
+
+.news__article {
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--c-line);
+  border-radius: 9px;
+  background: var(--c-paper);
+}
+
+.news__article.is-top {
+  border-color: #b9cff4;
+  background: #f9fbff;
+}
+
+.news__article-body {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.news__article-meta {
+  font-size: 10px;
+  color: var(--c-sub);
+}
+
+.news__article-title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.2px;
+  overflow-wrap: anywhere;
+}
+
+.news__article.is-top .news__article-title {
+  font-size: 15px;
+}
+
+.news__article-link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-primary);
+  --icon: 12px;
+}
+
+.news__article.is-top .news__article-link {
+  border-color: #c6d8f8;
+  background: var(--c-pastel);
+}
+
+.news__source-note {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--c-sub);
+  --icon: 14px;
+}
+
+.news__source-note .icon {
+  color: var(--c-primary);
+}
+
+/* ── 로딩 (Figma 23:1060) ── */
+.news__loading-text {
+  font-size: 12px;
+  color: var(--c-sub);
+}
+
+.news__skeleton {
+  display: grid;
+  gap: 3px;
+  padding: 18px 10px;
+  border: 1px solid var(--c-line);
+  border-radius: 9px;
+  background: var(--c-paper);
+}
+
+.news__skeleton i {
+  display: block;
+  height: 10px;
+  border-radius: 4px;
+  background: var(--c-track);
+  animation: news-pulse 1.2s ease-in-out infinite alternate;
+}
+
+.news__skeleton i:nth-child(1) { width: 23%; }
+.news__skeleton i:nth-child(2) { width: 65%; height: 13px; }
+.news__skeleton i:nth-child(3) { width: 87%; }
+
+@keyframes news-pulse {
+  to { opacity: .45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .news__skeleton i { animation: none; }
+}
+
+/* ── 결과 없음 · 실패 버튼 (Figma 23:1375 · 23:1591) ── */
+.news__state-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 9px;
+  border: 1px solid #bfd1e8;
+  border-radius: 8px;
+  background: var(--c-paper);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-primary);
+  cursor: pointer;
+}
+
+.news__state-button.is-primary {
+  border-color: transparent;
+  background: var(--c-primary);
+  color: var(--c-paper);
+}

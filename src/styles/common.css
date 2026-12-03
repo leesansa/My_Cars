@@ -81,6 +81,9 @@
 .icon--grid { --icon-url: url('/icons/ui/grid.svg'); }
 .icon--info { --icon-url: url('/icons/ui/info.svg'); }
 .icon--news { --icon-url: url('/icons/ui/news.svg'); }
+.icon--external { --icon-url: url('/icons/ui/external.svg'); }
+.icon--refresh { --icon-url: url('/icons/ui/refresh.svg'); }
+.icon--search { --icon-url: url('/icons/ui/search.svg'); }
 .icon--monitor { --icon-url: url('/icons/ui/monitor.svg'); }
 .icon--phone { --icon-url: url('/icons/ui/phone.svg'); }
 .icon--pencil { --icon-url: url('/icons/ui/pencil.svg'); }

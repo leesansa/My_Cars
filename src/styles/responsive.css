@@ -1039,6 +1039,76 @@
   .news__notice p {
     font-size: 12px;
   }
+
+  .news__results-title {
+    font-size: 19px;
+  }
+
+  .news__results-chip,
+  .news__results-sort {
+    font-size: 12px;
+  }
+
+  .news__list {
+    gap: 6px;
+  }
+
+  .news__article {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+  }
+
+  .news__article.is-top {
+    padding: 10px 12px;
+  }
+
+  .news__article-body {
+    flex: 1;
+  }
+
+  .news__article-meta {
+    font-size: 11px;
+  }
+
+  .news__article-title {
+    font-size: 15px;
+  }
+
+  .news__article.is-top .news__article-title {
+    font-size: 20px;
+  }
+
+  .news__article-link {
+    flex: none;
+    font-size: 12px;
+    --icon: 14px;
+  }
+
+  .news__source-note,
+  .news__loading-text {
+    font-size: 12px;
+  }
+
+  .news__state {
+    padding: 39px 10px;
+  }
+
+  .news__state-icon {
+    width: 47px;
+    height: 47px;
+    border-radius: 10px;
+    --icon: 25px;
+  }
+
+  .news__state-title {
+    font-size: 18px;
+  }
+
+  .news__state-text {
+    font-size: 13px;
+  }
 }
 
 /* ── 외부 검색 링크 데스크톱: 3열 ── */
