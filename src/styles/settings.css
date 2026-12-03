@@ -433,3 +433,73 @@
   list-style: disc;
   font-size: 12px;
 }
+
+/* ── 탈퇴 확인 문구 따라 쓰기 (Lucian UX/UI #269 · MIT). 원본의 이름 칩 · 입력칸 · 흔들기만 옮김 ── */
+.u269 {
+  display: grid;
+  color: var(--ux-ink);
+}
+
+.u269-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--ux-ink-2);
+}
+
+.u269-nm {
+  display: inline-flex;
+  justify-self: start;
+  margin-top: 12px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--ux-surface-2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ux-ink-3);
+  white-space: pre;
+}
+
+.u269-nm span {
+  transition: color .15s;
+}
+
+.u269-nm span.is-ok {
+  color: var(--ux-danger);
+}
+
+.u269-in {
+  display: block;
+  width: 100%;
+  height: 42px;
+  margin-top: 8px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 11px;
+  background: var(--ux-surface-2);
+  box-shadow: inset 0 0 0 1.5px var(--ux-line);
+  color: var(--ux-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 16px; /* iOS 가 입력칸을 확대하지 않게 16px 이상 */
+  font-weight: 700;
+  outline: none;
+}
+
+.u269-in:focus {
+  box-shadow: inset 0 0 0 2px var(--ux-danger);
+}
+
+.u269-in.is-shake {
+  animation: u269-sh .35s;
+}
+
+@keyframes u269-sh {
+  25%, 75% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u269-in.is-shake { animation: none; }
+}
