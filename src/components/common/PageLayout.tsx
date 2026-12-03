@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { NavKey } from '@/lib/navigation'
 import { AppHeader } from './AppHeader'
+import { InboxWithUnread } from './InboxWithUnread'
 import { BottomTabs } from './BottomTabs'
 import { SiteFooter } from './SiteFooter'
 
@@ -11,7 +12,7 @@ export function PageLayout({ active, className, children }: {
 }) {
   return (
     <div className={className}>
-      <AppHeader active={active} />
+      <AppHeader active={active} inbox={<InboxWithUnread active={active === 'notifications'} />} />
       {children}
       <SiteFooter />
       <BottomTabs active={active === 'notifications' ? undefined : active} />

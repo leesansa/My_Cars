@@ -59,4 +59,23 @@
   --gap: 16px;
   --page-width: 1200px; /* 데스크톱 1440 에서 좌우 120 */
   --page-pad: 16px; /* 모바일 좌우 */
+
+  /* Lucian UX/UI 요소(.u435 · .u436 · .u269 · .u439 · .u440)가 읽는 이름. 원본 --ux-* 를 위 토큰에 연결 (다크 테마 없음) */
+  --ux-surface: var(--c-paper);
+  --ux-surface-2: var(--c-fog);
+  --ux-surface-3: var(--c-track);
+  --ux-ink: var(--c-ink);
+  --ux-ink-2: var(--c-sub);
+  --ux-ink-3: var(--c-sub);
+  --ux-line: var(--c-line);
+  --ux-line-2: var(--c-line-strong);
+  --ux-accent: var(--c-primary);
+  --ux-accent-2: var(--c-sky);
+  --ux-accent-ink: var(--c-paper);
+  --ux-mint: var(--c-ok-bar);
+  --ux-warn: var(--c-soon-bar);
+  --ux-danger: var(--c-red);
+  --ux-shadow: color-mix(in srgb, var(--c-ink) 14%, transparent);
+  --ux-shadow-strong: color-mix(in srgb, var(--c-ink) 30%, transparent);
+  --ux-ease: cubic-bezier(.2, .8, .2, 1);
 }
