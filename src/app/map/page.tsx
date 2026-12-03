@@ -3,6 +3,7 @@
 import type { Metadata } from 'next'
 import { PageLayout } from '@/components/common/PageLayout'
 import { MapView } from '@/components/map/MapView'
+import { productFor } from '@/lib/map/fuel'
 import { categoriesFor, categoryFromQuery } from '@/lib/map/places'
 import { getUserId } from '@/server/auth/session'
 import { getDb } from '@/server/db/client'
@@ -27,7 +28,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
           </div>
           {item && <span className="map__context"><span className="icon icon--wrench" />{item.name} 정비</span>}
         </div>
-        <MapView categories={categories} initial={initial} />
+        <MapView categories={categories} initial={initial} prod={productFor(fuel)} />
       </main>
     </PageLayout>
   )
