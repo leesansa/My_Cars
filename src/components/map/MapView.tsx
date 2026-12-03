@@ -2,15 +2,20 @@
 // 주변 장소 지도 (Figma 19:90 정비소 · 19:659 충전소 · 19:1213 위치 없음 · 19:1761 로딩 · 19:1985 실패)
 import { useState } from 'react'
 import { useKakaoMap } from '@/hooks/useKakaoMap'
+import { formatPrice, OPINET_PRODUCTS, type OpinetProduct, type StationSort } from '@/lib/map/fuel'
 import type { MapCategoryKey } from '@/lib/map/places'
 
-export function MapView({ categories, initial }: {
+const SORTS: { key: StationSort; label: string }[] = [{ key: 'price', label: '최저가순' }, { key: 'distance', label: '거리순' }]
+
+export function MapView({ categories, initial, prod }: {
   categories: { key: MapCategoryKey; label: string; icon: string }[]
   initial: MapCategoryKey
+  prod: OpinetProduct | null
 }) {
   const [category, setCategory] = useState(initial)
   const [query, setQuery] = useState('')
-  const { boxRef, ...m } = useKakaoMap(category)
+  const [sort, setSort] = useState<StationSort>('price')
+  const { boxRef, ...m } = useKakaoMap(category, prod, sort)
   const label = categories.find((c) => c.key === category)?.label ?? ''
   const listState = m.sdk === 'failed' ? 'error' : m.sdk === 'loading' || !m.center ? 'loading' : m.list
 
@@ -69,8 +74,15 @@ export function MapView({ categories, initial }: {
         <section className="map__list" aria-labelledby="places-title" aria-busy={listState === 'loading'}>
           <div className="map__list-head">
             <h2 className="map__list-title" id="places-title">{listState === 'ok' ? `주변 ${label} ${m.places.length}곳` : `주변 ${label}`}</h2>
-            <span className="map__list-sort">가까운 거리순</span>
+            {m.priced && prod ? (
+              <div className="map__sort" role="group" aria-label={`${OPINET_PRODUCTS[prod]} 가격 정렬`}>
+                {SORTS.map((s) => (
+                  <button key={s.key} type="button" className={`map__sort-button${s.key === sort ? ' is-on' : ''}`} aria-pressed={s.key === sort} onClick={() => setSort(s.key)}>{s.label}</button>
+                ))}
+              </div>
+            ) : <span className="map__list-sort">가까운 거리순</span>}
           </div>
+          {listState === 'ok' && m.priced && prod && <p className="map__list-note">{OPINET_PRODUCTS[prod]} 1L 가격 · 오피넷 기준이며 실제와 다를 수 있어요.</p>}
           {listState === 'loading' && <p className="map__list-msg" role="status">주변 장소를 불러오는 중이에요.</p>}
           {listState === 'empty' && <p className="map__list-msg">반경 5km 안에 {label}이(가) 없어요. 다른 지역을 검색해 보세요.</p>}
           {listState === 'error' && <p className="map__list-msg">주변 장소를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>}
@@ -83,7 +95,8 @@ export function MapView({ categories, initial }: {
                     <span className="map__place-name">{p.name}</span>
                     <span className="map__place-dist">{p.distance}</span>
                   </button>
-                  <p className="map__place-addr"><span className="icon icon--pin" />{p.address}</p>
+                  {'price' in p && <p className="map__place-price"><strong>{formatPrice(p.price)}</strong>{p.brand && <span className="map__place-brand">{p.brand}</span>}</p>}
+                  {p.address && <p className="map__place-addr"><span className="icon icon--pin" />{p.address}</p>}
                   <div className="map__place-foot">
                     {p.phone ? <a className="map__place-phone" href={`tel:${p.phone}`}>{p.phone}</a> : <span />}
                     <a className="map__place-link" href={p.url} target="_blank" rel="noopener noreferrer">카카오맵에서 보기<span className="icon icon--chevron-right" /></a>
