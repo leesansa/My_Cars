@@ -1,17 +1,6 @@
-/* 저장 결과 토스트 (Lucian UX/UI #435 · MIT). 모양 · 모션 값은 원본 그대로, 색은 원본 --ux-* 를 프로젝트 토큰에 연결.
-   프로젝트에 다크 테마가 없어 라이트 값만 쓴다. 바뀐 점: 화면 아래 고정, 폭이 넓고 문구 줄바꿈 허용(두 문장 안내), 실행 취소 없음 */
+/* 저장 결과 토스트 (Lucian UX/UI #435 · MIT). 모양 · 모션 값은 원본 그대로, 색은 variables.css 의 --ux-* 연결.
+   바뀐 점: 화면 아래 고정, 폭이 넓고 문구 줄바꿈 허용(두 문장 안내), 실행 취소 없음 */
 .u435 {
-  --ux-surface: var(--c-paper);
-  --ux-surface-2: var(--c-fog);
-  --ux-ink: var(--c-ink);
-  --ux-ink-3: var(--c-sub);
-  --ux-line-2: var(--c-line-strong);
-  --ux-accent: var(--c-primary);
-  --ux-mint: var(--c-ok-bar);
-  --ux-shadow: color-mix(in srgb, var(--c-ink) 14%, transparent);
-  --ux-shadow-strong: color-mix(in srgb, var(--c-ink) 30%, transparent);
-  --ux-ease: cubic-bezier(.2, .8, .2, 1);
-
   position: fixed;
   z-index: 50;
   left: 50%;
