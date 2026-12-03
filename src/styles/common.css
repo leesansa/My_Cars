@@ -450,15 +450,6 @@
   --icon: 16px;
 }
 
-.odometer-notice {
-  padding: 8px 10px;
-  border: 1px solid #bee0ff;
-  border-radius: 9px;
-  background: var(--c-pastel);
-  font-size: 13px;
-  color: var(--c-primary);
-}
-
 /* ── 데모 안내 띠 (Figma 9:979 · 9:1383 · 16:951) ── */
 .demo-banner {
   display: flex;

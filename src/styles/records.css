@@ -26,15 +26,6 @@
   color: var(--c-sub);
 }
 
-.records__notice {
-  padding: 8px 10px;
-  border: 1px solid #bee0ff;
-  border-radius: 9px;
-  background: var(--c-pastel);
-  font-size: 13px;
-  color: var(--c-primary);
-}
-
 /* ── 차량 · 최근 실측 카드 (남색) ── */
 .records__car {
   display: grid;
