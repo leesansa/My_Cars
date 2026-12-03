@@ -128,11 +128,14 @@
 }
 
 .app-header__nav {
+  position: relative;
   display: none; /* 모바일은 하단 탭 */
   gap: 17px;
 }
 
 .app-header__link {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -141,11 +144,40 @@
   font-size: 14px;
   font-weight: 700;
   color: var(--c-sub);
+  transition: color .25s ease;
+}
+
+.app-header__link:hover {
+  color: var(--c-ink);
 }
 
 .app-header__link.is-on {
   background: var(--c-pastel);
   color: var(--c-primary);
+}
+
+/* 선택 표시가 미끄러지는 상자. 스크립트가 자리를 잡은 뒤(is-ready)에는 링크 자체 배경 대신 이 상자가 보인다 */
+.app-header__pill {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--w, 0);
+  height: 44px;
+  margin-top: -22px;
+  border-radius: 9px;
+  background: var(--c-pastel);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(var(--x, 0));
+  transition: transform .5s cubic-bezier(.3, 1.3, .5, 1), width .5s cubic-bezier(.3, 1.3, .5, 1), opacity .2s ease;
+}
+
+.app-header__nav.is-ready .app-header__link.is-on {
+  background: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-header__pill { transition: none; }
 }
 
 .app-header__context {
