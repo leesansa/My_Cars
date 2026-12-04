@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useKakaoMap } from '@/hooks/useKakaoMap'
 import { formatPrice, OPINET_PRODUCTS, type OpinetProduct, RADII, type RadiusKm, type StationSort } from '@/lib/map/fuel'
+import { mechanicalLabel } from '@/lib/map/parking'
 import type { MapCategoryKey } from '@/lib/map/places'
 import { WASH_KINDS, type WashKind, washPrices } from '@/lib/map/wash'
 
@@ -18,7 +19,8 @@ export function MapView({ categories, initial, prod }: {
   const [sort, setSort] = useState<StationSort>('price')
   const [radius, setRadius] = useState<RadiusKm>(5)
   const [washKind, setWashKind] = useState<WashKind>('auto')
-  const { boxRef, ...m } = useKakaoMap(category, prod, sort, radius, washKind)
+  const [noMech, setNoMech] = useState(false)
+  const { boxRef, ...m } = useKakaoMap(category, prod, sort, radius, washKind, noMech)
   const label = categories.find((c) => c.key === category)?.label ?? ''
   const listState = m.sdk === 'failed' ? 'error' : m.sdk === 'loading' || !m.center ? 'loading' : m.list
   // 정렬 · 반경 버튼: 기름값이 왔거나 오는 중일 때 (반경을 바꿔 다시 불러오는 동안 버튼이 사라지지 않게)
@@ -101,6 +103,13 @@ export function MapView({ categories, initial, prod }: {
               ))}
             </div>
           )}
+          {m.mechKnown && listState === 'ok' && (
+            <div className="map__sort" role="group" aria-label="주차 방식">
+              <button type="button" className={`map__sort-button${noMech ? ' is-on' : ''}`} aria-pressed={noMech} onClick={() => setNoMech((v) => !v)}>기계식 빼고 보기</button>
+            </div>
+          )}
+          {m.mechKnown && listState === 'ok' && <p className="map__list-note">기계식 표시는 한국교통안전공단 2021년 9월 자료 기준이에요. 표시가 없어도 기계식일 수 있어요.</p>}
+          {m.mechKnown && listState === 'ok' && !m.places.length && <p className="map__list-msg">가까운 주차장이 모두 기계식이에요. 「기계식 빼고 보기」를 끄면 모두 보여요.</p>}
           {listState === 'ok' && m.priced && category === 'wash' && <p className="map__list-note">요금은 세차맵(washmap.app)에서 모은 정보라 오래됐을 수 있어요. 최저가순은 {WASH_KINDS[washKind]} 요금이 있는 곳을 먼저, 나머지는 가까운 순으로 보여요.</p>}
           {listState === 'ok' && m.priced && category === 'gas' && prod && <p className="map__list-note">{OPINET_PRODUCTS[prod]} 1L 가격 · 오피넷 기준이며 실제와 다를 수 있어요.</p>}
           {listState === 'loading' && <p className="map__list-msg" role="status">주변 장소를 불러오는 중이에요.</p>}
@@ -122,6 +131,7 @@ export function MapView({ categories, initial, prod }: {
                         : <span className="map__place-brand">{washPrices(p.prices) || '요금 정보 없음'}</span>}
                     </p>
                   )}
+                  {'mechanical' in p && p.mechanical && <p className="map__place-mech">{mechanicalLabel(p.mechanical)}</p>}
                   {'price' in p && <p className="map__place-price"><strong>{formatPrice(p.price)}</strong>{p.brand && <span className="map__place-brand">{p.brand}</span>}</p>}
                   {p.address && <p className="map__place-addr"><span className="icon icon--pin" />{p.address}</p>}
                   <div className="map__place-foot">

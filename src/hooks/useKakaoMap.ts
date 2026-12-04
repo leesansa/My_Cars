@@ -3,6 +3,7 @@
 // 화면(MapView)은 그리기만 하고, 지도 객체 · 검색 상태는 여기서 관리한다
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { type OpinetProduct, type RadiusKm, sortStations, type Station, type StationSort } from '@/lib/map/fuel'
+import { isMechanical, type Parking } from '@/lib/map/parking'
 import { sortWashes, type Wash, type WashKind } from '@/lib/map/wash'
 import { CITY_HALL, type KakaoPlaceDoc, MAP_CATEGORIES, type MapCategoryKey, type Place, toPlaces } from '@/lib/map/places'
 
@@ -37,8 +38,8 @@ function loadSdk(appKey: string): Promise<Kakao> {
   })
 }
 
-/** prod: 주유소 탭에서 오피넷 기름값을 붙일 제품 코드(없으면 카카오 거리순만). sort · radius: 요금이 있을 때의 정렬 · 주유소 반경(km). washKind: 세차장 최저가순의 세차 종류 */
-export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null, sort: StationSort, radius: RadiusKm, washKind: WashKind) {
+/** prod: 주유소 탭에서 오피넷 기름값을 붙일 제품 코드(없으면 카카오 거리순만). sort · radius: 요금이 있을 때의 정렬 · 주유소 반경(km). washKind: 세차장 최저가순의 세차 종류. noMech: 주차장에서 기계식으로 확인된 곳을 뺀다 */
+export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null, sort: StationSort, radius: RadiusKm, washKind: WashKind, noMech: boolean) {
   const boxRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<Kakao>(null)
   const overlaysRef = useRef<Kakao[]>([])
@@ -48,7 +49,8 @@ export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null
   const [locDenied, setLocDenied] = useState(false)
   // 검색 결과는 어떤 (중심, 탭)에 대한 것인지 함께 둔다 → 바뀌면 결과가 올 때까지 '불러오는 중'
   // stations · washes: 요금이 붙은 목록(오피넷 기름값 · 세차장 엑셀, 반경 안 전부). 있으면 places 대신 이것을 정렬해 보여 준다
-  const [result, setResult] = useState<{ key: string; places: Place[]; stations?: Station[]; washes?: Wash[]; status: ListState }>({ key: '', places: [], status: 'loading' })
+  // mech: 주차장 기계식 여부를 붙였는지 (실패하면 없음 → 「기계식 빼고 보기」를 숨긴다)
+  const [result, setResult] = useState<{ key: string; places: Place[]; stations?: Station[]; washes?: Wash[]; mech?: boolean; status: ListState }>({ key: '', places: [], status: 'loading' })
   const [picked, setPicked] = useState<{ key: string; id: string } | null>(null)
   const [searchError, setSearchError] = useState<string | null>(null)
 
@@ -124,6 +126,28 @@ export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null
       if (status === k.maps.services.Status.OK) setResult({ key, places: toPlaces(data).slice(0, MAX_PLACES), status: 'ok' })
       else setResult({ key, places: [], status: status === k.maps.services.Status.ZERO_RESULT ? 'empty' : 'error' })
     }
+    // 주차장: 기계식을 빼도 목록이 차도록 3쪽(최대 45곳)을 불러 기계식 여부를 붙인 뒤 한 번에 보여 준다. 붙이기에 실패하면 표시 없이 그대로
+    const parking = () => {
+      const page = (n: number) => new Promise<KakaoPlaceDoc[] | null>((res) => ps.categorySearch(cat.code, (d: KakaoPlaceDoc[], s: string) =>
+        res(s === k.maps.services.Status.OK ? d : s === k.maps.services.Status.ZERO_RESULT ? [] : null), { ...opts, page: n }))
+      Promise.all([1, 2, 3].map(page)).then((lists) => {
+        if (!alive) return
+        if (lists[0] === null) return setResult({ key, places: [], status: 'error' })
+        const docs = new Map(lists.flatMap((l) => l ?? []).map((d) => [d.id, d])) // 마지막 쪽을 넘기면 같은 곳이 다시 올 수 있다
+        if (!docs.size) return setResult({ key, places: [], status: 'empty' })
+        const found = toPlaces([...docs.values()])
+        fetch('/api/parking/mechanical', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ places: found.map((p) => ({ id: p.id, name: p.name, road: docs.get(p.id)!.road_address_name, jibun: docs.get(p.id)!.address_name })) }),
+        })
+          .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+          .then(
+            (b: { mechanical: Record<string, string[]> }) => alive && setResult({ key, places: found.map((p): Parking => ({ ...p, mechanical: b.mechanical[p.id] ?? null })), mech: true, status: 'ok' }),
+            () => alive && setResult({ key, places: found.slice(0, MAX_PLACES), status: 'ok' }),
+          )
+      })
+    }
     const kakao = () => (cat.code ? ps.categorySearch(cat.code, done, opts) : ps.keywordSearch(cat.keyword, done, opts))
     // 주유소: 오피넷 기름값을 먼저 부르고, 키가 없거나 실패하면 카카오 거리순 목록으로
     if (category === 'gas' && prod) {
@@ -136,7 +160,8 @@ export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
         .then((b: { washes: Wash[] }) => alive && setResult({ key, places: [], washes: b.washes, status: b.washes.length ? 'ok' : 'empty' }))
         .catch(() => alive && kakao())
-    } else kakao()
+    } else if (category === 'parking' && cat.code) parking()
+    else kakao()
     return () => {
       alive = false
     }
@@ -146,11 +171,13 @@ export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null
   const fresh = result.key === currentKey
   const stations = fresh ? result.stations : undefined
   const washes = fresh ? result.washes : undefined
-  const places = useMemo((): (Place | Station | Wash)[] => (
+  const mechKnown = fresh && !!result.mech
+  const places = useMemo((): (Place | Station | Wash | Parking)[] => (
     stations ? sortStations(stations, sort).slice(0, MAX_PLACES)
       : washes ? sortWashes(washes, sort, washKind).slice(0, MAX_PLACES)
-        : fresh ? result.places : NO_PLACES
-  ), [stations, washes, sort, washKind, fresh, result.places])
+        : !fresh ? NO_PLACES
+          : (mechKnown && noMech ? result.places.filter((p) => !isMechanical(p)) : result.places).slice(0, MAX_PLACES)
+  ), [stations, washes, sort, washKind, fresh, mechKnown, noMech, result.places])
   const list: ListState = fresh ? result.status : 'loading'
   const selected = picked?.key === currentKey ? picked.id : null
 
@@ -210,5 +237,5 @@ export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null
     setAttempt((a) => a + 1)
   }, [])
 
-  return { boxRef, sdk, center, locDenied, places, priced, list, selected, searchError, locate, searchArea, select, zoom, retry }
+  return { boxRef, sdk, center, locDenied, places, priced, mechKnown, list, selected, searchError, locate, searchArea, select, zoom, retry }
 }
