@@ -333,3 +333,23 @@
   color: var(--c-sub);
   --icon: 15px;
 }
+
+/* ── 호버 입체감 (알림함): 마우스가 있는 기기에서만 살짝 떠오르고, 누르면 제자리 ── */
+.inbox__hero-button,
+.inbox__item {
+  transition: translate var(--lift-duration) var(--ux-ease), box-shadow var(--lift-duration) var(--ux-ease);
+}
+
+@media (hover: hover) {
+  .inbox__hero-button:not(:disabled):hover,
+  .inbox__item:hover {
+    translate: 0 var(--lift-y);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .inbox__hero-button:active,
+  .inbox__item:active {
+    translate: none;
+    box-shadow: none;
+  }
+}
