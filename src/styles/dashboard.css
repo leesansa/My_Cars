@@ -557,3 +557,45 @@
   cursor: pointer;
 }
 
+
+/* ── 호버 입체감: 마우스가 있는 기기에서만 살짝 떠오르고, 누르면 제자리 ── */
+.dashboard .button:not(.button--text),
+.dashboard .odometer-button,
+.dashboard__push-button,
+.dashboard__alert,
+.dashboard__item {
+  transition: translate var(--lift-duration) var(--ux-ease), box-shadow var(--lift-duration) var(--ux-ease), border-radius var(--lift-duration) var(--ux-ease);
+}
+
+@media (hover: hover) {
+  .dashboard .button:not(.button--text, :disabled):hover,
+  .dashboard .odometer-button:hover,
+  .dashboard__push-button:not(:disabled):hover,
+  .dashboard__alert:hover,
+  .dashboard__item:has(.dashboard__item-link:hover) {
+    translate: 0 var(--lift-y);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .dashboard .button--primary:not(:disabled):hover {
+    box-shadow: var(--shadow-button-lift);
+  }
+
+  /* 정비 항목 행은 뜰 때만 카드처럼 모서리를 둥글게 */
+  .dashboard__item:has(.dashboard__item-link:hover) {
+    border-radius: 10px;
+  }
+
+  .dashboard .button:not(.button--text):active,
+  .dashboard .odometer-button:active,
+  .dashboard__push-button:active,
+  .dashboard__alert:active,
+  .dashboard__item:has(.dashboard__item-link:active) {
+    translate: none;
+    box-shadow: none;
+  }
+
+  .dashboard .button--primary:active {
+    box-shadow: var(--shadow-button);
+  }
+}
