@@ -370,6 +370,17 @@
   color: var(--c-ink);
 }
 
+/* 기계식 주차장 표시 (Figma 디자인 전 기본 모양) */
+.map__place-mech {
+  justify-self: start;
+  padding: 2px 8px;
+  border-radius: var(--radius-badge);
+  background: var(--c-guess-bg);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-guess);
+}
+
 .map__place-brand,
 .map__list-note,
 .map__list-sort,
