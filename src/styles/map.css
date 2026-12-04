@@ -475,3 +475,26 @@
   color: var(--c-primary);
   --icon: 13px;
 }
+
+/* ── 호버 입체감 (지도): 마우스가 있는 기기에서만 살짝 떠오르고, 누르면 제자리 ── */
+.map__search-button,
+.map__locate,
+.map__place {
+  transition: translate var(--lift-duration) var(--ux-ease), box-shadow var(--lift-duration) var(--ux-ease);
+}
+
+@media (hover: hover) {
+  .map__search-button:not(:disabled):hover,
+  .map__locate:not(:disabled):hover,
+  .map__place:hover {
+    translate: 0 var(--lift-y);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .map__search-button:active,
+  .map__locate:active,
+  .map__place:active {
+    translate: none;
+    box-shadow: none;
+  }
+}

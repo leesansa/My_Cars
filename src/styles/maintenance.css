@@ -334,8 +334,7 @@
   color: var(--c-sub);
 }
 
-/* ── 호버 입체감: 마우스가 있는 기기에서만 살짝 떠오르고, 누르면 제자리 ── */
-.maintenance .button:not(.button--text),
+/* ── 호버 입체감 (공용 버튼은 common.css): 화면 카드형 요소만 ── */
 .maintenance__link,
 .maintenance__more,
 .maintenance__edit {
@@ -343,14 +342,9 @@
 }
 
 @media (hover: hover) {
-  .maintenance .button:not(.button--text, :disabled):hover,
   .maintenance__link:hover {
     translate: 0 var(--lift-y);
     box-shadow: var(--shadow-lift);
-  }
-
-  .maintenance .button--primary:not(:disabled):hover {
-    box-shadow: var(--shadow-button-lift);
   }
 
   /* 테두리 · 배경이 없는 글자 버튼은 그림자 없이 떠오르기만 */
@@ -359,15 +353,10 @@
     translate: 0 var(--lift-y);
   }
 
-  .maintenance .button:not(.button--text):active,
   .maintenance__link:active,
   .maintenance__more:active,
   .maintenance__edit:active {
     translate: none;
     box-shadow: none;
-  }
-
-  .maintenance .button--primary:active {
-    box-shadow: var(--shadow-button);
   }
 }
