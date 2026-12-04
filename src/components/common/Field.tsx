@@ -19,7 +19,7 @@ export function Field({ id, label, optional, required, hint, error, wide, fixed,
   const describedBy = [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(' ') || undefined
   return (
     <div className={`field${wide ? ' is-wide' : ''}${fixed ? ' is-fixed' : ''}`}>
-      <label className="field__label" htmlFor={id}>
+      <label className="field__label" id={`${id}-label`} htmlFor={id}>
         {label}
         {optional && <span className="field__optional"> (선택)</span>}
         {required && <span className="field__optional"> (필수)</span>}

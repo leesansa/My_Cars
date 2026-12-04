@@ -3,6 +3,7 @@ import { FUEL_TYPES, type FuelType, type IsoDate } from '@/lib/domain/types'
 import { FUEL_LABELS } from '@/lib/format'
 import type { FieldErrors } from '@/lib/onboarding/schema'
 import type { VehicleModelOption } from '@/types'
+import { DatePicker } from '@/components/common/DatePicker'
 import { Field, SelectInput, UnitInput } from '@/components/common/Field'
 import { OTHER_MAKER, type WizardState, withCommas } from '@/lib/onboarding/form'
 
@@ -103,10 +104,7 @@ export function StepVehicle({ state, set, models, today, errors, fixed, withOdom
         </Field>
         <Field id="odometerDate" fixed={fixed?.has('odometerDate')} label="주행거리 기준일" hint="기본값은 오늘이에요." error={errors.odometerDate}>
           {(a) => (
-            <span className="field__control">
-              <input {...a} className="field__input" type="date" max={today} value={state.odometerDate} onChange={(e) => set({ odometerDate: e.target.value })} />
-              <span className="icon icon--calendar field__unit" />
-            </span>
+            <DatePicker {...a} today={today} value={state.odometerDate} onChange={(odometerDate) => set({ odometerDate })} />
           )}
         </Field>
         </>}
