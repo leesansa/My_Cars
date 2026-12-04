@@ -558,9 +558,7 @@
 }
 
 
-/* ── 호버 입체감: 마우스가 있는 기기에서만 살짝 떠오르고, 누르면 제자리 ── */
-.dashboard .button:not(.button--text),
-.dashboard .odometer-button,
+/* ── 호버 입체감 (공용 버튼은 common.css): 화면 카드형 요소만 ── */
 .dashboard__push-button,
 .dashboard__alert,
 .dashboard__item {
@@ -568,8 +566,6 @@
 }
 
 @media (hover: hover) {
-  .dashboard .button:not(.button--text, :disabled):hover,
-  .dashboard .odometer-button:hover,
   .dashboard__push-button:not(:disabled):hover,
   .dashboard__alert:hover,
   .dashboard__item:has(.dashboard__item-link:hover) {
@@ -577,25 +573,15 @@
     box-shadow: var(--shadow-lift);
   }
 
-  .dashboard .button--primary:not(:disabled):hover {
-    box-shadow: var(--shadow-button-lift);
-  }
-
   /* 정비 항목 행은 뜰 때만 카드처럼 모서리를 둥글게 */
   .dashboard__item:has(.dashboard__item-link:hover) {
     border-radius: 10px;
   }
 
-  .dashboard .button:not(.button--text):active,
-  .dashboard .odometer-button:active,
   .dashboard__push-button:active,
   .dashboard__alert:active,
   .dashboard__item:has(.dashboard__item-link:active) {
     translate: none;
     box-shadow: none;
-  }
-
-  .dashboard .button--primary:active {
-    box-shadow: var(--shadow-button);
   }
 }
