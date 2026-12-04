@@ -52,6 +52,12 @@ describe('evaluateVehicle — 기록 없음', () => {
     })
   })
 
+  it('아주 오래된 연식(1970)도 기간 배수가 오늘 안쪽으로 맞춰진다', () => {
+    expect(evalItem({ ...base, modelYear: 1970 }, 'ENGINE_OIL')).toMatchObject({
+      basis: 'GUESS', lastDoneDate: '2026-01-01', nextDueDate: '2027-01-01', status: 'OK',
+    })
+  })
+
   it('추정 기준 항목은 OVERDUE 가 되지 않는다', () => {
     expect(evaluateVehicle(base, MAINTENANCE_RULES, TODAY).some((x) => x.basis === 'GUESS' && x.status === 'OVERDUE')).toBe(false)
   })

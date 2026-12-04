@@ -75,6 +75,11 @@ describe('updateVehicle', () => {
     expect(await updateVehicle(t.db, 'a', { ...edit, vehicleModelId: 'hyundai-ioniq5', fuelType: 'EV', modelYear: 2022 }, TODAY)).toEqual({ ok: true })
     expect(await count('maintenance_records')).toBe(1)
   })
+  it('구세대 차종 · 오래된 연식으로 바꿀 수 있다', async () => {
+    expect(await updateVehicle(t.db, 'a', { ...edit, vehicleModelId: 'hyundai-sonata-nf', modelYear: 2005 }, TODAY)).toEqual({ ok: true })
+    expect(await updateVehicle(t.db, 'a', { ...edit, vehicleModelId: null, customModelName: '포니', modelYear: 1975 }, TODAY)).toEqual({ ok: true })
+    expect(await one(`select custom_model_name, model_year from vehicles`)).toEqual({ custom_model_name: '포니', model_year: 1975 })
+  })
   it('차가 없으면 NOT_FOUND', async () => {
     expect(await updateVehicle(t.db, 'b', edit, TODAY)).toEqual({ ok: false, reason: 'NOT_FOUND' })
   })
