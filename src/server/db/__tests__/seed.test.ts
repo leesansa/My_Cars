@@ -7,9 +7,9 @@ import { VEHICLE_MODELS } from '../seeds/vehicle-models'
 import { createTestDb } from '../test-db'
 
 describe('VEHICLE_MODELS (설계 6.4)', () => {
-  it('60~100개, id 중복 없음', () => {
+  it('60~150개, id 중복 없음', () => {
     expect(VEHICLE_MODELS.length).toBeGreaterThanOrEqual(60)
-    expect(VEHICLE_MODELS.length).toBeLessThanOrEqual(100)
+    expect(VEHICLE_MODELS.length).toBeLessThanOrEqual(150)
     expect(new Set(VEHICLE_MODELS.map((m) => m.id)).size).toBe(VEHICLE_MODELS.length)
   })
   it('연료가 하나 이상이고 연식 범위가 올바르다', () => {

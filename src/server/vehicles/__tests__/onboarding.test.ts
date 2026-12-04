@@ -34,8 +34,14 @@ describe('createVehicleFromOnboarding', () => {
     expect(rec).toEqual([expect.objectContaining({ item_code: 'ENGINE_OIL', date: '2025-12-01', km: 32000, source: 'ONBOARDING', odometer_reading_id: null })])
   })
 
+  it('구세대 차종(아반떼 XD 2003년식)도 저장', async () => {
+    const r = await createVehicleFromOnboarding(t.db, 'u1', { ...ok, vehicleModelId: 'hyundai-avante-xd', modelYear: 2003, records: [] }, TODAY)
+    expect(r.ok).toBe(true)
+    expect(await getUserVehicle(t.db, 'u1')).toMatchObject({ vehicleModelId: 'hyundai-avante-xd', modelYear: 2003 })
+  })
+
   it('"기타" 차종은 이름만 저장', async () => {
-    const r = await createVehicleFromOnboarding(t.db, 'u1', { ...ok, vehicleModelId: null, customModelName: '포니', modelYear: 1990 }, TODAY)
+    const r = await createVehicleFromOnboarding(t.db, 'u1', { ...ok, vehicleModelId: null, customModelName: '포니', modelYear: 1975 }, TODAY)
     expect(r.ok).toBe(true)
     expect((await getUserVehicle(t.db, 'u1'))).toMatchObject({ vehicleModelId: null, customModelName: '포니' })
   })
