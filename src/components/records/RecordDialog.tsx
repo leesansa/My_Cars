@@ -1,6 +1,7 @@
 'use client'
 // 정비 완료 기록(추가) · 정비 기록 수정 창 (Figma 10:509 · 10:862 · 13:861)
 import { useState } from 'react'
+import { DatePicker } from '@/components/common/DatePicker'
 import { Dialog, DialogActions } from '@/components/common/Dialog'
 import { Field, UnitInput } from '@/components/common/Field'
 import { useDialogForm } from '@/hooks/useDialogForm'
@@ -55,10 +56,7 @@ export function RecordDialog({ open, onClose, mode, itemName, readings, today, i
         <div className="dialog__grid">
           <Field id="record-date" label="정비 날짜" required error={errors.date}>
             {(a) => (
-              <span className="field__control">
-                <input {...a} autoFocus className="field__input" type="date" max={today} value={form.date} onChange={(e) => set({ date: e.target.value })} />
-                <span className="icon icon--calendar field__unit" />
-              </span>
+              <DatePicker {...a} autoFocus today={today} value={form.date} onChange={(date) => set({ date })} />
             )}
           </Field>
           <Field id="record-km" label="계기판 주행거리" required error={errors.km}>
