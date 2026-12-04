@@ -421,16 +421,6 @@
   appearance: none;
 }
 
-/* 날짜 · 월 입력: 브라우저 달력 버튼을 투명하게 펼쳐 Figma 달력 아이콘 자리에서 열리게 */
-.field__input::-webkit-calendar-picker-indicator {
-  position: absolute;
-  inset: 0;
-  width: auto;
-  height: auto;
-  opacity: 0;
-  cursor: pointer;
-}
-
 .field__unit {
   position: absolute;
   top: 50%;
