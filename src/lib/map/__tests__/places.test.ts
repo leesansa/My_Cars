@@ -15,14 +15,16 @@ describe('지도 카테고리', () => {
     expect(categoryFromQuery(undefined, null)).toBe('repair')
   })
 
-  it('탭 목록: 전기차는 충전소가 맨 앞, 차가 없으면 다섯 개', () => {
-    expect(categoriesFor('EV').map((c) => c.key)).toEqual(['ev', 'repair', 'wash', 'tire'])
-    expect(categoriesFor('DIESEL').map((c) => c.key)).toEqual(['repair', 'wash', 'tire', 'gas'])
-    expect(categoriesFor(null)).toHaveLength(5)
+  it('탭 목록: 전기차는 충전소가 맨 앞, 주차장은 맨 뒤, 차가 없으면 여섯 개', () => {
+    expect(categoriesFor('EV').map((c) => c.key)).toEqual(['ev', 'repair', 'wash', 'tire', 'parking'])
+    expect(categoriesFor('DIESEL').map((c) => c.key)).toEqual(['repair', 'wash', 'tire', 'gas', 'parking'])
+    expect(categoriesFor(null)).toHaveLength(6)
   })
 
-  it('주유소만 카카오 카테고리 코드, 나머지는 키워드 검색', () => {
+  it('주유소 · 주차장은 카카오 카테고리 코드, 나머지는 키워드 검색', () => {
     expect(MAP_CATEGORIES.find((c) => c.key === 'gas')).toMatchObject({ code: 'OL7' })
+    expect(MAP_CATEGORIES.find((c) => c.key === 'parking')).toMatchObject({ code: 'PK6' })
+    expect(categoryFromQuery('주차장', 'EV')).toBe('parking')
     expect(MAP_CATEGORIES.find((c) => c.key === 'repair')).toMatchObject({ keyword: '자동차정비' })
   })
 })
