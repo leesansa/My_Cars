@@ -3,6 +3,7 @@
 // 화면(MapView)은 그리기만 하고, 지도 객체 · 검색 상태는 여기서 관리한다
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { type OpinetProduct, type RadiusKm, sortStations, type Station, type StationSort } from '@/lib/map/fuel'
+import { sortWashes, type Wash, type WashKind } from '@/lib/map/wash'
 import { CITY_HALL, type KakaoPlaceDoc, MAP_CATEGORIES, type MapCategoryKey, type Place, toPlaces } from '@/lib/map/places'
 
 // SDK 는 타입을 제공하지 않아서 쓰는 곳만 느슨하게 둔다
@@ -36,8 +37,8 @@ function loadSdk(appKey: string): Promise<Kakao> {
   })
 }
 
-/** prod: 주유소 탭에서 오피넷 기름값을 붙일 제품 코드(없으면 카카오 거리순만). sort · radius: 기름값이 있을 때의 정렬 · 찾을 반경(km) */
-export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null, sort: StationSort, radius: RadiusKm) {
+/** prod: 주유소 탭에서 오피넷 기름값을 붙일 제품 코드(없으면 카카오 거리순만). sort · radius: 요금이 있을 때의 정렬 · 주유소 반경(km). washKind: 세차장 최저가순의 세차 종류 */
+export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null, sort: StationSort, radius: RadiusKm, washKind: WashKind) {
   const boxRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<Kakao>(null)
   const overlaysRef = useRef<Kakao[]>([])
@@ -46,8 +47,8 @@ export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null
   const [center, setCenter] = useState<Center | null>(null)
   const [locDenied, setLocDenied] = useState(false)
   // 검색 결과는 어떤 (중심, 탭)에 대한 것인지 함께 둔다 → 바뀌면 결과가 올 때까지 '불러오는 중'
-  // stations: 오피넷 기름값 목록(반경 안 전부). 있으면 places 대신 이것을 정렬해 보여 준다
-  const [result, setResult] = useState<{ key: string; places: Place[]; stations?: Station[]; status: ListState }>({ key: '', places: [], status: 'loading' })
+  // stations · washes: 요금이 붙은 목록(오피넷 기름값 · 세차장 엑셀, 반경 안 전부). 있으면 places 대신 이것을 정렬해 보여 준다
+  const [result, setResult] = useState<{ key: string; places: Place[]; stations?: Station[]; washes?: Wash[]; status: ListState }>({ key: '', places: [], status: 'loading' })
   const [picked, setPicked] = useState<{ key: string; id: string } | null>(null)
   const [searchError, setSearchError] = useState<string | null>(null)
 
@@ -130,6 +131,11 @@ export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
         .then((b: { stations: Station[] }) => alive && setResult({ key, places: [], stations: b.stations, status: b.stations.length ? 'ok' : 'empty' }))
         .catch(() => alive && kakao())
+    } else if (category === 'wash') {
+      fetch(`/api/wash/nearby?${new URLSearchParams({ lat: String(center.lat), lng: String(center.lng) })}`)
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((b: { washes: Wash[] }) => alive && setResult({ key, places: [], washes: b.washes, status: b.washes.length ? 'ok' : 'empty' }))
+        .catch(() => alive && kakao())
     } else kakao()
     return () => {
       alive = false
@@ -139,7 +145,12 @@ export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null
   const currentKey = center ? searchKey(center, category, radius) : ''
   const fresh = result.key === currentKey
   const stations = fresh ? result.stations : undefined
-  const places = useMemo((): (Place | Station)[] => (stations ? sortStations(stations, sort).slice(0, MAX_PLACES) : fresh ? result.places : NO_PLACES), [stations, sort, fresh, result.places])
+  const washes = fresh ? result.washes : undefined
+  const places = useMemo((): (Place | Station | Wash)[] => (
+    stations ? sortStations(stations, sort).slice(0, MAX_PLACES)
+      : washes ? sortWashes(washes, sort, washKind).slice(0, MAX_PLACES)
+        : fresh ? result.places : NO_PLACES
+  ), [stations, washes, sort, washKind, fresh, result.places])
   const list: ListState = fresh ? result.status : 'loading'
   const selected = picked?.key === currentKey ? picked.id : null
 
@@ -157,7 +168,7 @@ export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null
   }, [sdk, center, places, selected])
 
   // 기름값 목록은 가격순이라 싼 곳이 지도 첫 범위(약 2km) 밖에 있다 → 중심과 목록 주유소가 모두 보이게 맞춘다
-  const priced = !!stations
+  const priced = !!stations || !!washes
   useEffect(() => {
     if (sdk !== 'ready' || !mapRef.current || !center || !priced || !places.length) return
     const k = window.kakao
