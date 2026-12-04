@@ -6,6 +6,7 @@ import type { VehicleModelOption } from '@/types'
 import { DatePicker } from '@/components/common/DatePicker'
 import { Field, SelectInput, UnitInput } from '@/components/common/Field'
 import { OTHER_MAKER, type WizardState, withCommas } from '@/lib/onboarding/form'
+import { MIN_MODEL_YEAR } from '@/lib/vehicles/schema'
 
 // 국산 제조사를 먼저 (설계 6.4), 나머지는 가나다순
 const MAKER_ORDER = ['현대', '기아', '제네시스', '쉐보레', '르노코리아', 'KGM']
@@ -31,7 +32,7 @@ export function StepVehicle({ state, set, models, today, errors, fixed, withOdom
   })
   const other = state.maker === OTHER_MAKER
   const model = models.find((m) => m.id === state.vehicleModelId)
-  const [yearFrom, yearTo] = other || !model ? [1990, thisYear + 1] : [model.yearFrom, model.yearTo ?? thisYear + 1]
+  const [yearFrom, yearTo] = other || !model ? [MIN_MODEL_YEAR, thisYear + 1] : [model.yearFrom, model.yearTo ?? thisYear + 1]
   const years = Array.from({ length: yearTo - yearFrom + 1 }, (_, i) => yearTo - i)
   const fuels: readonly FuelType[] = other || !model ? FUEL_TYPES : model.fuelTypes
 
