@@ -21,6 +21,11 @@
     padding: 0 10px;
   }
 
+  /* 온보딩 오른쪽 "차량 설정": 넓은 화면에서 13px 은 너무 작아 브랜드(18px)와 메뉴(14px) 사이로 */
+  .app-header__context {
+    font-size: 16px;
+  }
+
   .app-header__brand {
     gap: 10px;
     font-size: 18px;
