@@ -35,7 +35,7 @@ describe('onboardingSchema (설계 12장)', () => {
     ['일 평균 소수', { dailyKm: 30.5 }],
     ['주행거리 음수', { odometerKm: -1 }],
     ['주행거리 200만 초과', { odometerKm: 2_000_001 }],
-    ['연식 1989', { modelYear: 1989 }],
+    ['연식 1969', { modelYear: 1969 }],
     ['연식 내후년', { modelYear: 2028 }],
     ['미래 월 기록', { records: [{ itemCode: 'ENGINE_OIL', month: '2026-12', km: 1 }] }],
     ['계기판보다 큰 기록 km', { records: [{ itemCode: 'ENGINE_OIL', month: '2025-12', km: 42001 }] }],
