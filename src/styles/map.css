@@ -339,6 +339,39 @@
   letter-spacing: -0.3px;
 }
 
+/* 주유소 기름값 정렬 (Figma 디자인 전 기본 모양) */
+.map__sort {
+  display: flex;
+  gap: 4px;
+}
+
+.map__sort-button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--radius-badge);
+  background: var(--c-paper);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-sub);
+}
+
+.map__sort-button.is-on {
+  border-color: var(--c-primary);
+  background: var(--c-pastel);
+  color: var(--c-primary);
+}
+
+.map__place-price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 15px;
+  color: var(--c-ink);
+}
+
+.map__place-brand,
+.map__list-note,
 .map__list-sort,
 .map__list-msg {
   font-size: 12px;
