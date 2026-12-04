@@ -15,9 +15,10 @@ describe('지도 카테고리', () => {
     expect(categoryFromQuery(undefined, null)).toBe('repair')
   })
 
-  it('탭 목록: 전기차는 충전소가 맨 앞, 주차장은 맨 뒤, 차가 없으면 여섯 개', () => {
-    expect(categoriesFor('EV').map((c) => c.key)).toEqual(['ev', 'repair', 'wash', 'tire', 'parking'])
-    expect(categoriesFor('DIESEL').map((c) => c.key)).toEqual(['repair', 'wash', 'tire', 'gas', 'parking'])
+  it('탭 목록: 전기차는 충전소가 맨 앞, 세차장은 주유소 뒤, 주차장은 맨 뒤, 차가 없으면 여섯 개', () => {
+    expect(categoriesFor('EV').map((c) => c.key)).toEqual(['ev', 'repair', 'tire', 'wash', 'parking'])
+    expect(categoriesFor('DIESEL').map((c) => c.key)).toEqual(['repair', 'tire', 'gas', 'wash', 'parking'])
+    expect(categoriesFor(null).map((c) => c.key)).toEqual(['repair', 'tire', 'gas', 'wash', 'ev', 'parking'])
     expect(categoriesFor(null)).toHaveLength(6)
   })
 
