@@ -1,6 +1,7 @@
 'use client'
 // 계기판 값 업데이트 창. Figma 에 없음 → 정비 완료 창(10:509)과 같은 모양 · 토큰으로 (사용자 결정 2026-12-01)
 import { useState } from 'react'
+import { DatePicker } from '@/components/common/DatePicker'
 import { Dialog, DialogActions } from '@/components/common/Dialog'
 import { Field, UnitInput } from '@/components/common/Field'
 import { useDialogForm } from '@/hooks/useDialogForm'
@@ -25,10 +26,7 @@ export function OdometerDialog({ open, onClose, today, onSubmit, onDone }: {
         <div className="dialog__grid">
           <Field id="odo-date" label="기준 날짜" required error={errors.date}>
             {(a) => (
-              <span className="field__control">
-                <input {...a} autoFocus className="field__input" type="date" max={today} value={form.date} onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))} />
-                <span className="icon icon--calendar field__unit" />
-              </span>
+              <DatePicker {...a} autoFocus today={today} value={form.date} onChange={(date) => setForm((f) => ({ ...f, date }))} />
             )}
           </Field>
           <Field id="odo-km" label="계기판 주행거리" required error={errors.km}>
