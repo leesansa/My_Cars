@@ -10,7 +10,7 @@ export const MAP_CATEGORIES: { key: MapCategoryKey; label: string; keyword: stri
   { key: 'tire', label: '타이어', keyword: '타이어', icon: 'gauge' },
   { key: 'gas', label: '주유소', keyword: '주유소', code: 'OL7', icon: 'pin' },
   { key: 'ev', label: '전기차 충전소', keyword: '전기차 충전소', icon: 'pin' },
-  { key: 'parking', label: '주차장', keyword: '주차장', code: 'PK6', icon: 'pin' },
+  { key: 'parking', label: '주차장', keyword: '주차장', code: 'PK6', icon: 'parking' },
 ]
 
 /** 시드 map_keyword(정비소 · 타이어)와 탭 이름을 잇는다 */
@@ -53,8 +53,8 @@ export function toPlaces(docs: KakaoPlaceDoc[]): Place[] {
 /** 위치를 못 쓸 때 기준점 (설계: 서울시청) */
 export const CITY_HALL = { lat: 37.5666805, lng: 126.9784147, label: '서울시청' }
 
-/** 보이는 탭 (Figma 19:90 휘발유 4개 · 19:659 전기차는 충전소가 맨 앞, 주차장은 Figma 에 없어 맨 뒤에 덧붙임). 차가 없으면 모두 */
+/** 보이는 탭 (Figma 19:90 휘발유 4개 · 19:659 전기차는 충전소가 맨 앞, 세차장은 주유소 바로 뒤, 주차장은 Figma 에 없어 맨 뒤에 덧붙임). 차가 없으면 모두 */
 export function categoriesFor(fuel: FuelType | null) {
-  const keys: MapCategoryKey[] = fuel === 'EV' ? ['ev', 'repair', 'wash', 'tire', 'parking'] : fuel ? ['repair', 'wash', 'tire', 'gas', 'parking'] : ['repair', 'wash', 'tire', 'gas', 'ev', 'parking']
+  const keys: MapCategoryKey[] = fuel === 'EV' ? ['ev', 'repair', 'tire', 'wash', 'parking'] : fuel ? ['repair', 'tire', 'gas', 'wash', 'parking'] : ['repair', 'tire', 'gas', 'wash', 'ev', 'parking']
   return keys.map((k) => MAP_CATEGORIES.find((c) => c.key === k)!)
 }
