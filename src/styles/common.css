@@ -486,6 +486,37 @@
   --icon: 16px;
 }
 
+/* ── 호버 입체감 (모든 화면 공용): 마우스가 있는 기기에서만 살짝 떠오르고, 누르면 제자리 ── */
+.button:not(.button--text),
+.odometer-button,
+.search-links__item {
+  transition: translate var(--lift-duration) var(--ux-ease), box-shadow var(--lift-duration) var(--ux-ease), border-color .2s ease, background .2s ease;
+}
+
+@media (hover: hover) {
+  .button:not(.button--text, :disabled):hover,
+  .odometer-button:hover,
+  .search-links__item:hover {
+    translate: 0 var(--lift-y);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .button--primary:not(:disabled):hover {
+    box-shadow: var(--shadow-button-lift);
+  }
+
+  .button:not(.button--text):active,
+  .odometer-button:active,
+  .search-links__item:active {
+    translate: none;
+    box-shadow: none;
+  }
+
+  .button--primary:active {
+    box-shadow: var(--shadow-button);
+  }
+}
+
 /* ── 데모 안내 띠 (Figma 9:979 · 9:1383 · 16:951) ── */
 .demo-banner {
   display: flex;

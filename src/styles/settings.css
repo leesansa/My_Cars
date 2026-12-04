@@ -503,3 +503,20 @@
 @media (prefers-reduced-motion: reduce) {
   .u269-in.is-shake { animation: none; }
 }
+
+/* ── 호버 입체감 (설정): 마우스가 있는 기기에서만 살짝 떠오르고, 누르면 제자리 ── */
+.settings__button:not(.is-plain) {
+  transition: translate var(--lift-duration) var(--ux-ease), box-shadow var(--lift-duration) var(--ux-ease);
+}
+
+@media (hover: hover) {
+  .settings__button:not(.is-plain, :disabled):hover {
+    translate: 0 var(--lift-y);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .settings__button:not(.is-plain):active {
+    translate: none;
+    box-shadow: none;
+  }
+}

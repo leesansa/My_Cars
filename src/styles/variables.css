@@ -23,7 +23,7 @@
   --c-navy-grad: linear-gradient(135deg, #0c2040 6%, #143160 71%, #1c4783 100%); /* 남색 카드 (대시보드 · 상세 · 기록 · 알림함 · 설정 · 최저가) */
   --shadow-card: 0 15px 40px rgb(16 33 59 / 4%);
   --shadow-button: 0 2px 7px rgb(31 77 134 / 38%);
-  /* 호버 입체감 (대시보드 · 정비 상세): 살짝 떠오르며 그림자가 짙어짐 */
+  /* 호버 입체감 (버튼 · 카드형 링크, common.css 와 각 화면 CSS): 살짝 떠오르며 그림자가 짙어짐 */
   --lift-y: -2px;
   --lift-duration: .2s;
   --shadow-lift: 0 8px 18px -6px rgb(16 33 59 / 22%);
