@@ -3,7 +3,7 @@ import { latestReading } from '../domain/odometer'
 import type { IsoDate } from '../domain/types'
 import { formatKm, formatMonthDay } from '../format'
 import type { Timeline, TimelineEntry, TimelineFilter } from '@/types'
-import { OIL_ITEM } from './schema'
+import { OIL_ITEM, oilLabel } from './schema'
 
 export interface TimelineSource {
   readings: { id: string; date: IsoDate; km: number; source: 'ONBOARDING' | 'MANUAL' | 'MAINTENANCE' }[]
@@ -31,6 +31,7 @@ export function buildTimeline(src: TimelineSource, filter: TimelineFilter): Omit
         cost: r.cost === null ? null : `${formatKm(r.cost)}원`,
         record: { date: r.date, km: r.km, cost: r.cost, memo: r.memo, oilProduct: r.oilProduct, oilViscosity: r.oilViscosity, filterProduct: r.filterProduct },
         oil: r.itemCode === OIL_ITEM,
+        oilInfo: oilLabel(r),
         linkedReading: reading ? `${formatMonthDay(reading.date)} · ${formatKm(reading.km)} km` : null,
       }
     })
@@ -38,7 +39,7 @@ export function buildTimeline(src: TimelineSource, filter: TimelineFilter): Omit
     .filter((r) => filter !== 'maintenance' && !linked.has(r.id))
     .map((r) => ({
       id: r.id, kind: 'odometer', day: formatMonthDay(r.date), title: '계기판 주행거리 입력', badge: '직접 입력',
-      km: `${formatKm(r.km)} km`, cost: null, record: null, oil: false, linkedReading: null,
+      km: `${formatKm(r.km)} km`, cost: null, record: null, oil: false, oilInfo: null, linkedReading: null,
     }))
 
   const dateOf = (e: TimelineEntry) => (e.kind === 'maintenance' ? e.record!.date : readingById.get(e.id)!.date)
