@@ -110,6 +110,8 @@ export interface TimelineEntry {
   record: RecordValue | null
   /** 엔진오일 기록이면 수정 창에 제품 칸을 보인다 */
   oil: boolean
+  /** 엔진오일 제품 정보 한 줄 ('모빌1 0W-40 · 필터 보쉬'), 없으면 null */
+  oilInfo: string | null
   /** 정비 기록에 연결된 실측 ('11/27 · 43,100 km'), 삭제 확인 창에 보인다 */
   linkedReading: string | null
 }
