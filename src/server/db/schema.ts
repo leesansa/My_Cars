@@ -146,6 +146,10 @@ export const maintenanceRecords = pgTable(
     km: integer('km').notNull(),
     cost: integer('cost'),
     memo: text('memo'),
+    // 엔진오일 교체 때 쓴 제품 (엔진오일 항목만 입력)
+    oilProduct: text('oil_product'),
+    oilViscosity: text('oil_viscosity'),
+    filterProduct: text('filter_product'),
     // 정비 완료 기록과 함께 만든 실측. 실측이 지워지면 연결만 푼다
     odometerReadingId: text('odometer_reading_id').references(() => odometerReadings.id, { onDelete: 'set null' }),
     source: recordSource('source').notNull(),

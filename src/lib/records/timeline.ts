@@ -3,10 +3,11 @@ import { latestReading } from '../domain/odometer'
 import type { IsoDate } from '../domain/types'
 import { formatKm, formatMonthDay } from '../format'
 import type { Timeline, TimelineEntry, TimelineFilter } from '@/types'
+import { OIL_ITEM } from './schema'
 
 export interface TimelineSource {
   readings: { id: string; date: IsoDate; km: number; source: 'ONBOARDING' | 'MANUAL' | 'MAINTENANCE' }[]
-  records: { id: string; itemName: string; date: IsoDate; km: number; cost: number | null; memo: string | null; source: 'ONBOARDING' | 'MANUAL'; odometerReadingId: string | null }[]
+  records: { id: string; itemCode: string; itemName: string; date: IsoDate; km: number; cost: number | null; memo: string | null; oilProduct: string | null; oilViscosity: string | null; filterProduct: string | null; source: 'ONBOARDING' | 'MANUAL'; odometerReadingId: string | null }[]
 }
 
 const monthOf = (date: IsoDate) => `${date.slice(0, 4)}년 ${Number(date.slice(5, 7))}월`
@@ -28,7 +29,8 @@ export function buildTimeline(src: TimelineSource, filter: TimelineFilter): Omit
         badge: r.odometerReadingId ? '계기판 실측 연동' : r.source === 'ONBOARDING' ? '차량 등록 시 입력한 월 단위 기록' : '과거 정비 기록',
         km: `${formatKm(r.km)} km`,
         cost: r.cost === null ? null : `${formatKm(r.cost)}원`,
-        record: { date: r.date, km: r.km, cost: r.cost, memo: r.memo },
+        record: { date: r.date, km: r.km, cost: r.cost, memo: r.memo, oilProduct: r.oilProduct, oilViscosity: r.oilViscosity, filterProduct: r.filterProduct },
+        oil: r.itemCode === OIL_ITEM,
         linkedReading: reading ? `${formatMonthDay(reading.date)} · ${formatKm(reading.km)} km` : null,
       }
     })
@@ -36,7 +38,7 @@ export function buildTimeline(src: TimelineSource, filter: TimelineFilter): Omit
     .filter((r) => filter !== 'maintenance' && !linked.has(r.id))
     .map((r) => ({
       id: r.id, kind: 'odometer', day: formatMonthDay(r.date), title: '계기판 주행거리 입력', badge: '직접 입력',
-      km: `${formatKm(r.km)} km`, cost: null, record: null, linkedReading: null,
+      km: `${formatKm(r.km)} km`, cost: null, record: null, oil: false, linkedReading: null,
     }))
 
   const dateOf = (e: TimelineEntry) => (e.kind === 'maintenance' ? e.record!.date : readingById.get(e.id)!.date)
