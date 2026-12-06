@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseReading, parseRecord } from '../schema'
+import { oilLabel, parseReading, parseRecord } from '../schema'
 
 const TODAY = '2026-11-26'
 const ok = { date: '2026-11-20', km: 43100, cost: 65000, memo: '엔진오일과 필터 교체' }
@@ -13,7 +13,7 @@ describe('parseRecord (설계 12장)', () => {
     expect(r.ok && r.data).toMatchObject({ cost: null, memo: null })
   })
   it.each([
-    ['내일', { date: '2026-11-27' }, 'date'],
+    ['1년 넘게 뒤', { date: '2027-11-27' }, 'date'],
     ['없는 날짜', { date: '2026-02-30' }, 'date'],
     ['km 없음', { km: Number.NaN }, 'km'],
     ['km 음수', { km: -1 }, 'km'],
@@ -36,5 +36,24 @@ describe('parseReading', () => {
   it('날짜 · km 만', () => {
     expect(parseReading({ date: TODAY, km: 42000 }, TODAY)).toEqual({ ok: true, data: { date: TODAY, km: 42000 } })
     expect(parseReading({ date: '2026-11-27', km: 42000 }, TODAY).ok).toBe(false)
+  })
+})
+
+describe('parseRecord 미래 날짜 · 오일 제품', () => {
+  it('1년 뒤까지는 받고, 제품 칸은 다듬어 저장', () => {
+    const r = parseRecord({ ...ok, date: '2027-11-26', oilProduct: ' 모빌1 ', oilViscosity: '0W-40', filterProduct: '' }, TODAY)
+    expect(r).toEqual({ ok: true, data: { ...ok, date: '2027-11-26', oilProduct: '모빌1', oilViscosity: '0W-40', filterProduct: null } })
+  })
+  it('제품 칸을 안 보내면 null', () => {
+    const r = parseRecord(ok, TODAY)
+    expect(r.ok && r.data.oilProduct).toBeNull()
+  })
+})
+
+describe('oilLabel', () => {
+  it('제품 · 점도 · 필터를 한 줄로', () => {
+    expect(oilLabel({ oilProduct: '모빌1', oilViscosity: '0W-40', filterProduct: '보쉬' })).toBe('모빌1 0W-40 · 필터 보쉬')
+    expect(oilLabel({ oilProduct: null, oilViscosity: '0W-40', filterProduct: null })).toBe('0W-40')
+    expect(oilLabel({ oilProduct: null, oilViscosity: null, filterProduct: null })).toBeNull()
   })
 })

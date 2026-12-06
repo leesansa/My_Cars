@@ -14,8 +14,9 @@ export async function getTimeline(db: Db, userId: string, filter: TimelineFilter
     db.select({ id: odometerReadings.id, date: odometerReadings.date, km: odometerReadings.km, source: odometerReadings.source })
       .from(odometerReadings).where(eq(odometerReadings.vehicleId, vehicleId)),
     db.select({
-      id: maintenanceRecords.id, itemName: maintenanceItems.name, date: maintenanceRecords.date,
+      id: maintenanceRecords.id, itemCode: maintenanceRecords.itemCode, itemName: maintenanceItems.name, date: maintenanceRecords.date,
       km: maintenanceRecords.km, cost: maintenanceRecords.cost, memo: maintenanceRecords.memo,
+      oilProduct: maintenanceRecords.oilProduct, oilViscosity: maintenanceRecords.oilViscosity, filterProduct: maintenanceRecords.filterProduct,
       source: maintenanceRecords.source, odometerReadingId: maintenanceRecords.odometerReadingId,
     }).from(maintenanceRecords).innerJoin(maintenanceItems, eq(maintenanceRecords.itemCode, maintenanceItems.code))
       .where(eq(maintenanceRecords.vehicleId, vehicleId)),

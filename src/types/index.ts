@@ -51,6 +51,10 @@ export interface RecordValue {
   km: number
   cost: number | null
   memo: string | null
+  /** 엔진오일 항목만: 오일 제품 · 점도(예: 0W-40) · 오일필터 제품 */
+  oilProduct: string | null
+  oilViscosity: string | null
+  filterProduct: string | null
 }
 
 /** 대시보드 보정 제안 카드 (설계 기능 아) */
@@ -104,6 +108,8 @@ export interface TimelineEntry {
   cost: string | null
   /** 정비 기록이면 수정 · 삭제에 쓸 원래 값, 실측이면 null */
   record: RecordValue | null
+  /** 엔진오일 기록이면 수정 창에 제품 칸을 보인다 */
+  oil: boolean
   /** 정비 기록에 연결된 실측 ('11/27 · 43,100 km'), 삭제 확인 창에 보인다 */
   linkedReading: string | null
 }
