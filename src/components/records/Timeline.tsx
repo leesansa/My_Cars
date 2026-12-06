@@ -57,7 +57,7 @@ export function Timeline({ data, today, update, remove }: {
       <p className="records__footnote">실측이 연동된 정비 기록은 한 번만 표시되며, ‘계기판 실측’에서도 확인할 수 있어요.</p>
 
       {editing?.record && (
-        <RecordDialog key={editing.id} open onClose={() => setEditing(null)} mode="edit" itemName={editing.title.replace(/ 교체$/, '')}
+        <RecordDialog key={editing.id} open onClose={() => setEditing(null)} mode="edit" itemName={editing.title.replace(/ 교체$/, '')} oil={editing.oil}
           readings={data.readings} today={today} initial={editing.record} onSubmit={(v) => update(editing.id, v)} onDone={(r) => r.notice && showToast(r.notice)} />
       )}
       {deleting && (

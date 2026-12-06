@@ -8,6 +8,13 @@
       "when": 1795762699922,
       "tag": "0000_lively_daimon_hellstrom",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796547654218,
+      "tag": "0001_eminent_weapon_omega",
+      "breakpoints": true
     }
   ]
 }

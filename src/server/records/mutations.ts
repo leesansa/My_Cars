@@ -40,7 +40,7 @@ export async function addMaintenanceRecord(db: Db, userId: string, itemCode: str
   const v = parsed.data
 
   return db.transaction(async (tx) => {
-    const readingSaved = savesReading(await readingsOf(tx, vehicle.id), v)
+    const readingSaved = savesReading(await readingsOf(tx, vehicle.id), v, today)
     const [reading] = readingSaved
       ? await tx.insert(odometerReadings).values({ vehicleId: vehicle.id, date: v.date, km: v.km, source: 'MAINTENANCE' }).returning({ id: odometerReadings.id })
       : [null]
@@ -61,7 +61,7 @@ export async function updateMaintenanceRecord(db: Db, userId: string, recordId: 
     if (record.odometerReadingId) {
       // 연결된 실측을 뺀 나머지 실측과 순서가 맞으면 같이 고치고, 아니면 연결을 풀고 지운다(원래 기록 값으로 만든 실측이라)
       const others = await readingsOf(tx, record.vehicleId, record.odometerReadingId)
-      readingKept = checkNewReading(others, v) === 'OK'
+      readingKept = v.date <= today && checkNewReading(others, v) === 'OK'
       if (readingKept) await tx.update(odometerReadings).set({ date: v.date, km: v.km }).where(eq(odometerReadings.id, record.odometerReadingId))
     }
     await tx.update(maintenanceRecords).set({ ...v, odometerReadingId: readingKept ? record.odometerReadingId : null }).where(eq(maintenanceRecords.id, record.id))

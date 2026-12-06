@@ -44,8 +44,14 @@ describe('addMaintenanceRecord', () => {
     expect((await getDashboard(t.db, 'a', TODAY))?.vehicle.estimatedKm).toBe(42000 + 31 * 29)
   })
 
+  it('미래 날짜(예정 정비)는 기록만 저장하고 실측은 만들지 않는다', async () => {
+    const r = await addMaintenanceRecord(t.db, 'a', 'ENGINE_OIL', { ...done, date: '2026-12-20', km: 45000, oilViscosity: '0W-40' }, TODAY)
+    expect(r).toEqual({ ok: true, readingSaved: false })
+    expect(await count('odometer_readings')).toBe(1)
+  })
+
   it('검증 실패는 INVALID, 저장 안 함', async () => {
-    expect(await addMaintenanceRecord(t.db, 'a', 'ENGINE_OIL', { ...done, date: '2026-12-01' }, TODAY))
+    expect(await addMaintenanceRecord(t.db, 'a', 'ENGINE_OIL', { ...done, date: '2026-02-30' }, TODAY))
       .toMatchObject({ ok: false, reason: 'INVALID', fieldErrors: { date: expect.any(String) } })
     expect(await count('maintenance_records')).toBe(1)
   })

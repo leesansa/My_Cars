@@ -3,6 +3,7 @@ import { latestReading } from '@/lib/domain/odometer'
 import type { IsoDate } from '@/lib/domain/types'
 import { formatKm } from '@/lib/format'
 import { slashDate, toItemDetail } from '@/lib/maintenance/view'
+import { oilLabel } from '@/lib/records/schema'
 import type { ItemDetail } from '@/types'
 import type { Db } from '@/server/db/client'
 import { loadVehicleContext } from '@/server/vehicles/context'
@@ -24,8 +25,8 @@ export async function getItemDetail(db: Db, userId: string, itemCode: string, to
       date: r.source === 'ONBOARDING' ? slashDate(r.date).slice(0, 7) : slashDate(r.date),
       km: `${formatKm(r.km)} km`,
       cost: r.cost === null ? '—' : `${formatKm(r.cost)}원`,
-      memo: r.memo ?? '—',
-      value: { date: r.date, km: r.km, cost: r.cost, memo: r.memo },
+      memo: [oilLabel(r), r.memo].filter(Boolean).join('\n') || '—',
+      value: { date: r.date, km: r.km, cost: r.cost, memo: r.memo, oilProduct: r.oilProduct, oilViscosity: r.oilViscosity, filterProduct: r.filterProduct },
     }))
   const latest = latestReading(ctx.readings)!
 

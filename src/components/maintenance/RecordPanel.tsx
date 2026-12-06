@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { showToast } from '@/components/common/Toast'
 import { RecordDialog } from '@/components/records/RecordDialog'
 import type { IsoDate } from '@/lib/domain/types'
+import { OIL_ITEM } from '@/lib/records/schema'
 import type { ActionResult, ItemDetail, RecordValue } from '@/types'
 
 type Actions = {
@@ -19,7 +20,7 @@ export function CompleteButton({ d, today, add }: { d: ItemDetail; today: IsoDat
       <button type="button" className="button button--primary" onClick={() => setOpen(true)}>
         <span className="icon icon--check" />정비 완료
       </button>
-      <RecordDialog open={open} onClose={() => setOpen(false)} mode="add" itemName={d.name} readings={d.readings} today={today}
+      <RecordDialog open={open} onClose={() => setOpen(false)} mode="add" itemName={d.name} oil={d.itemCode === OIL_ITEM} readings={d.readings} today={today}
         onSubmit={add} onDone={(r) => r.notice && showToast(r.notice)} />
     </>
   )
@@ -56,7 +57,7 @@ export function RecordTable({ d, today, update }: { d: ItemDetail; today: IsoDat
         </table>
       )}
       {editing && (
-        <RecordDialog key={editing.id} open onClose={() => setEditing(null)} mode="edit" itemName={d.name} readings={d.readings} today={today}
+        <RecordDialog key={editing.id} open onClose={() => setEditing(null)} mode="edit" itemName={d.name} oil={d.itemCode === OIL_ITEM} readings={d.readings} today={today}
           initial={editing.value} onSubmit={(v) => update(editing.id, v)} onDone={(r) => r.notice && showToast(r.notice)} />
       )}
     </section>
