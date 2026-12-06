@@ -2,7 +2,7 @@
 'use client'
 // 날짜 · 월 입력 (lucian #431 날짜 선택). 브라우저 기본 date/month 달력 대신, 칸을 누르면 그 아래에 한 달짜리 달력이 뜬다.
 // 날짜를 누르면 선택 동그라미가 스프링처럼 튀어 가고, 달을 넘기면 날짜판이 옆으로 밀린다. 오늘에는 점이 찍힌다.
-// 원본과 다른 점: 이 앱의 날짜는 모두 '오늘까지'라 미래를 막는다 · 머리의 'YYYY년 M월'을 누르면 월판으로 바뀐다(월 입력은 처음부터 월판)
+// 원본과 다른 점: 기본은 '오늘까지'라 미래를 막는다(정비 기록처럼 미래가 필요하면 max 로 넓힌다) · 머리의 'YYYY년 M월'을 누르면 월판으로 바뀐다(월 입력은 처음부터 월판)
 // · 방향키는 고를 날만 옮기고 클릭 · Enter 로 정한다 · 정하면 동그라미가 튀어 간 뒤 닫힌다.
 // 브라우저 Popover(top layer)로 띄워 다이얼로그 안에서도 잘리지 않고, 바깥 클릭 · Esc 로 닫히며 포커스는 칸으로 돌아온다
 import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
@@ -18,15 +18,17 @@ const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1)
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export function DatePicker({ id, mode = 'date', value, today, onChange, autoFocus, placeholder = mode === 'date' ? '날짜 선택' : '월 선택', ...a11y }: {
+export function DatePicker({ id, mode = 'date', value, today, max = today, onChange, autoFocus, placeholder = mode === 'date' ? '날짜 선택' : '월 선택', ...a11y }: {
   id: string
   'aria-invalid'?: boolean
   'aria-describedby'?: string
   mode?: PickerMode
   /** 'YYYY-MM-DD'(date) · 'YYYY-MM'(month), 비어 있을 수 있음 */
   value: string
-  /** 오늘 'YYYY-MM-DD'. 고를 수 있는 마지막 날이고 점이 찍힌다 */
+  /** 오늘 'YYYY-MM-DD'. 점이 찍힌다 */
   today: string
+  /** 고를 수 있는 마지막 날 'YYYY-MM-DD' (기본: 오늘) */
+  max?: string
   onChange: (value: string) => void
   autoFocus?: boolean
   placeholder?: string
@@ -43,6 +45,7 @@ export function DatePicker({ id, mode = 'date', value, today, onChange, autoFocu
   const timer = useRef<number | undefined>(undefined)
 
   const thisMonth = today.slice(0, 7)
+  const maxMonth = max.slice(0, 7)
   const [open, setOpen] = useState(false)
   const [level, setLevel] = useState<PickerMode>(mode)
   const [dayCur, setDayCur] = useState(today)
@@ -52,14 +55,14 @@ export function DatePicker({ id, mode = 'date', value, today, onChange, autoFocu
   const [live, setLive] = useState('')
 
   const lo = level === 'date' ? EARLIEST : EARLIEST.slice(0, 7)
-  const hi = level === 'date' ? today : thisMonth
+  const hi = level === 'date' ? max : maxMonth
   const target = level === 'date' ? dayCur : monCur
 
   /** 열 때: 지금 값(없으면 오늘)에서 시작 */
   function init() {
     const v = value || (mode === 'date' ? today : thisMonth)
-    const m = clampValue(v.slice(0, 7), EARLIEST.slice(0, 7), thisMonth)
-    if (mode === 'date') setDayCur(clampValue(v, EARLIEST, today))
+    const m = clampValue(v.slice(0, 7), EARLIEST.slice(0, 7), maxMonth)
+    if (mode === 'date') setDayCur(clampValue(v, EARLIEST, max))
     setMonCur(m)
     setView(viewOf(v))
     setLevel(mode)
@@ -123,7 +126,7 @@ export function DatePicker({ id, mode = 'date', value, today, onChange, autoFocu
     if (mode === 'month') return commit(v, `${y}년 ${m}월`)
     // 날짜 입력의 월판: 그 달 날짜판으로 돌아가고, 고를 날은 같은 일(없으면 그 달 마지막 날)
     const d = Number(dayCur.slice(8))
-    setDayCur(clampValue(dateValue(y, m, Math.min(d, daysInMonth(y, m))), EARLIEST, today))
+    setDayCur(clampValue(dateValue(y, m, Math.min(d, daysInMonth(y, m))), EARLIEST, max))
     setLevel('date')
     setView({ y, m })
     setSlide((s) => ({ key: s.key + 1, dir: 0 }))

@@ -30,7 +30,7 @@ describe('getItemDetail', () => {
     })
     expect(d?.description.length).toBeGreaterThan(0)
     expect(d?.records).toEqual([
-      { id: expect.any(String), date: '2025/12', km: '33,300 km', cost: '—', memo: '—', value: { date: '2025-12-01', km: 33300, cost: null, memo: null } },
+      { id: expect.any(String), date: '2025/12', km: '33,300 km', cost: '—', memo: '—', value: { date: '2025-12-01', km: 33300, cost: null, memo: null, oilProduct: null, oilViscosity: null, filterProduct: null } },
     ])
   })
 
