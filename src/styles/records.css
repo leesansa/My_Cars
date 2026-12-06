@@ -231,6 +231,13 @@
   color: var(--c-sub);
 }
 
+.records__oil {
+  margin: 0;
+  font-size: 11px;
+  color: var(--c-sub);
+  overflow-wrap: anywhere;
+}
+
 .records__values {
   display: flex;
   align-items: center;

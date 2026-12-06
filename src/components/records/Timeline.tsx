@@ -36,6 +36,7 @@ export function Timeline({ data, today, update, remove }: {
                         <span className="records__kind">{e.kind === 'maintenance' ? '정비' : '계기판 실측'}</span>
                         {e.badge && <span className={`records__badge${e.badge === '계기판 실측 연동' ? ' is-linked' : ''}`}>{e.badge}</span>}
                       </p>
+                      {e.oilInfo && <p className="records__oil">{e.oilInfo}</p>}
                     </div>
                     <p className="records__values">
                       <b>{e.km}</b>

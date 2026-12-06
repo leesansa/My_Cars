@@ -8,7 +8,7 @@ const src: TimelineSource = {
     { id: 'r1', date: '2026-11-27', km: 43100, source: 'MAINTENANCE' },
   ],
   records: [
-    { id: 'm1', itemCode: 'ENGINE_OIL', itemName: '엔진오일·오일필터', date: '2026-11-27', km: 43100, cost: 65000, memo: null, oilProduct: null, oilViscosity: null, filterProduct: null, source: 'MANUAL', odometerReadingId: 'r1' },
+    { id: 'm1', itemCode: 'ENGINE_OIL', itemName: '엔진오일·오일필터', date: '2026-11-27', km: 43100, cost: 65000, memo: null, oilProduct: '모빌1', oilViscosity: '0W-40', filterProduct: '보쉬', source: 'MANUAL', odometerReadingId: 'r1' },
     { id: 'm2', itemCode: 'AC_FILTER', itemName: '에어컨(실내) 필터', date: '2026-10-20', km: 41450, cost: 22000, memo: null, oilProduct: null, oilViscosity: null, filterProduct: null, source: 'MANUAL', odometerReadingId: null },
     { id: 'm3', itemCode: 'ENGINE_OIL', itemName: '엔진오일·오일필터', date: '2025-12-01', km: 33300, cost: null, memo: null, oilProduct: null, oilViscosity: null, filterProduct: null, source: 'ONBOARDING', odometerReadingId: null },
   ],
@@ -40,7 +40,9 @@ describe('buildTimeline', () => {
 
   it('정비 항목은 수정용 원래 값을 갖고, 실측 항목은 없다', () => {
     const [m, r] = buildTimeline(src, 'all').groups[0].entries
-    expect(m.record).toEqual({ date: '2026-11-27', km: 43100, cost: 65000, memo: null, oilProduct: null, oilViscosity: null, filterProduct: null })
+    expect(m.record).toEqual({ date: '2026-11-27', km: 43100, cost: 65000, memo: null, oilProduct: '모빌1', oilViscosity: '0W-40', filterProduct: '보쉬' })
+    expect(m.oilInfo).toBe('모빌1 0W-40 · 필터 보쉬')
+    expect(r.oilInfo).toBeNull()
     expect(m.linkedReading).toBe('11/27 · 43,100 km')
     expect(r.record).toBeNull()
   })
