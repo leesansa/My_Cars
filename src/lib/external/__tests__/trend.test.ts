@@ -8,9 +8,12 @@ describe('쇼핑인사이트 추이', () => {
     expect(trendRequest('엔진오일', '2026-01-31')).toMatchObject({ startDate: '2025-01-01', endDate: '2025-12-31' })
   })
 
-  it('응답을 월 · 반올림 비율로 바꾸고, 데이터가 없으면 null', () => {
-    const body = { results: [{ data: [{ period: '2025-12-01', ratio: 55.4 }, { period: '2026-01-01', ratio: 100 }] }] }
-    expect(parseTrend(body)).toEqual([{ month: 12, ratio: 55 }, { month: 1, ratio: 100 }])
+  it('응답을 월 · 반올림 비율로 바꾸고, 12개월이 다 차지 않으면 null', () => {
+    const data = [{ period: '2025-12-01', ratio: 55.4 }, ...Array.from({ length: 11 }, (_, i) => ({ period: `2026-${String(i + 1).padStart(2, '0')}-01`, ratio: 100 }))]
+    const points = parseTrend({ results: [{ data }] })
+    expect(points).toHaveLength(12)
+    expect(points?.slice(0, 2)).toEqual([{ month: 12, ratio: 55 }, { month: 1, ratio: 100 }])
+    expect(parseTrend({ results: [{ data: data.slice(0, 2) }] })).toBeNull()
     expect(parseTrend({ results: [{ data: [] }] })).toBeNull()
     expect(parseTrend(null)).toBeNull()
   })

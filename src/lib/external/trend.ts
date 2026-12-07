@@ -2,7 +2,7 @@
 import { addDays, addMonths } from '../domain/dates'
 import type { IsoDate } from '@/lib/domain/types'
 
-/** 네이버쇼핑 자동차용품 분야 cat_id. shortcut: 확인 전 값, 틀리면 API 가 빈 결과를 돌려 카드가 숨는다 */
+/** 네이버쇼핑 생활/건강 > 자동차용품 분야 cat_id (2026-12-07 실제 호출로 확인) */
 export const CAR_GOODS_CID = '50000055'
 
 export type TrendPoint = { month: number; ratio: number }
@@ -19,10 +19,10 @@ export function trendRequest(keyword: string, today: IsoDate) {
   }
 }
 
-/** 응답 → 월별 비율. 데이터가 없으면 null */
+/** 응답 → 월별 비율. 12개월이 다 차지 않으면 null (검색이 적은 달은 응답에서 빠져 '지난달'이 어긋난다) */
 export function parseTrend(body: unknown): TrendPoint[] | null {
   const data = (body as { results?: { data?: { period?: string; ratio?: number }[] }[] } | null)?.results?.[0]?.data
-  if (!Array.isArray(data) || data.length === 0) return null
+  if (!Array.isArray(data) || data.length < 12) return null
   return data
     .filter((d) => typeof d.period === 'string' && typeof d.ratio === 'number')
     .map((d) => ({ month: Number(d.period!.slice(5, 7)), ratio: Math.round(d.ratio!) }))
