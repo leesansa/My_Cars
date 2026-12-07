@@ -21,5 +21,5 @@ export async function getTimeline(db: Db, userId: string, filter: TimelineFilter
     }).from(maintenanceRecords).innerJoin(maintenanceItems, eq(maintenanceRecords.itemCode, maintenanceItems.code))
       .where(eq(maintenanceRecords.vehicleId, vehicleId)),
   ])
-  return { vehicleLabel: [ctx.title, ctx.subtitle].join(' · '), ...buildTimeline({ readings, records }, filter) }
+  return { vehicleTitle: ctx.title, vehicleSubtitle: ctx.subtitle, ...buildTimeline({ readings, records }, filter) }
 }

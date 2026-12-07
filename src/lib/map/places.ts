@@ -53,6 +53,9 @@ export function toPlaces(docs: KakaoPlaceDoc[]): Place[] {
 /** 위치를 못 쓸 때 기준점 (설계: 서울시청) */
 export const CITY_HALL = { lat: 37.5666805, lng: 126.9784147, label: '서울시청' }
 
+/** 대략 국내 좌표인지 (기름값 · 세차장 자료는 국내만 있음). NaN 이면 false */
+export const isInKorea = (lat: number, lng: number) => lat >= 33 && lat <= 39 && lng >= 124 && lng <= 132
+
 /** 보이는 탭 (Figma 19:90 휘발유 4개 · 19:659 전기차는 충전소가 맨 앞, 세차장은 주유소 바로 뒤, 주차장은 Figma 에 없어 맨 뒤에 덧붙임). 차가 없으면 모두 */
 export function categoriesFor(fuel: FuelType | null) {
   const keys: MapCategoryKey[] = fuel === 'EV' ? ['ev', 'repair', 'tire', 'wash', 'parking'] : fuel ? ['repair', 'tire', 'gas', 'wash', 'parking'] : ['repair', 'tire', 'gas', 'wash', 'ev', 'parking']

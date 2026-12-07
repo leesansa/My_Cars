@@ -15,7 +15,7 @@ export async function getInbox(db: Db, userId: string, filter: 'all' | 'unread')
     countUnread(db, userId),
   ])
   return {
-    vehicleLabel: ctx ? [ctx.title, ctx.subtitle].join(' · ') : '',
+    vehicleLabel: ctx?.label ?? '',
     unread,
     total: rows.length,
     groups: buildInboxGroups(rows),

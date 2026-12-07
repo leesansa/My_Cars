@@ -117,7 +117,8 @@ export interface TimelineEntry {
 }
 
 export interface Timeline {
-  vehicleLabel: string
+  vehicleTitle: string
+  vehicleSubtitle: string
   latestReading: { km: string; note: string }
   count: number
   groups: { month: string; entries: TimelineEntry[] }[]

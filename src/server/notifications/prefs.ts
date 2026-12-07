@@ -1,13 +1,12 @@
 // 알림 설정(종류별 켜기 · 전체 끄기)과 구독 기기 목록. 설정 행이 없으면 기본값(모두 켜짐)
 import { and, asc, eq } from 'drizzle-orm'
-import type { AlertPrefs } from '@/lib/domain/alerts'
+import { type AlertPrefs, DEFAULT_PREFS } from '@/lib/domain/alerts'
 import { toKstDate } from '@/lib/domain/dates'
 import { formatMonthDay } from '@/lib/format'
 import { deviceLabel } from '@/lib/notifications/device'
 import type { NotificationSettings } from '@/types'
 import type { Db } from '@/server/db/client'
 import { notificationPrefs, pushSubscriptions } from '@/server/db/schema'
-import { DEFAULT_PREFS } from './daily'
 
 export const PREF_KEYS = ['allOff', 'dueSoon', 'overdue', 'seasonal'] as const
 export type PrefKey = (typeof PREF_KEYS)[number]

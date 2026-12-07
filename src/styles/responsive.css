@@ -864,10 +864,6 @@
     align-self: center;
     font-size: 12px;
   }
-
-  .inbox__empty-title {
-    font-size: 22px;
-  }
 }
 
 /* ── 지도 데스크톱 (Figma 19:90: 지도 756 · 목록 432, 높이 480) ── */

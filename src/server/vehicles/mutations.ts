@@ -46,8 +46,10 @@ export async function addOdometerReading(db: Db, userId: string, input: unknown,
 async function currentSuggestion(db: Db, userId: string) {
   const vehicle = await getUserVehicle(db, userId)
   if (!vehicle) return null
-  const readings = await readingsOf(db, vehicle.id)
-  const [dismissal] = await db.select().from(calibrationDismissals).where(eq(calibrationDismissals.vehicleId, vehicle.id))
+  const [readings, [dismissal]] = await Promise.all([
+    readingsOf(db, vehicle.id),
+    db.select().from(calibrationDismissals).where(eq(calibrationDismissals.vehicleId, vehicle.id)),
+  ])
   const suggestion = calibrationSuggestion(readings, vehicle.dailyKm, dismissal?.dismissedAtReadingId ?? null)
   return suggestion && { vehicle, readings, suggestion }
 }
