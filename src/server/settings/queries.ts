@@ -1,7 +1,9 @@
-// 설정 화면 조회: 내 차 요약 · 로그인 계정 · 알림 설정과 구독 기기
+// 설정 화면 조회: 내 차 요약 · 로그인 계정 · 알림 설정과 구독 기기 · 지도 북마크
 import { eq } from 'drizzle-orm'
 import { monthlyFromDaily } from '@/lib/domain/odometer'
 import { formatKm } from '@/lib/format'
+import type { Bookmark } from '@/lib/map/bookmarks'
+import { listBookmarks } from '@/server/bookmarks/bookmarks'
 import type { Db } from '@/server/db/client'
 import { accounts } from '@/server/db/schema'
 import { getNotificationSettings } from '@/server/notifications/prefs'
@@ -26,7 +28,7 @@ export async function getSettings(db: Db, userId: string): Promise<SettingsView 
 }
 
 /** 설정 페이지 한 번에: 차가 없으면 null (→ 온보딩) */
-export async function getSettingsPage(db: Db, userId: string): Promise<{ settings: SettingsView; notifications: NotificationSettings } | null> {
-  const [settings, notifications] = await Promise.all([getSettings(db, userId), getNotificationSettings(db, userId)])
-  return settings && { settings, notifications }
+export async function getSettingsPage(db: Db, userId: string): Promise<{ settings: SettingsView; notifications: NotificationSettings; bookmarks: Bookmark[] } | null> {
+  const [settings, notifications, bookmarks] = await Promise.all([getSettings(db, userId), getNotificationSettings(db, userId), listBookmarks(db, userId)])
+  return settings && { settings, notifications, bookmarks }
 }

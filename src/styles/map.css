@@ -509,3 +509,34 @@
     box-shadow: none;
   }
 }
+
+/* ── 북마크 별 (Figma 없음: 기본 화면). 카드 첫 줄 오른쪽 끝, 나머지 줄은 전체 폭 ── */
+.map__place {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.map__place > :not(.map__place-main, .map__bookmark) {
+  grid-column: 1 / -1;
+}
+
+.map__bookmark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 20px;
+  color: var(--c-sub);
+  cursor: pointer;
+}
+
+.map__bookmark.is-on {
+  color: var(--c-primary);
+}
+
+.map__bookmark:hover {
+  background: var(--c-pastel);
+}
