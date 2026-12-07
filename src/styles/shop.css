@@ -170,3 +170,63 @@
     box-shadow: none;
   }
 }
+
+/* ── 검색 추이 카드 (쇼핑인사이트, Figma 없음: 기본 화면) ── */
+.shop__trend {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--c-line);
+  border-radius: 11px;
+  background: var(--c-paper);
+}
+
+.shop__trend-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--c-ink);
+}
+
+.shop__trend-bars {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  align-items: end;
+  gap: 4px;
+  height: 120px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shop__trend-bar {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  gap: 3px;
+  height: 100%;
+  min-width: 0;
+}
+
+.shop__trend-fill {
+  align-self: end;
+  width: 100%;
+  height: var(--progress);
+  min-height: 2px;
+  border-radius: 3px 3px 0 0;
+  background: var(--c-primary);
+}
+
+.shop__trend-month {
+  font-size: 10px;
+  color: var(--c-sub);
+}
+
+.shop__trend-text {
+  font-size: 13px;
+  color: var(--c-ink);
+}
+
+.shop__trend-source {
+  font-size: 11px;
+  color: var(--c-sub);
+}
