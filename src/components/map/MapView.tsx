@@ -1,18 +1,26 @@
 'use client'
 // 주변 장소 지도 (Figma 19:90 정비소 · 19:659 충전소 · 19:1213 위치 없음 · 19:1761 로딩 · 19:1985 실패)
 import { useState } from 'react'
+import { showToast } from '@/components/common/Toast'
+import { LOGIN_FOR_BOOKMARK, useBookmarks } from '@/hooks/useBookmarks'
 import { useKakaoMap } from '@/hooks/useKakaoMap'
+import { type Bookmark, isBookmarkCategory } from '@/lib/map/bookmarks'
 import { formatPrice, OPINET_PRODUCTS, type OpinetProduct, RADII, type RadiusKm, type StationSort } from '@/lib/map/fuel'
 import { mechanicalLabel } from '@/lib/map/parking'
 import type { MapCategoryKey } from '@/lib/map/places'
 import { WASH_KINDS, type WashKind, washPrices } from '@/lib/map/wash'
+import type { ActionResult } from '@/types'
 
 const SORTS: { key: StationSort; label: string }[] = [{ key: 'price', label: '최저가순' }, { key: 'distance', label: '거리순' }]
 
-export function MapView({ categories, initial, prod }: {
+export function MapView({ categories, initial, prod, bookmarks, loggedIn, saveBookmark }: {
   categories: { key: MapCategoryKey; label: string; icon: string }[]
   initial: MapCategoryKey
   prod: OpinetProduct | null
+  /** 내 북마크 (로그인하지 않았으면 빈 목록) */
+  bookmarks: Bookmark[]
+  loggedIn: boolean
+  saveBookmark: (place: Omit<Bookmark, 'id'>, on: boolean) => Promise<ActionResult>
 }) {
   const [category, setCategory] = useState(initial)
   const [query, setQuery] = useState('')
@@ -20,11 +28,16 @@ export function MapView({ categories, initial, prod }: {
   const [radius, setRadius] = useState<RadiusKm>(5)
   const [washKind, setWashKind] = useState<WashKind>('auto')
   const [noMech, setNoMech] = useState(false)
-  const { boxRef, ...m } = useKakaoMap(category, prod, sort, radius, washKind, noMech)
+  const [onlyBookmarks, setOnlyBookmarks] = useState(false)
+  const bm = useBookmarks(bookmarks, loggedIn, saveBookmark)
+  const bookmarkable = isBookmarkCategory(category) ? category : null
+  const pinned = onlyBookmarks && bookmarkable ? bm.list : null
+  const { boxRef, ...m } = useKakaoMap(category, prod, sort, radius, washKind, noMech, pinned)
   const label = categories.find((c) => c.key === category)?.label ?? ''
   const listState = m.sdk === 'failed' ? 'error' : m.sdk === 'loading' || !m.center ? 'loading' : m.list
-  // 정렬 · 반경 버튼: 기름값이 왔거나 오는 중일 때 (반경을 바꿔 다시 불러오는 동안 버튼이 사라지지 않게)
-  const pricing = ((category === 'gas' && !!prod) || category === 'wash') && (m.priced || listState === 'loading')
+  // 정렬 · 반경 버튼: 기름값이 왔거나 오는 중일 때 (반경을 바꿔 다시 불러오는 동안 버튼이 사라지지 않게). 북마크만 볼 때는 숨김
+  const pricing = !pinned && ((category === 'gas' && !!prod) || category === 'wash') && (m.priced || listState === 'loading')
+  const title = pinned ? `북마크한 ${label}` : `주변 ${label}`
 
   return (
     <>
@@ -80,7 +93,7 @@ export function MapView({ categories, initial, prod }: {
 
         <section className="map__list" aria-labelledby="places-title" aria-busy={listState === 'loading'}>
           <div className="map__list-head">
-            <h2 className="map__list-title" id="places-title">{listState === 'ok' ? `주변 ${label} ${m.places.length}곳` : `주변 ${label}`}</h2>
+            <h2 className="map__list-title" id="places-title">{listState === 'ok' ? `${title} ${m.places.length}곳` : title}</h2>
             {pricing ? (
               <div className="map__sort" role="group" aria-label={`${category === 'wash' ? '세차 요금' : prod ? `${OPINET_PRODUCTS[prod]} 가격` : ''} 정렬`}>
                 {SORTS.map((s) => (
@@ -89,6 +102,14 @@ export function MapView({ categories, initial, prod }: {
               </div>
             ) : <span className="map__list-sort">가까운 거리순</span>}
           </div>
+          {bookmarkable && (
+            <div className="map__sort" role="group" aria-label="북마크 보기">
+              <button type="button" className={`map__sort-button${pinned ? ' is-on' : ''}`} aria-pressed={!!pinned}
+                onClick={() => (loggedIn ? setOnlyBookmarks((v) => !v) : showToast(LOGIN_FOR_BOOKMARK))}>
+                <span aria-hidden="true">{pinned ? '★' : '☆'} </span>북마크만 보기
+              </button>
+            </div>
+          )}
           {pricing && sort === 'price' && category === 'wash' && (
             <div className="map__sort" role="group" aria-label="요금을 비교할 세차 종류">
               {(Object.keys(WASH_KINDS) as WashKind[]).map((k) => (
@@ -113,7 +134,8 @@ export function MapView({ categories, initial, prod }: {
           {listState === 'ok' && m.priced && category === 'wash' && <p className="map__list-note">요금은 세차맵(washmap.app)에서 모은 정보라 오래됐을 수 있어요. 최저가순은 {WASH_KINDS[washKind]} 요금이 있는 곳을 먼저, 나머지는 가까운 순으로 보여요.</p>}
           {listState === 'ok' && m.priced && category === 'gas' && prod && <p className="map__list-note">{OPINET_PRODUCTS[prod]} 1L 가격 · 오피넷 기준이며 실제와 다를 수 있어요.</p>}
           {listState === 'loading' && <p className="map__list-msg" role="status">주변 장소를 불러오는 중이에요.</p>}
-          {listState === 'empty' && <p className="map__list-msg">반경 {m.priced && category === 'gas' ? radius : 5}km 안에 {label}이(가) 없어요. 다른 지역을 검색해 보세요.</p>}
+          {listState === 'empty' && pinned && <p className="map__list-msg">북마크한 {label}이(가) 없어요. 목록에서 ☆을 눌러 추가해 보세요.</p>}
+          {listState === 'empty' && !pinned && <p className="map__list-msg">반경 {m.priced && category === 'gas' ? radius : 5}km 안에 {label}이(가) 없어요. 다른 지역을 검색해 보세요.</p>}
           {listState === 'error' && <p className="map__list-msg">주변 장소를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>}
           {listState === 'ok' && (
             <ol className="map__places">
@@ -124,6 +146,12 @@ export function MapView({ categories, initial, prod }: {
                     <span className="map__place-name">{p.name}</span>
                     <span className="map__place-dist">{p.distance}</span>
                   </button>
+                  {bookmarkable && (
+                    <button type="button" className={`map__bookmark${bm.isOn(bookmarkable, p.id) ? ' is-on' : ''}`} aria-pressed={bm.isOn(bookmarkable, p.id)}
+                      aria-label={`${p.name} 북마크`} onClick={() => bm.toggle(bookmarkable, p)}>
+                      <span aria-hidden="true">{bm.isOn(bookmarkable, p.id) ? '★' : '☆'}</span>
+                    </button>
+                  )}
                   {'prices' in p && (
                     <p className="map__place-price">
                       {sort === 'price' && p.prices[washKind] != null
