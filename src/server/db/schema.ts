@@ -2,7 +2,7 @@
 // 마이그레이션은 추가형만 (설계 13.3): 테이블 · nullable 컬럼 추가. 삭제 · 이름 바꾸기는 두 번의 배포로 나눈다.
 // 시각은 timestamptz(UTC), 날짜만 의미 있는 값(정비일 · 실측일)은 date('YYYY-MM-DD', 한국 시간 기준 날짜) 문자열로 다룬다.
 import { sql } from 'drizzle-orm'
-import { boolean, date, index, integer, pgEnum, pgTable, primaryKey, text, timestamp, unique } from 'drizzle-orm/pg-core'
+import { boolean, date, doublePrecision, index, integer, pgEnum, pgTable, primaryKey, text, timestamp, unique } from 'drizzle-orm/pg-core'
 
 const id = () => text('id').primaryKey().$defaultFn(() => crypto.randomUUID())
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true, mode: 'string' })
@@ -223,3 +223,23 @@ export const demoPushSends = pgTable('demo_push_sends', {
   endpointHash: text('endpoint_hash').primaryKey(),
   lastSentAt: timestamptz('last_sent_at').notNull(),
 })
+
+// ── 지도 북마크 ── 장소 종류(정비소 · 주유소 · 세차장 · 주차장)별로 따로. 장소는 외부(카카오 · 오피넷 · 세차장 자료) id 라
+// 다시 찾지 않고 보여 줄 수 있게 이름 · 주소 · 좌표를 함께 저장한다. 종류는 앞으로 늘 수 있어 enum 대신 text
+export const placeBookmarks = pgTable(
+  'place_bookmarks',
+  {
+    id: id(),
+    userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    category: text('category').notNull(),
+    placeId: text('place_id').notNull(),
+    name: text('name').notNull(),
+    address: text('address').notNull(),
+    phone: text('phone'),
+    url: text('url').notNull(),
+    lat: doublePrecision('lat').notNull(),
+    lng: doublePrecision('lng').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [unique('place_bookmarks_user_place_uq').on(t.userId, t.category, t.placeId)],
+)

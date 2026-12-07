@@ -1,10 +1,11 @@
 'use server'
-// 설정 화면 저장: 알림 종류 켜기/끄기, 구독 기기 해제, 회원 탈퇴
+// 설정 화면 저장: 알림 종류 켜기/끄기, 구독 기기 해제, 지도 북마크 삭제, 회원 탈퇴
 import { revalidatePath } from 'next/cache'
 import type { ActionResult } from '@/types'
 import { deleteAccount } from '@/server/account/delete'
 import { signOut } from '@/server/auth/config'
 import { DEMO_BLOCKED, requireWriter } from '@/server/auth/session'
+import { removeBookmark } from '@/server/bookmarks/bookmarks'
 import { getDb } from '@/server/db/client'
 import { removeDevice, setPref } from '@/server/notifications/prefs'
 
@@ -22,6 +23,15 @@ export async function removeDeviceAction(id: string): Promise<ActionResult> {
   await removeDevice(getDb(), userId, id)
   revalidatePath('/settings')
   return {}
+}
+
+/** 폼 action 에 종류 · 장소 id 를 묶어 쓴다 */
+export async function removeBookmarkAction(category: string, placeId: string): Promise<void> {
+  const userId = await requireWriter()
+  if (!userId) return
+  await removeBookmark(getDb(), userId, category, placeId)
+  revalidatePath('/settings')
+  revalidatePath('/map')
 }
 
 export async function logoutAction() {

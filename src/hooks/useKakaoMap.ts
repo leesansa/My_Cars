@@ -3,6 +3,7 @@
 // 화면(MapView)은 그리기만 하고, 지도 객체 · 검색 상태는 여기서 관리한다
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { type OpinetProduct, type RadiusKm, sortStations, type Station, type StationSort } from '@/lib/map/fuel'
+import { type Bookmark, bookmarksNear } from '@/lib/map/bookmarks'
 import { isMechanical, type Parking } from '@/lib/map/parking'
 import { sortWashes, type Wash, type WashKind } from '@/lib/map/wash'
 import { CITY_HALL, type KakaoPlaceDoc, MAP_CATEGORIES, type MapCategoryKey, type Place, toPlaces } from '@/lib/map/places'
@@ -41,8 +42,8 @@ function loadSdk(appKey: string): Promise<Kakao> {
   })
 }
 
-/** prod: 주유소 탭에서 오피넷 기름값을 붙일 제품 코드(없으면 카카오 거리순만). sort · radius: 요금이 있을 때의 정렬 · 주유소 반경(km). washKind: 세차장 최저가순의 세차 종류. noMech: 주차장에서 기계식으로 확인된 곳을 뺀다 */
-export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null, sort: StationSort, radius: RadiusKm, washKind: WashKind, noMech: boolean) {
+/** prod: 주유소 탭에서 오피넷 기름값을 붙일 제품 코드(없으면 카카오 거리순만). sort · radius: 요금이 있을 때의 정렬 · 주유소 반경(km). washKind: 세차장 최저가순의 세차 종류. noMech: 주차장에서 기계식으로 확인된 곳을 뺀다. pinned: '북마크만 보기'면 내 북마크 (검색 결과 대신 보여 준다) */
+export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null, sort: StationSort, radius: RadiusKm, washKind: WashKind, noMech: boolean, pinned: Bookmark[] | null) {
   const boxRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<Kakao>(null)
   const overlaysRef = useRef<Kakao[]>([])
@@ -174,14 +175,15 @@ export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null
   const fresh = result.key === currentKey
   const stations = fresh ? result.stations : undefined
   const washes = fresh ? result.washes : undefined
-  const mechKnown = fresh && !!result.mech
+  const mechKnown = !pinned && fresh && !!result.mech
   const places = useMemo((): (Place | Station | Wash | Parking)[] => (
-    stations ? sortStations(stations, sort).slice(0, MAX_PLACES)
+    pinned ? (center ? bookmarksNear(pinned, category, center.lat, center.lng) : NO_PLACES)
+      : stations ? sortStations(stations, sort).slice(0, MAX_PLACES)
       : washes ? sortWashes(washes, sort, washKind).slice(0, MAX_PLACES)
         : !fresh ? NO_PLACES
           : (mechKnown && noMech ? result.places.filter((p) => !isMechanical(p)) : result.places).slice(0, MAX_PLACES)
-  ), [stations, washes, sort, washKind, fresh, mechKnown, noMech, result.places])
-  const list: ListState = fresh ? result.status : 'loading'
+  ), [pinned, center, category, stations, washes, sort, washKind, fresh, mechKnown, noMech, result.places])
+  const list: ListState = pinned ? (!center ? 'loading' : places.length ? 'ok' : 'empty') : fresh ? result.status : 'loading'
   const selected = picked?.key === currentKey ? picked.id : null
 
   // 5) 마커: 번호 원(선택한 곳은 채움) + 내 위치 점
@@ -197,16 +199,17 @@ export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null
     ]
   }, [sdk, center, places, selected])
 
-  // 기름값 목록은 가격순이라 싼 곳이 지도 첫 범위(약 2km) 밖에 있다 → 중심과 목록 주유소가 모두 보이게 맞춘다
-  const priced = !!stations || !!washes
+  // 기름값 목록은 가격순이라 싼 곳이 지도 첫 범위(약 2km) 밖에 있다 → 중심과 목록 주유소가 모두 보이게 맞춘다 (북마크도 멀리 있을 수 있어 같게)
+  const priced = !pinned && (!!stations || !!washes)
+  const fit = priced || !!pinned
   useEffect(() => {
-    if (sdk !== 'ready' || !mapRef.current || !center || !priced || !places.length) return
+    if (sdk !== 'ready' || !mapRef.current || !center || !fit || !places.length) return
     const k = window.kakao
     const bounds = new k.maps.LatLngBounds()
     bounds.extend(new k.maps.LatLng(center.lat, center.lng))
     places.forEach((p) => bounds.extend(new k.maps.LatLng(p.lat, p.lng)))
     mapRef.current.setBounds(bounds, 32, 32, 32, 32) // 가장자리 번호 원이 잘리지 않게 여백
-  }, [sdk, center, places, priced])
+  }, [sdk, center, places, fit])
 
   /** 주소 · 지역으로 검색 위치 바꾸기: 주소 검색 → 없으면 장소 키워드 첫 결과 */
   const searchArea = useCallback((q: string) => {
