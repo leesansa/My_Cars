@@ -7,6 +7,8 @@ export type AlertType = 'DUE_SOON' | 'OVERDUE' | 'SEASONAL'
 /** 이미 만든 알림. createdAt 은 ISO(UTC) */
 export interface PriorNotification { dedupeKey: string; createdAt: string }
 export interface AlertPrefs { dueSoon: boolean; overdue: boolean; seasonal: boolean; allOff: boolean }
+/** 설정 행이 없을 때: 모두 켜짐 */
+export const DEFAULT_PREFS: AlertPrefs = { dueSoon: true, overdue: true, seasonal: true, allOff: false }
 export interface AlertCandidate { type: AlertType; itemCode: string | null; dedupeKey: string; guessed: boolean }
 
 const OVERDUE_MAX = 3 // 주기당 첫 알림 + 재알림 2회

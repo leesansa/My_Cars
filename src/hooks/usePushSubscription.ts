@@ -12,6 +12,14 @@ function keyToBytes(base64url: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0))
 }
 
+/** 서비스 워커를 등록하고 이 기기의 구독을 얻는다 (있으면 그대로, 없으면 새로) */
+async function ensureSubscription(): Promise<PushSubscription> {
+  const reg = await navigator.serviceWorker.register('/sw.js')
+  await navigator.serviceWorker.ready
+  return (await reg.pushManager.getSubscription())
+    ?? reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? '') })
+}
+
 async function detect(): Promise<{ state: PushState; endpoint: string | null }> {
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
     // 아이폰 · 아이패드 Safari 는 홈 화면에 추가한 앱에서만 푸시를 쓸 수 있다
@@ -48,9 +56,7 @@ export function usePushSubscription() {
         setState('denied')
         return
       }
-      const reg = await navigator.serviceWorker.register('/sw.js')
-      await navigator.serviceWorker.ready
-      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? '') })
+      const sub = await ensureSubscription()
       const res = await fetch('/api/push/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(sub) })
       if (!res.ok) throw new Error(`구독을 저장하지 못했어요 (${res.status})`)
       setEndpoint(sub.endpoint)
@@ -70,10 +76,7 @@ export function usePushSubscription() {
         setState('denied')
         return '알림이 차단돼 있어요. 브라우저 사이트 설정에서 알림을 허용해 주세요.'
       }
-      const reg = await navigator.serviceWorker.register('/sw.js')
-      await navigator.serviceWorker.ready
-      const sub = (await reg.pushManager.getSubscription())
-        ?? await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? '') })
+      const sub = await ensureSubscription()
       const res = await fetch('/api/push/demo-test', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(sub) })
       setState('idle')
       if (res.ok) return '테스트 알림을 보냈어요. 잠시 뒤 이 기기에 도착해요.'

@@ -13,8 +13,8 @@ export async function openNotificationAction(id: string) {
   // 데모는 여러 사람이 같이 보는 예시라 읽음 표시를 바꾸지 않는다
   const url = isDemoUser(userId) ? await notificationUrl(getDb(), userId, id) : await openNotification(getDb(), userId, id)
   revalidatePath('/notifications')
-  // 주소는 일일 작업이 만든 내부 경로뿐이지만, 혹시 몰라 '/' 로 시작하는 것만 따른다
-  redirect(url?.startsWith('/') && !url.startsWith('//') ? url : '/notifications')
+  // 주소는 일일 작업이 만든 내부 경로뿐이지만, 혹시 몰라 '/' 로 시작하는 것만 따른다 ('//' · '/\' 는 브라우저가 다른 사이트로 읽음)
+  redirect(url && /^\/(?![/\\])/.test(url) ? url : '/notifications')
 }
 
 export async function markAllReadAction() {

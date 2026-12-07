@@ -1,7 +1,7 @@
 // 일일 알림 작업 (설계 10.2): 차마다 알림 후보 → 알림함에 저장(dedupe_key 로 한 번만) → 새로 생긴 것만 묶어서 푸시
 // 푸시 구독이 없어도 알림함에는 기록된다. 발송 실패는 로그만 남긴다(알림함엔 이미 있음)
 import { and, eq, inArray } from 'drizzle-orm'
-import { alertCandidates, type AlertPrefs } from '@/lib/domain/alerts'
+import { alertCandidates, DEFAULT_PREFS } from '@/lib/domain/alerts'
 import { toKstDate } from '@/lib/domain/dates'
 import { seasonalItemsFor, seasonOf } from '@/lib/domain/season'
 import { bundlePush, itemMessage, type Message, seasonalMessage } from '@/lib/notifications/message'
@@ -9,8 +9,6 @@ import type { Db } from '@/server/db/client'
 import { notificationPrefs, notifications, seasonalItems, users, vehicles } from '@/server/db/schema'
 import type { PushPayload } from '@/server/push/send'
 import { loadReferenceData, loadVehicleContext } from '@/server/vehicles/context'
-
-export const DEFAULT_PREFS: AlertPrefs = { dueSoon: true, overdue: true, seasonal: true, allOff: false }
 
 type Push = (userId: string, payload: PushPayload) => Promise<unknown>
 
