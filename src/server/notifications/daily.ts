@@ -16,6 +16,7 @@ type Push = (userId: string, payload: PushPayload) => Promise<unknown>
 
 export async function runDailyNotifications(db: Db, now: Date, push: Push): Promise<{ users: number; created: number; pushed: number }> {
   const today = toKstDate(now)
+  const { season } = seasonOf(today)
   // 차가 있고 데모가 아닌 사용자 (전체 끄기는 아래 alertCandidates 가 빈 목록으로 거른다)
   const owners = await db.selectDistinct({ userId: vehicles.userId }).from(vehicles)
     .innerJoin(users, eq(users.id, vehicles.userId)).where(eq(users.isDemo, false))
@@ -42,7 +43,6 @@ export async function runDailyNotifications(db: Db, now: Date, push: Push): Prom
       const rows: (Message & { type: 'DUE_SOON' | 'OVERDUE' | 'SEASONAL'; itemCode: string | null; dedupeKey: string; name: string })[] = []
       for (const c of alertCandidates({ vehicleId, results, prior, prefs, today })) {
         if (c.type === 'SEASONAL') {
-          const { season } = seasonOf(today)
           const labels = seasonalItemsFor(allSeasonal, season, ctx.vehicle.fuelType).sort((a, b) => a.sortOrder - b.sortOrder).map((i) => i.label)
           rows.push({ ...c, ...seasonalMessage(season, labels), name: '계절 점검' })
           continue
@@ -62,7 +62,8 @@ export async function runDailyNotifications(db: Db, now: Date, push: Push): Prom
       if (!inserted.length) continue
       created += inserted.length
 
-      const fresh = rows.filter((r) => inserted.some((i) => i.dedupeKey === r.dedupeKey))
+      const insertedKeys = new Set(inserted.map((i) => i.dedupeKey))
+      const fresh = rows.filter((r) => insertedKeys.has(r.dedupeKey))
       try {
         await push(userId, bundlePush(fresh, fresh.map((r) => r.name)))
         pushed++

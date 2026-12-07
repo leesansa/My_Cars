@@ -26,7 +26,6 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
   const userId = await requirePageUser()
   const data = await getTimeline(getDb(), userId, filter)
   if (!data) redirect('/onboarding')
-  const [title, subtitle] = [data.vehicleLabel.split(' · ')[0], data.vehicleLabel.split(' · ').slice(1).join(' · ')]
 
   return (
     <PageLayout className="records" active="dashboard">
@@ -40,7 +39,7 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
         <section className="records__car" aria-label="차량과 최신 계기판 실측">
           <div className="records__car-name">
             <span className="records__car-icon"><span className="icon icon--car" /></span>
-            <span><b>{title}</b><small>{subtitle}</small></span>
+            <span><b>{data.vehicleTitle}</b><small>{data.vehicleSubtitle}</small></span>
           </div>
           <div className="records__car-odo">
             <small>최근 계기판 실측</small>

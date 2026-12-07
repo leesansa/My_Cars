@@ -18,7 +18,7 @@ export async function getSettings(db: Db, userId: string): Promise<SettingsView 
   if (!ctx) return null
   const { vehicle, model } = ctx
   return {
-    vehicleLabel: [ctx.title, ctx.subtitle].join(' · '),
+    vehicleLabel: ctx.label,
     vehicleInfo: `${model ? `${model.maker} ${model.name}` : vehicle.customModelName} · ${vehicle.modelYear}년식`,
     dailyKm: `${formatKm(vehicle.dailyKm)} km · 월 약 ${formatKm(monthlyFromDaily(vehicle.dailyKm))} km`,
     loginProvider: (account && PROVIDER_LABELS[account.provider]) ?? '소셜 계정',

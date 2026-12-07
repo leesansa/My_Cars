@@ -23,6 +23,9 @@ export type SdkState = 'loading' | 'ready' | 'failed'
 export type ListState = 'loading' | 'ok' | 'empty' | 'error'
 export interface Center { lat: number; lng: number; label: string; mine: boolean }
 
+/** 응답이 2xx 가 아니면 실패로 (부르는 쪽이 카카오 목록으로 대신한다) */
+const getJson = (r: Response) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))
+
 const searchKey = (c: Center, category: string, radius: number) => `${c.lat},${c.lng},${category}${category === 'gas' ? `,${radius}` : ''}`
 
 function loadSdk(appKey: string): Promise<Kakao> {
@@ -141,7 +144,7 @@ export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ places: found.map((p) => ({ id: p.id, name: p.name, road: docs.get(p.id)!.road_address_name, jibun: docs.get(p.id)!.address_name })) }),
         })
-          .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+          .then(getJson)
           .then(
             (b: { mechanical: Record<string, string[]> }) => alive && setResult({ key, places: found.map((p): Parking => ({ ...p, mechanical: b.mechanical[p.id] ?? null })), mech: true, status: 'ok' }),
             () => alive && setResult({ key, places: found.slice(0, MAX_PLACES), status: 'ok' }),
@@ -152,15 +155,15 @@ export function useKakaoMap(category: MapCategoryKey, prod: OpinetProduct | null
     // 주유소: 오피넷 기름값을 먼저 부르고, 키가 없거나 실패하면 카카오 거리순 목록으로
     if (category === 'gas' && prod) {
       fetch(`/api/fuel/nearby?${new URLSearchParams({ lat: String(center.lat), lng: String(center.lng), prod, radius: String(radius) })}`)
-        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then(getJson)
         .then((b: { stations: Station[] }) => alive && setResult({ key, places: [], stations: b.stations, status: b.stations.length ? 'ok' : 'empty' }))
         .catch(() => alive && kakao())
     } else if (category === 'wash') {
       fetch(`/api/wash/nearby?${new URLSearchParams({ lat: String(center.lat), lng: String(center.lng) })}`)
-        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then(getJson)
         .then((b: { washes: Wash[] }) => alive && setResult({ key, places: [], washes: b.washes, status: b.washes.length ? 'ok' : 'empty' }))
         .catch(() => alive && kakao())
-    } else if (category === 'parking' && cat.code) parking()
+    } else if (category === 'parking') parking()
     else kakao()
     return () => {
       alive = false
