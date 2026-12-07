@@ -12,7 +12,7 @@ export interface TimelineSource {
 
 const monthOf = (date: IsoDate) => `${date.slice(0, 4)}년 ${Number(date.slice(5, 7))}월`
 
-export function buildTimeline(src: TimelineSource, filter: TimelineFilter): Omit<Timeline, 'vehicleLabel'> {
+export function buildTimeline(src: TimelineSource, filter: TimelineFilter): Omit<Timeline, 'vehicleTitle' | 'vehicleSubtitle'> {
   const linked = new Set(src.records.map((r) => r.odometerReadingId).filter(Boolean))
   const readingById = new Map(src.readings.map((r) => [r.id, r]))
 

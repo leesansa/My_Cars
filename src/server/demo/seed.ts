@@ -22,9 +22,11 @@ const REAL_DAILY = 45
 const at9 = (d: IsoDate) => `${d}T00:00:00.000Z`
 
 export async function resetDemo(db: Db, today: IsoDate): Promise<void> {
-  const ruleRows = await db.select().from(maintenanceRules).where(eq(maintenanceRules.fuelType, 'GASOLINE'))
+  const [ruleRows, allSeasonal] = await Promise.all([
+    db.select().from(maintenanceRules).where(eq(maintenanceRules.fuelType, 'GASOLINE')),
+    db.select().from(seasonalItems),
+  ])
   const items = applicableRules(ruleRows, 'GASOLINE', MODEL_ID).map((r) => r.itemCode)
-  const allSeasonal = await db.select().from(seasonalItems)
   const { season, seasonKey } = seasonOf(today)
   const seasonList = seasonalItemsFor(allSeasonal, season, 'GASOLINE').sort((a, b) => a.sortOrder - b.sortOrder)
   const checked = seasonList.slice(0, 1)

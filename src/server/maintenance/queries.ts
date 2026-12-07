@@ -33,7 +33,7 @@ export async function getItemDetail(db: Db, userId: string, itemCode: string, to
   return {
     itemCode,
     name: item.name,
-    vehicleLabel: `${ctx.title} · ${ctx.subtitle}`,
+    vehicleLabel: ctx.label,
     description: item.description,
     mapKeyword: item.mapKeyword,
     shopKeyword: item.shopKeyword,

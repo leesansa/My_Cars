@@ -25,7 +25,7 @@ beforeEach(async () => {
 describe('getTimeline (Figma 13:90)', () => {
   it('차량 · 최근 실측 · 월별 기록 4개', async () => {
     const tl = await getTimeline(t.db, 'a', 'all')
-    expect(tl).toMatchObject({ vehicleLabel: '내 아반떼 · CN7 · 2021 · 가솔린', count: 4, latestReading: { km: '43,100 km', note: '11/27 · 정비 기록에서 반영' } })
+    expect(tl).toMatchObject({ vehicleTitle: '내 아반떼', vehicleSubtitle: 'CN7 · 2021 · 가솔린', count: 4, latestReading: { km: '43,100 km', note: '11/27 · 정비 기록에서 반영' } })
     expect(tl?.groups.map((g) => g.entries.map((e) => e.badge))).toEqual([
       ['계기판 실측 연동', '직접 입력'], ['과거 정비 기록'], ['차량 등록 시 입력한 월 단위 기록'],
     ])

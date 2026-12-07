@@ -36,5 +36,5 @@ export async function getVehicleSummary(db: Db, userId: string) {
   const { vehicle, model } = row
   const title = vehicle.nickname ?? model?.name ?? vehicle.customModelName ?? '내 차'
   const subtitle = [model?.generation, vehicle.modelYear, FUEL_LABELS[vehicle.fuelType]].filter(Boolean).join(' · ')
-  return { vehicle, model, title, subtitle }
+  return { vehicle, model, title, subtitle, label: `${title} · ${subtitle}` }
 }
