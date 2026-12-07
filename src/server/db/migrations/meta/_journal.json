@@ -15,6 +15,13 @@
       "when": 1796547654218,
       "tag": "0001_eminent_weapon_omega",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796631199306,
+      "tag": "0002_tan_eternity",
+      "breakpoints": true
     }
   ]
 }

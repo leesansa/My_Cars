@@ -520,3 +520,44 @@
     box-shadow: none;
   }
 }
+
+/* ── 지도 북마크 (Figma 없음: 기본 화면) ── */
+.settings__bookmark-group {
+  display: grid;
+  gap: 4px;
+}
+
+.settings__bookmark-kind {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.settings__bookmarks {
+  display: grid;
+}
+
+.settings__bookmark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-top: 1px solid #e8eef6;
+}
+
+.settings__bookmark-text {
+  min-width: 0;
+}
+
+/* 삭제 버튼은 폼 안에 있어 폼을 오른쪽 끝으로 민다 */
+.settings__bookmark > form {
+  margin-left: auto;
+}
+
+.settings__bookmark-name {
+  color: var(--c-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
