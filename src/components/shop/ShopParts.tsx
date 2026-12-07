@@ -29,3 +29,22 @@ export function ShopNotes() {
     </div>
   )
 }
+
+/** 지난 12개월 검색 클릭 추이 (네이버 쇼핑인사이트, 가장 많은 달 = 100). 막대마다 값을 글로도 읽어 준다 */
+export function ShopTrend({ keyword, points, summary }: { keyword: string; points: { month: number; ratio: number }[]; summary: string[] }) {
+  return (
+    <section className="shop__trend" aria-labelledby="shop-trend-title">
+      <h2 id="shop-trend-title" className="shop__trend-title">최근 1년 ‘{keyword}’ 검색 추이</h2>
+      <ol className="shop__trend-bars">
+        {points.map((p, i) => (
+          <li key={i} className="shop__trend-bar" style={{ '--progress': `${p.ratio}%` } as React.CSSProperties}>
+            <span className="shop__trend-fill" aria-hidden="true" />
+            <span className="shop__trend-month">{p.month}월<span className="sr-only"> {p.ratio}</span></span>
+          </li>
+        ))}
+      </ol>
+      {summary.map((s) => <p key={s} className="shop__trend-text">{s}</p>)}
+      <p className="shop__trend-source">가장 많이 찾은 달을 100으로 둔 상대값 · 자료: 네이버 데이터랩 쇼핑인사이트</p>
+    </section>
+  )
+}
