@@ -551,6 +551,11 @@
   min-width: 0;
 }
 
+/* 삭제 버튼은 폼 안에 있어 폼을 오른쪽 끝으로 민다 */
+.settings__bookmark > form {
+  margin-left: auto;
+}
+
 .settings__bookmark-name {
   color: var(--c-ink);
   text-decoration: underline;
