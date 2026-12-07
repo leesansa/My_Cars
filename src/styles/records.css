@@ -430,7 +430,3 @@
 .u436-no[aria-disabled="true"] { opacity: .45; }
 .u436 .u436-no:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 2px; }
 .u436 .u436-ok:focus-visible { outline: 2px solid var(--ux-danger); outline-offset: 2px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .u436 *, .u436 *::before, .u436 *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
-}

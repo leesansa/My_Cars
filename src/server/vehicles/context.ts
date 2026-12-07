@@ -25,16 +25,14 @@ export async function loadVehicleContext(db: Db, userId: string, reference?: Ref
     db.select().from(maintenanceRecords).where(eq(maintenanceRecords.vehicleId, vehicle.id)),
     reference ?? loadReferenceData(db),
   ])
-  const rules = ref.rules.filter((r) => r.fuelType === vehicle.fuelType)
-  const items = ref.items
-  const applicable = applicableRules(rules, vehicle.fuelType, vehicle.vehicleModelId)
-  const itemByCode = new Map(items.map((i) => [i.code, i]))
+  const applicable = applicableRules(ref.rules, vehicle.fuelType, vehicle.vehicleModelId)
+  const itemByCode = new Map(ref.items.map((i) => [i.code, i]))
 
   return {
     ...summary, readings, records, applicable, itemByCode,
     evaluate: (today: IsoDate) => evaluateVehicle(
       { modelYear: vehicle.modelYear, fuelType: vehicle.fuelType, vehicleModelId: vehicle.vehicleModelId, dailyKm: vehicle.dailyKm, readings, records },
-      rules, today,
+      ref.rules, today,
     ),
     estimate: (today: IsoDate) => estimateOdometer(readings, vehicle.dailyKm, today),
   }
