@@ -204,6 +204,30 @@
   color: #2e4968;
 }
 
+/* 지도를 옮긴 뒤 지금 중심에서 다시 검색 (Figma 디자인 없음: .map__where 와 같은 모양) */
+.map__search-here {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #c8d8e8;
+  border-radius: 22px;
+  background: rgb(255 255 255 / 95%);
+  box-shadow: 0 2px 6px rgb(46 73 104 / 18%);
+  font-size: 13px;
+  font-weight: 700;
+  color: #2e4968;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateX(-50%);
+  --icon: 14px;
+}
+
 .map__controls {
   position: absolute;
   top: 9px;

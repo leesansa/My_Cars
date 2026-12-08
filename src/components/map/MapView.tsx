@@ -71,6 +71,11 @@ export function MapView({ categories, initial, prod, bookmarks, loggedIn, saveBo
         <section className="map__canvas" aria-label="주변 장소 지도">
           <div ref={boxRef} className="map__box" />
           {m.center && m.sdk === 'ready' && <span className="map__where">{m.center.mine ? '내 위치' : `검색 위치 · ${m.center.label}`}</span>}
+          {m.sdk === 'ready' && m.moved && (
+            <button type="button" className="map__search-here" onClick={m.searchHere}>
+              <span className="icon icon--refresh" aria-hidden="true" />이 지역에서 다시 검색
+            </button>
+          )}
           {m.sdk === 'ready' && (
             <div className="map__controls">
               <button type="button" aria-label="확대" onClick={() => m.zoom(-1)}>+</button>
