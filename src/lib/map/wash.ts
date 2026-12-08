@@ -21,7 +21,10 @@ export function distanceM(lat1: number, lng1: number, lat2: number, lng2: number
 /** 기준점에서 radius(m) 안의 세차장 */
 export function nearbyWashRows(rows: WashRow[], lat: number, lng: number, radius: number): Wash[] {
   const out: Wash[] = []
+  // 위도 1도 ≈ 111km: 위도 차이만으로도 반경을 넘는 곳은 삼각함수 계산 전에 거른다
+  const maxLatDiff = radius / 111_000
   for (const [id, name, address, phone, la, ln, ...p] of rows) {
+    if (Math.abs(la - lat) > maxLatDiff) continue
     const meters = distanceM(lat, lng, la, ln)
     if (meters > radius) continue
     const prices: Wash['prices'] = {}

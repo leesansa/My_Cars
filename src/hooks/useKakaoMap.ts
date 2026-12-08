@@ -20,9 +20,9 @@ const RADIUS = 5000 // m
 const MAX_PLACES = 15
 const NO_PLACES: Place[] = [] // 매 렌더 새 배열이면 마커를 계속 다시 그린다
 
-export type SdkState = 'loading' | 'ready' | 'failed'
-export type ListState = 'loading' | 'ok' | 'empty' | 'error'
-export interface Center { lat: number; lng: number; label: string; mine: boolean }
+type SdkState = 'loading' | 'ready' | 'failed'
+type ListState = 'loading' | 'ok' | 'empty' | 'error'
+interface Center { lat: number; lng: number; label: string; mine: boolean }
 
 /** 응답이 2xx 가 아니면 실패로 (부르는 쪽이 카카오 목록으로 대신한다) */
 const getJson = (r: Response) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))

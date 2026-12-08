@@ -8,7 +8,7 @@ import { clearTouchedErrors, type ErrorTarget, errorTargets, initialState, isFie
 import { type FieldErrors, ONBOARDING_RECORD_ITEMS } from '@/lib/onboarding/schema'
 import type { VehicleModelOption } from '@/types'
 
-export type Step = 1 | 2 | 3
+type Step = 1 | 2 | 3
 
 export function useOnboardingForm({ models, today, submit }: {
   models: VehicleModelOption[]

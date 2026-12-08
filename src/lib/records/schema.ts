@@ -16,7 +16,7 @@ export function oilLabel(r: { oilProduct: string | null; oilViscosity: string | 
 /** 정비 날짜는 예정된 정비도 적을 수 있게 1년 뒤까지 고를 수 있다 */
 export const recordMaxDate = (today: IsoDate) => addMonths(today, 12)
 
-export const recordSchema = (today: IsoDate) =>
+const recordSchema = (today: IsoDate) =>
   z.object({
     date: z.string().refine(isRealDate, '날짜를 다시 확인해 주세요').refine((d) => d <= recordMaxDate(today), '정비 날짜는 1년 뒤까지 고를 수 있어요'),
     km: kmField('계기판 주행거리를 입력해 주세요'),
@@ -28,7 +28,7 @@ export const recordSchema = (today: IsoDate) =>
     filterProduct: optionalText(100, '오일필터 제품은 100자까지 쓸 수 있어요').default(null),
   })
 
-export const readingSchema = (today: IsoDate) =>
+const readingSchema = (today: IsoDate) =>
   z.object({
     date: pastDate(today, '날짜는 오늘 이후일 수 없어요'),
     km: kmField('계기판 주행거리를 입력해 주세요'),

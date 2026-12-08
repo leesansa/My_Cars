@@ -6,7 +6,7 @@ import type { Db } from '@/server/db/client'
 import { maintenanceRecords, maintenanceRules, odometerReadings, users, vehicles } from '@/server/db/schema'
 import { checkVehicleModel } from './mutations'
 
-export type OnboardingResult =
+type OnboardingResult =
   | { ok: true; vehicleId: string }
   | { ok: false; reason: 'INVALID'; fieldErrors: FieldErrors }
   | { ok: false; reason: 'ALREADY_REGISTERED' }

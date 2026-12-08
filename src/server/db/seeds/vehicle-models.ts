@@ -3,7 +3,7 @@
 // id 는 바꾸지 않는다(사용자 차량이 참조). 수소차 등 지원하지 않는 연료만 있는 모델은 넣지 않는다
 import type { FuelType } from '../../../lib/domain/types'
 
-export interface VehicleModelSeed {
+interface VehicleModelSeed {
   id: string
   maker: string
   name: string

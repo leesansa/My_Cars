@@ -1,7 +1,7 @@
 // 정비 항목 · 규칙 · 계절 점검 시드 (설계 6.2 · 6.3 표 그대로, 일반 참고값 초안). 계획 3 에서 이 상수로 DB 시드를 넣는다
 import { FUEL_TYPES, type FuelType, type Rule } from '../../../lib/domain/types'
 
-export interface MaintenanceItemSeed {
+interface MaintenanceItemSeed {
   code: string
   name: string
   description: string
@@ -10,7 +10,7 @@ export interface MaintenanceItemSeed {
   sortOrder: number
 }
 
-export interface SeasonalItemSeed {
+interface SeasonalItemSeed {
   id: string
   season: 'SPRING' | 'SUMMER' | 'FALL' | 'WINTER'
   label: string
