@@ -29,6 +29,6 @@ export const MODEL_CHOICE_CHECK: [
   { path: ['vehicleModelId'], message: '모델을 고르거나 "기타"에서 모델명을 입력해 주세요', when: () => true },
 ]
 
-export const vehicleEditSchema = (today: IsoDate) => z.object(vehicleFields(today)).refine(...MODEL_CHOICE_CHECK)
+const vehicleEditSchema = (today: IsoDate) => z.object(vehicleFields(today)).refine(...MODEL_CHOICE_CHECK)
 
 export const parseVehicleEdit = (input: unknown, today: IsoDate) => parseWith(vehicleEditSchema(today), input)

@@ -23,7 +23,7 @@ export const optionalText = (max: number, message: string) =>
   z.string().trim().max(max, message).nullable().transform((s) => (s ? s : null))
 
 /** zod 오류 → 경로('records.0.km')별 첫 문구 */
-export function toFieldErrors(error: z.ZodError): FieldErrors {
+function toFieldErrors(error: z.ZodError): FieldErrors {
   const out: FieldErrors = {}
   for (const issue of error.issues) out[issue.path.join('.') || '_'] ??= issue.message
   return out
