@@ -15,7 +15,7 @@ function longDate(date: IsoDate, today: IsoDate): string {
 /** '2025/12/01' */
 export const slashDate = (date: IsoDate) => date.replaceAll('-', '/')
 
-export function cycleLabel(rule: { intervalKm: number | null; intervalMonths: number | null }): string {
+function cycleLabel(rule: { intervalKm: number | null; intervalMonths: number | null }): string {
   const parts = [rule.intervalKm !== null && `${formatKm(rule.intervalKm)} km`, rule.intervalMonths !== null && `${rule.intervalMonths}개월`]
   return parts.filter(Boolean).join(' 또는 ')
 }

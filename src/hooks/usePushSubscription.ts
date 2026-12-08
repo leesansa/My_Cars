@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
-export type PushState = 'checking' | 'unsupported' | 'ios-guide' | 'denied' | 'idle' | 'subscribed' | 'working'
+type PushState = 'checking' | 'unsupported' | 'ios-guide' | 'denied' | 'idle' | 'subscribed' | 'working'
 
 // VAPID 공개키(base64url) → 브라우저 subscribe() 가 받는 바이트
 function keyToBytes(base64url: string): Uint8Array<ArrayBuffer> {

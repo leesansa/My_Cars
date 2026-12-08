@@ -14,7 +14,7 @@ export async function loadReferenceData(db: Db) {
   return { rules, items }
 }
 
-export type ReferenceData = Awaited<ReturnType<typeof loadReferenceData>>
+type ReferenceData = Awaited<ReturnType<typeof loadReferenceData>>
 
 export async function loadVehicleContext(db: Db, userId: string, reference?: ReferenceData) {
   const summary = await getVehicleSummary(db, userId)

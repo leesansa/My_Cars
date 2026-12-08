@@ -8,8 +8,8 @@ import type { NotificationSettings } from '@/types'
 import type { Db } from '@/server/db/client'
 import { notificationPrefs, pushSubscriptions } from '@/server/db/schema'
 
-export const PREF_KEYS = ['allOff', 'dueSoon', 'overdue', 'seasonal'] as const
-export type PrefKey = (typeof PREF_KEYS)[number]
+const PREF_KEYS = ['allOff', 'dueSoon', 'overdue', 'seasonal'] as const
+type PrefKey = (typeof PREF_KEYS)[number]
 
 export async function getPrefs(db: Db, userId: string): Promise<AlertPrefs> {
   const [row] = await db.select().from(notificationPrefs).where(eq(notificationPrefs.userId, userId))
