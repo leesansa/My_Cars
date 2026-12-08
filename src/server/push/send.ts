@@ -10,7 +10,7 @@ export type PushPayload = { title: string; body: string; url: string }
 export type Vapid = { subject: string; publicKey: string; privateKey: string }
 type FetchFn = (input: string, init: RequestInit) => Promise<Response>
 
-export type SendResult = { ok: true } | { ok: false; gone: boolean; status: number }
+type SendResult = { ok: true } | { ok: false; gone: boolean; status: number }
 
 export async function sendPush(sub: SubscriptionKeys, payload: PushPayload, vapid: Vapid, fetchFn: FetchFn = fetch): Promise<SendResult> {
   const req = generateRequestDetails(
@@ -24,26 +24,25 @@ export async function sendPush(sub: SubscriptionKeys, payload: PushPayload, vapi
   return { ok: false, gone: res.status === 404 || res.status === 410, status: res.status }
 }
 
-// 한 사용자의 모든 기기로 보낸다. 실패한 기기가 있어도 나머지는 계속 보낸다
+// 한 사용자의 모든 기기로 동시에 보낸다. 실패한 기기가 있어도 나머지는 계속 보낸다
 export async function sendToUser(db: Db, userId: string, payload: PushPayload, vapid: Vapid, fetchFn: FetchFn = fetch): Promise<{ sent: number; removed: number }> {
   const subs = await db.select().from(pushSubscriptions).where(eq(pushSubscriptions.userId, userId))
-  let sent = 0
-  let removed = 0
-  for (const sub of subs) {
+  const outcomes = await Promise.all(subs.map(async (sub) => {
     try {
       const result = await sendPush(sub, payload, vapid, fetchFn)
       if (result.ok) {
-        sent++
         await db.update(pushSubscriptions).set({ lastSuccessAt: new Date().toISOString() }).where(eq(pushSubscriptions.id, sub.id))
-      } else if (result.gone) {
-        removed++
-        await db.delete(pushSubscriptions).where(eq(pushSubscriptions.id, sub.id))
-      } else {
-        console.warn(`[push] 발송 실패 status=${result.status}`)
+        return 'sent'
       }
+      if (result.gone) {
+        await db.delete(pushSubscriptions).where(eq(pushSubscriptions.id, sub.id))
+        return 'removed'
+      }
+      console.warn(`[push] 발송 실패 status=${result.status}`)
     } catch (e) {
       console.warn('[push] 발송 오류', e)
     }
-  }
-  return { sent, removed }
+    return 'failed'
+  }))
+  return { sent: outcomes.filter((o) => o === 'sent').length, removed: outcomes.filter((o) => o === 'removed').length }
 }

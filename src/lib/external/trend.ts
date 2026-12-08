@@ -3,7 +3,7 @@ import { addDays, addMonths } from '../domain/dates'
 import type { IsoDate } from '@/lib/domain/types'
 
 /** 네이버쇼핑 생활/건강 > 자동차용품 분야 cat_id (2026-12-07 실제 호출로 확인) */
-export const CAR_GOODS_CID = '50000055'
+const CAR_GOODS_CID = '50000055'
 
 export type TrendPoint = { month: number; ratio: number }
 
