@@ -210,6 +210,9 @@ flowchart LR
 
 일정은 계획 문서 9개로 나눠 진행했고, 각 계획은 PR 하나로 병합했습니다. 0주차에 확인한 내용과 Vercel 에서 알게 된 주의할 점은 [0주차 결과](docs/decisions/0001-week0-vercel.md)에 정리해 두었습니다.
 
+진행하면서 생긴 문제와 해결 방법은 트러블슈팅 문서에 18건으로 정리해 두었습니다.
+[트러블슈팅](docs/TROUBLESHOOTING.md)
+
 ### 회고
 
 - **위험한 것부터 먼저 확인하자.** 화면을 만들기 전에 배포 · 빌드 단계 마이그레이션 · 프리뷰 DB · 로그인 · 예약 작업 · 웹 푸시를 운영 주소에서 먼저 돌려 봤습니다. 그 덕에 나중에 플랫폼 문제로 설계를 뒤집는 일이 없었습니다.
@@ -260,3 +263,4 @@ npm run e2e                       # Playwright (BASE_URL 기본 localhost:3000)
 - [설계 문서 (Vercel 버전)](docs/superpowers/specs/2026-11-27-car-care-design-vercel.md) · [설계 문서 (Cloudflare 버전)](docs/superpowers/specs/2026-11-26-car-care-design.md)
 - [구현 계획](docs/superpowers/plans/) (계획 1 ~ 9)
 - [0주차 결과와 Vercel 주의할 점](docs/decisions/0001-week0-vercel.md)
+- [트러블슈팅](docs/TROUBLESHOOTING.md)
