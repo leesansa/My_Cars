@@ -169,6 +169,171 @@ flowchart LR
 
 ---
 
+## 핵심 코드
+
+실제 코드에서 핵심 부분만 잘라 왔습니다. `// …` 는 생략한 부분이고, 전체 코드는 파일 링크에서 볼 수 있습니다.
+
+### 프론트엔드
+
+#### 1. 서버 컴포넌트에서 데이터를 읽어 화면 조각에 넘기기
+
+[`src/app/dashboard/page.tsx`](src/app/dashboard/page.tsx): 페이지는 **로그인 확인 → 조회 함수 하나 → 조각 배치**만 합니다. 브라우저에서 API 를 다시 부르지 않고, 저장은 Server Action 을 props 로 넘깁니다.
+
+```tsx
+export default async function DashboardPage() {
+  const userId = await requirePageUser()
+  const data = await getDashboard(getDb(), userId, toKstDate(new Date()))
+  if (!data) redirect('/onboarding')
+  // …
+        <VehicleSummary vehicle={data.vehicle}>
+          <OdometerButton today={data.today} onSubmit={addReadingAction} />
+        </VehicleSummary>
+        <AttentionList items={data.attention} />
+  // …
+}
+```
+
+#### 2. 누르면 바로 바뀌는 북마크 (낙관적 업데이트)
+
+[`src/hooks/useBookmarks.ts`](src/hooks/useBookmarks.ts): 별을 **먼저 바꾸고 저장**합니다. 저장에 실패하면 이전 목록으로 되돌리고 토스트로 알립니다.
+
+```ts
+const before = list
+setList(on ? [...list, { ...input, id: `new-${p.id}` }] : list.filter((b) => !(b.category === category && b.placeId === p.id)))
+const r = await save(input, on).catch(() => ({ fieldErrors: { _: '북마크를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.' } }))
+if (r.fieldErrors) {
+  setList(before)
+  showToast(Object.values(r.fieldErrors)[0])
+} else showToast(on ? `${p.name}을(를) 북마크했어요.` : '북마크를 해제했어요.')
+```
+
+#### 3. 지도 검색: 늦게 온 응답은 버리고, 실패하면 카카오 목록으로
+
+[`src/hooks/useKakaoMap.ts`](src/hooks/useKakaoMap.ts): 탭이나 위치를 빠르게 바꿔도 **이전 검색 결과가 새 화면을 덮지 않게** `alive` 로 막습니다. 기름값 API 가 실패하면 카카오 거리순 목록을 대신 보여 줍니다.
+
+```ts
+let alive = true
+const key = searchKey(center, category, radius)
+// …
+if (category === 'gas' && prod) {
+  fetch(`/api/fuel/nearby?${new URLSearchParams({ lat: String(center.lat), lng: String(center.lng), prod, radius: String(radius) })}`)
+    .then(getJson)
+    .then((b: { stations: Station[] }) => alive && setResult({ key, places: [], stations: b.stations, status: b.stations.length ? 'ok' : 'empty' }))
+    .catch(() => alive && kakao())
+// …
+} else if (category === 'parking') parking()
+else kakao()
+return () => {
+  alive = false
+}
+```
+
+#### 4. 웹 푸시 구독
+
+[`src/hooks/usePushSubscription.ts`](src/hooks/usePushSubscription.ts): 권한은 **사용자가 버튼을 눌렀을 때만** 묻습니다. 서비스 워커를 등록하고, 이미 구독한 기기면 그 구독을 다시 씁니다.
+
+```ts
+async function ensureSubscription(): Promise<PushSubscription> {
+  const reg = await navigator.serviceWorker.register('/sw.js')
+  await navigator.serviceWorker.ready
+  return (await reg.pushManager.getSubscription())
+    ?? reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? '') })
+}
+```
+
+### 백엔드
+
+#### 1. 교체 시기 계산 (규칙 엔진)
+
+[`src/lib/domain/rules.ts`](src/lib/domain/rules.ts): 거리와 기간을 각각 계산해 **더 급한 쪽을 상태로** 씁니다. 오늘 날짜를 인자로 받는 순수 함수라 DB 없이 테스트합니다.
+
+```ts
+const remainingKm = nextDueKm === null ? null : nextDueKm - est
+const remainingDays = nextDueDate === null ? null : daysBetween(today, nextDueDate)
+
+let status: ItemStatus = 'OK'
+if (remainingKm !== null && intervalKm !== null) {
+  const soon = Math.max(Math.round(intervalKm * 0.1), 500)
+  status = worse(status, remainingKm <= 0 ? 'OVERDUE' : remainingKm <= soon ? 'DUE_SOON' : 'OK')
+}
+if (remainingDays !== null) {
+  status = worse(status, remainingDays <= 0 ? 'OVERDUE' : remainingDays <= 30 ? 'DUE_SOON' : 'OK')
+}
+```
+
+#### 2. 두 번 실행돼도 알림은 한 번만
+
+[`src/server/notifications/daily.ts`](src/server/notifications/daily.ts): `dedupe_key` 유니크 제약에 걸린 알림은 넣지 않고, **새로 들어간 것만** 골라 푸시합니다.
+
+```ts
+const inserted = await db.insert(notifications)
+  .values(rows.map(({ type, itemCode, dedupeKey, title, body, url }) => ({ userId, vehicleId, type, itemCode, dedupeKey, title, body, url })))
+  .onConflictDoNothing({ target: notifications.dedupeKey })
+  .returning({ dedupeKey: notifications.dedupeKey })
+if (!inserted.length) continue
+// …
+const insertedKeys = new Set(inserted.map((i) => i.dedupeKey))
+const fresh = rows.filter((r) => insertedKeys.has(r.dedupeKey))
+```
+
+#### 3. 매일 09시 작업 경로 보호
+
+[`src/app/api/internal/run-daily/route.ts`](src/app/api/internal/run-daily/route.ts) · [`src/server/http.ts`](src/server/http.ts): Vercel Schedules 가 부르는 경로입니다. `CRON_SECRET` 이 맞지 않거나 **비어 있으면 항상 401** 입니다.
+
+```ts
+// route.ts
+export const POST = route(async (request: Request) => {
+  requireJobToken(request)
+  // …
+  return Response.json(await runDaily(new Date()))
+})
+
+// http.ts
+export function requireJobToken(request: Request): void {
+  if (!isValidJobToken(bearerToken(request.headers.get('authorization')), process.env.CRON_SECRET ?? '')) {
+    throw new HttpError(401, '권한이 없습니다')
+  }
+}
+```
+
+#### 4. 저장 권한은 한 곳에서 확인
+
+[`src/server/auth/session.ts`](src/server/auth/session.ts) · [`src/app/dashboard/actions.ts`](src/app/dashboard/actions.ts): 알림 읽음 처리를 뺀 저장 Server Action 은 모두 `requireWriter()` 로 시작합니다. 로그인하지 않았으면 로그인 화면으로 보내고, **데모 사용자의 저장은 막습니다.**
+
+```ts
+// session.ts
+export async function requireWriter(): Promise<string | null> {
+  const id = await requirePageUser()
+  return isDemoUser(id) ? null : id
+}
+
+// actions.ts
+export async function applyCalibrationAction(): Promise<ActionResult> {
+  const userId = await requireWriter()
+  if (!userId) return DEMO_BLOCKED
+  const r = await applyCalibration(getDb(), userId)
+  // …
+}
+```
+
+#### 5. 푸시 발송과 만료된 구독 정리
+
+[`src/server/push/send.ts`](src/server/push/send.ts): 한 사용자의 모든 기기로 동시에 보냅니다. 푸시 서비스가 404 · 410 을 돌려준 **만료된 구독은 바로 지우고**, 한 기기가 실패해도 나머지는 계속 보냅니다.
+
+```ts
+const result = await sendPush(sub, payload, vapid, fetchFn)
+if (result.ok) {
+  await db.update(pushSubscriptions).set({ lastSuccessAt: new Date().toISOString() }).where(eq(pushSubscriptions.id, sub.id))
+  return 'sent'
+}
+if (result.gone) {
+  await db.delete(pushSubscriptions).where(eq(pushSubscriptions.id, sub.id))
+  return 'removed'
+}
+```
+
+---
+
 ## 기술적으로 고민한 점
 
 - **중복 실행에 안전한 일일 작업:** Vercel Schedules 는 같은 작업을 두 번 부르거나 늦게 부를 수 있습니다. 그래서 알림은 `dedupe_key` 유니크 제약으로 막고, 데모 데이터는 한 트랜잭션 안에서 "지우고 다시 만들기"로 재생성합니다. 같은 날 두 번 호출해도 결과가 같다는 것을 테스트로 확인합니다.
