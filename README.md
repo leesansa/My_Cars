@@ -290,10 +290,7 @@ export default async function DashboardPage() {
   const data = await getDashboard(getDb(), userId, toKstDate(new Date()))
   if (!data) redirect('/onboarding')
   // …
-        <VehicleSummary vehicle={data.vehicle}>
-          <OdometerButton today={data.today} onSubmit={addReadingAction} />
-        </VehicleSummary>
-        <AttentionList items={data.attention} />
+    <OdometerButton today={data.today} onSubmit={addReadingAction} />
   // …
 }
 ```
@@ -310,12 +307,8 @@ export async function requireWriter(): Promise<string | null> {
 }
 
 // actions.ts
-export async function applyCalibrationAction(): Promise<ActionResult> {
-  const userId = await requireWriter()
-  if (!userId) return DEMO_BLOCKED
-  const r = await applyCalibration(getDb(), userId)
-  // …
-}
+const userId = await requireWriter()
+if (!userId) return DEMO_BLOCKED
 ```
 
 ---
