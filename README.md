@@ -164,17 +164,9 @@ async function ensureSubscription(): Promise<PushSubscription> {
 
 #### 백엔드 코드 · 매일 09시 작업 경로 보호
 
-[`src/app/api/internal/run-daily/route.ts`](src/app/api/internal/run-daily/route.ts) · [`src/server/http.ts`](src/server/http.ts): Vercel Schedules 가 부르는 경로입니다. `CRON_SECRET` 이 맞지 않거나 **비어 있으면 항상 401** 입니다.
+[`src/app/api/internal/run-daily/route.ts`](src/app/api/internal/run-daily/route.ts) · [`src/server/http.ts`](src/server/http.ts): Vercel Schedules 가 부르는 경로는 맨 처음 `requireJobToken()` 을 부릅니다. `CRON_SECRET` 이 맞지 않거나 **비어 있으면 항상 401** 입니다.
 
 ```ts
-// route.ts
-export const POST = route(async (request: Request) => {
-  requireJobToken(request)
-  // …
-  return Response.json(await runDaily(new Date()))
-})
-
-// http.ts
 export function requireJobToken(request: Request): void {
   if (!isValidJobToken(bearerToken(request.headers.get('authorization')), process.env.CRON_SECRET ?? '')) {
     throw new HttpError(401, '권한이 없습니다')
@@ -188,12 +180,10 @@ export function requireJobToken(request: Request): void {
 
 ```ts
 const inserted = await db.insert(notifications)
-  .values(rows.map(({ type, itemCode, dedupeKey, title, body, url }) => ({ userId, vehicleId, type, itemCode, dedupeKey, title, body, url })))
+  // …
   .onConflictDoNothing({ target: notifications.dedupeKey })
   .returning({ dedupeKey: notifications.dedupeKey })
-if (!inserted.length) continue
 // …
-const insertedKeys = new Set(inserted.map((i) => i.dedupeKey))
 const fresh = rows.filter((r) => insertedKeys.has(r.dedupeKey))
 ```
 
@@ -203,10 +193,7 @@ const fresh = rows.filter((r) => insertedKeys.has(r.dedupeKey))
 
 ```ts
 const result = await sendPush(sub, payload, vapid, fetchFn)
-if (result.ok) {
-  await db.update(pushSubscriptions).set({ lastSuccessAt: new Date().toISOString() }).where(eq(pushSubscriptions.id, sub.id))
-  return 'sent'
-}
+// …
 if (result.gone) {
   await db.delete(pushSubscriptions).where(eq(pushSubscriptions.id, sub.id))
   return 'removed'
