@@ -48,14 +48,6 @@
   <b>브라우저</b> (Next.js 화면 · PWA) &nbsp;⇄&nbsp; <b>Vercel Functions</b> (서버 컴포넌트 · Server Actions · Route Handlers) &nbsp;⇄&nbsp; <b>DB</b> (Neon Postgres) · <b>외부 API</b> (오피넷 · 네이버 쇼핑인사이트 · 구글 뉴스 RSS · 카카오/구글 로그인)
 </p>
 
-한 줄에 담지 못한 흐름도 있습니다.
-
-- 정적 페이지(랜딩 · 개인정보 안내)와 파일(JS · 서비스 워커 · manifest)은 Functions 를 거치지 않고 **Vercel CDN** 에서 바로 나갑니다.
-- 지도 · 장소 검색은 브라우저가 **카카오맵 SDK** 로 카카오 로컬 API 를 직접 부릅니다.
-- 매일 정비 알림은 **Vercel Schedules** 가 `run-daily` 를 불러 시작하고, 서버가 **푸시 서비스**로 보내면 서비스 워커가 받습니다.
-
-그림에서 `⇄`(양쪽 화살표)는 요청과 응답, `→` 는 한쪽으로 보내는 호출(정기 실행 · 푸시 발송)입니다.
-
 ```mermaid
 flowchart LR
   CDN[Vercel CDN<br/>정적 페이지 · 파일]
