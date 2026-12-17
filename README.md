@@ -48,14 +48,6 @@
   <b>브라우저</b> (Next.js 화면 · PWA) &nbsp;⇄&nbsp; <b>Vercel Functions</b> (서버 컴포넌트 · Server Actions · Route Handlers) &nbsp;⇄&nbsp; <b>DB</b> (Neon Postgres) · <b>외부 API</b> (오피넷 · 네이버 쇼핑인사이트 · 구글 뉴스 RSS · 카카오/구글 로그인)
 </p>
 
-한 줄에 담지 못한 흐름도 있습니다.
-
-- 정적 페이지(랜딩 · 개인정보 안내)와 파일(JS · 서비스 워커 · manifest)은 Functions 를 거치지 않고 **Vercel CDN** 에서 바로 나갑니다.
-- 지도 · 장소 검색은 브라우저가 **카카오맵 SDK** 로 카카오 로컬 API 를 직접 부릅니다.
-- 매일 정비 알림은 **Vercel Schedules** 가 `run-daily` 를 불러 시작하고, 서버가 **푸시 서비스**로 보내면 서비스 워커가 받습니다.
-
-그림에서 `⇄`(양쪽 화살표)는 요청과 응답, `→` 는 한쪽으로 보내는 호출(정기 실행 · 푸시 발송)입니다.
-
 ```mermaid
 flowchart LR
   CDN[Vercel CDN<br/>정적 페이지 · 파일]
@@ -102,6 +94,8 @@ flowchart LR
 
 ## 화면과 주요 기능
 
+화면마다 그 화면을 만든 **핵심 코드**를 함께 붙였습니다. 실제 코드에서 핵심 부분만 잘라 왔고, `// …` 는 생략한 부분입니다. 전체 코드는 파일 링크에서 볼 수 있습니다.
+
 ### 정비 현황 대시보드
 
 <p align="center"><img src="docs/images/dashboard-desktop.png" width="640" alt="데스크탑 대시보드 화면"></p>
@@ -112,6 +106,22 @@ flowchart LR
 - 오늘의 주행거리는 **마지막 계기판 실측 + 경과 일수 × 하루 평균**으로 추정합니다.
 - 계기판 값을 몇 번 입력해 실제 하루 평균이 설정값과 많이 다르면 **"하루 평균을 바꿀까요?"** 하고 보정을 제안합니다.
 - 계절이 바뀌면 **계절 점검 목록**(봄 황사 대비 에어컨 필터, 겨울 배터리 점검 등)을 체크할 수 있습니다.
+
+#### 백엔드 코드 · 교체 시기 계산 (규칙 엔진)
+
+[`src/lib/domain/rules.ts`](src/lib/domain/rules.ts): 거리와 기간을 각각 계산해 **더 급한 쪽을 상태로** 씁니다. 오늘 날짜를 인자로 받는 순수 함수라 DB 없이 테스트합니다.
+
+```ts
+// …
+let status: ItemStatus = 'OK'
+if (remainingKm !== null && intervalKm !== null) {
+  const soon = Math.max(Math.round(intervalKm * 0.1), 500)
+  status = worse(status, remainingKm <= 0 ? 'OVERDUE' : remainingKm <= soon ? 'DUE_SOON' : 'OK')
+}
+if (remainingDays !== null) {
+  status = worse(status, remainingDays <= 0 ? 'OVERDUE' : remainingDays <= 30 ? 'DUE_SOON' : 'OK')
+}
+```
 
 ### 차량 등록 (온보딩)
 
@@ -137,6 +147,57 @@ flowchart LR
 - 곧 교체는 **한 번만**, 교체 필요는 **14일 간격으로 주기당 최대 3번**까지 보냅니다.
 - 설정에서 알림 종류별로 끄거나 전체를 끌 수 있고, 구독한 기기 목록과 테스트 알림 보내기도 있습니다.
 
+#### 프론트엔드 코드 · 웹 푸시 구독
+
+[`src/hooks/usePushSubscription.ts`](src/hooks/usePushSubscription.ts): 권한은 **사용자가 버튼을 눌렀을 때만** 묻습니다. 서비스 워커를 등록하고, 이미 구독한 기기면 그 구독을 다시 씁니다.
+
+```ts
+async function ensureSubscription(): Promise<PushSubscription> {
+  const reg = await navigator.serviceWorker.register('/sw.js')
+  await navigator.serviceWorker.ready
+  return (await reg.pushManager.getSubscription())
+    ?? reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? '') })
+}
+```
+
+#### 백엔드 코드 · 매일 09시 작업 경로 보호
+
+[`src/app/api/internal/run-daily/route.ts`](src/app/api/internal/run-daily/route.ts) · [`src/server/http.ts`](src/server/http.ts): Vercel Schedules 가 부르는 경로는 맨 처음 `requireJobToken()` 을 부릅니다. `CRON_SECRET` 이 맞지 않거나 **비어 있으면 항상 401** 입니다.
+
+```ts
+export function requireJobToken(request: Request): void {
+  if (!isValidJobToken(bearerToken(request.headers.get('authorization')), process.env.CRON_SECRET ?? '')) {
+    throw new HttpError(401, '권한이 없습니다')
+  }
+}
+```
+
+#### 백엔드 코드 · 두 번 실행돼도 알림은 한 번만
+
+[`src/server/notifications/daily.ts`](src/server/notifications/daily.ts): `dedupe_key` 유니크 제약에 걸린 알림은 넣지 않고, **새로 들어간 것만** 골라 푸시합니다.
+
+```ts
+const inserted = await db.insert(notifications)
+  // …
+  .onConflictDoNothing({ target: notifications.dedupeKey })
+  .returning({ dedupeKey: notifications.dedupeKey })
+// …
+const fresh = rows.filter((r) => insertedKeys.has(r.dedupeKey))
+```
+
+#### 백엔드 코드 · 푸시 발송과 만료된 구독 정리
+
+[`src/server/push/send.ts`](src/server/push/send.ts): 한 사용자의 모든 기기로 동시에 보냅니다. 푸시 서비스가 404 · 410 을 돌려준 **만료된 구독은 바로 지우고**, 한 기기가 실패해도 나머지는 계속 보냅니다.
+
+```ts
+const result = await sendPush(sub, payload, vapid, fetchFn)
+// …
+if (result.gone) {
+  await db.delete(pushSubscriptions).where(eq(pushSubscriptions.id, sub.id))
+  return 'removed'
+}
+```
+
 ### 주변 장소 지도
 
 <p align="center"><img src="docs/images/map-desktop.png" width="640" alt="데스크탑 지도 화면"></p>
@@ -149,6 +210,37 @@ flowchart LR
 - **주차장:** 한국교통안전공단 자료로 **기계식 주차장을 표시**하고, 「기계식 빼고 보기」로 걸러 낼 수 있습니다.
 - **북마크:** 자주 가는 곳을 별표로 저장해 「북마크만 보기」로 보고, 설정에서 관리합니다.
 - **이 지역에서 다시 검색:** 지도를 끌어 옮기면 버튼이 나타나서, 내 위치가 아닌 **지금 보고 있는 곳 기준으로** 다시 찾습니다. 주소 · 지역 이름으로 검색할 수도 있습니다.
+
+#### 프론트엔드 코드 · 지도 검색: 늦게 온 응답은 버리고, 실패하면 카카오 목록으로
+
+[`src/hooks/useKakaoMap.ts`](src/hooks/useKakaoMap.ts): 탭이나 위치를 빠르게 바꿔도 **이전 검색 결과가 새 화면을 덮지 않게** `alive` 로 막습니다. 기름값 API 가 실패하면 카카오 거리순 목록을 대신 보여 줍니다.
+
+```ts
+let alive = true
+// …
+fetch(`/api/fuel/nearby?${new URLSearchParams({ lat: String(center.lat), lng: String(center.lng), prod, radius: String(radius) })}`)
+  // …
+  .then((b: { stations: Station[] }) => alive && setResult({ key, places: [], stations: b.stations, status: b.stations.length ? 'ok' : 'empty' }))
+  .catch(() => alive && kakao())
+// …
+return () => {
+  alive = false
+}
+```
+
+#### 프론트엔드 코드 · 누르면 바로 바뀌는 북마크 (낙관적 업데이트)
+
+[`src/hooks/useBookmarks.ts`](src/hooks/useBookmarks.ts): 별을 **먼저 바꾸고 저장**합니다. 저장에 실패하면 이전 목록으로 되돌리고 토스트로 알립니다.
+
+```ts
+const before = list
+setList(on ? [...list, { ...input, id: `new-${p.id}` }] : list.filter((b) => !(b.category === category && b.placeId === p.id)))
+const r = await save(input, on) // …
+if (r.fieldErrors) {
+  setList(before)
+  // …
+}
+```
 
 ### 차량용품 최저가와 차량 소식
 
@@ -166,7 +258,21 @@ flowchart LR
 - 처음 설계에서는 네이버 쇼핑 검색 API 로 최저가를 보여 주려 했는데, 그 API 가 2026-07-31 에 끝났습니다. 대안(11번가 · NAVER API HUB)도 셀러 가입이나 결제수단이 필요해서 **검색 링크 + 쇼핑인사이트 추이**로 바꿨습니다.
 - 차량 소식도 처음에는 뉴스 검색 링크만 있었는데, 키가 필요 없는 **구글 뉴스 RSS** 를 찾아 실제 기사 목록으로 바꿨습니다.
 - 세차장 탭은 처음에 카카오 장소 검색 결과만 보여 줬는데, 요금을 비교할 수 없어서 **세차장 엑셀 자료**로 바꾸고 종류별 최저가순을 넣었습니다.
-- 지도는 처음에 내 위치와 주소 검색으로만 검색 위치를 바꿀 수 있었는데, **지도를 옮긴 곳에서 다시 검색**할 수 있게 했습니다.
+
+---
+
+## 실제 사용자 피드백
+
+주변 사람 6명(차를 모는 가족 1명, 학원 동기 1명, 친구 · 지인 4명)이 일주일 정도 **자기 차를 등록해 직접** 써 보고, 불편하거나 아쉬운 점을 알려 주었습니다. 그 의견을 바탕으로 아래처럼 고쳤습니다.
+
+| 누가 | 받은 피드백 | 고친 것 |
+| --- | --- | --- |
+| 학원 동기 | 주유소를 최저가와 거리순으로 볼 수 있으면 좋겠다 | 주유소 최저가순에 **5km · 10km 반경 선택** 추가 |
+| 학원 선생님 | 주차장 정보가 필요하고, 가장 중요한 건 기계식인지 여부다 | 주차장 탭에 기계식 주차장 표시와 **「기계식 빼고 보기」** 추가 |
+| 가족 | 오래된 차라 차종 목록에 없어서 등록하기 곤란하다 | **오래된 차종 추가**, 「기타」 최소 연식을 1970년으로 낮춤 |
+| 친구 A | 엔진오일은 주로 넣는 제품을 적어 두고 싶다 | 엔진오일 기록에 **제품 정보(오일 제품 · 점도 · 필터)** 입력 추가 |
+| 친구 B | 자주 가는 정비소를 저장해 두고 싶다 | **지도 장소 북마크** 추가(「북마크만 보기」, 설정에서 관리) |
+| 학원 선생님 | 지도 검색이 불편하다 | 지도를 옮긴 곳 기준으로 찾는 **「이 지역에서 다시 검색」** 추가 |
 
 ---
 
@@ -186,11 +292,9 @@ flowchart LR
 
 ## 핵심 코드
 
-실제 코드에서 핵심 부분만 잘라 왔습니다. `// …` 는 생략한 부분이고, 전체 코드는 파일 링크에서 볼 수 있습니다.
+화면마다 쓰인 코드는 [화면과 주요 기능](#화면과-주요-기능)의 각 화면 아래에 있습니다. 여기에는 특정 화면이 아니라 **모든 화면에 공통인 코드**만 모았습니다.
 
-### 프론트엔드
-
-#### 1. 서버 컴포넌트에서 데이터를 읽어 화면 조각에 넘기기
+### 프론트엔드 코드 · 서버 컴포넌트에서 데이터를 읽어 화면 조각에 넘기기
 
 [`src/app/dashboard/page.tsx`](src/app/dashboard/page.tsx): 페이지는 **로그인 확인 → 조회 함수 하나 → 조각 배치**만 합니다. 브라우저에서 API 를 다시 부르지 않고, 저장은 Server Action 을 props 로 넘깁니다.
 
@@ -200,118 +304,12 @@ export default async function DashboardPage() {
   const data = await getDashboard(getDb(), userId, toKstDate(new Date()))
   if (!data) redirect('/onboarding')
   // …
-        <VehicleSummary vehicle={data.vehicle}>
-          <OdometerButton today={data.today} onSubmit={addReadingAction} />
-        </VehicleSummary>
-        <AttentionList items={data.attention} />
+    <OdometerButton today={data.today} onSubmit={addReadingAction} />
   // …
 }
 ```
 
-#### 2. 누르면 바로 바뀌는 북마크 (낙관적 업데이트)
-
-[`src/hooks/useBookmarks.ts`](src/hooks/useBookmarks.ts): 별을 **먼저 바꾸고 저장**합니다. 저장에 실패하면 이전 목록으로 되돌리고 토스트로 알립니다.
-
-```ts
-const before = list
-setList(on ? [...list, { ...input, id: `new-${p.id}` }] : list.filter((b) => !(b.category === category && b.placeId === p.id)))
-const r = await save(input, on).catch(() => ({ fieldErrors: { _: '북마크를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.' } }))
-if (r.fieldErrors) {
-  setList(before)
-  showToast(Object.values(r.fieldErrors)[0])
-} else showToast(on ? `${p.name}을(를) 북마크했어요.` : '북마크를 해제했어요.')
-```
-
-#### 3. 지도 검색: 늦게 온 응답은 버리고, 실패하면 카카오 목록으로
-
-[`src/hooks/useKakaoMap.ts`](src/hooks/useKakaoMap.ts): 탭이나 위치를 빠르게 바꿔도 **이전 검색 결과가 새 화면을 덮지 않게** `alive` 로 막습니다. 기름값 API 가 실패하면 카카오 거리순 목록을 대신 보여 줍니다.
-
-```ts
-let alive = true
-const key = searchKey(center, category, radius)
-// …
-if (category === 'gas' && prod) {
-  fetch(`/api/fuel/nearby?${new URLSearchParams({ lat: String(center.lat), lng: String(center.lng), prod, radius: String(radius) })}`)
-    .then(getJson)
-    .then((b: { stations: Station[] }) => alive && setResult({ key, places: [], stations: b.stations, status: b.stations.length ? 'ok' : 'empty' }))
-    .catch(() => alive && kakao())
-// …
-} else if (category === 'parking') parking()
-else kakao()
-return () => {
-  alive = false
-}
-```
-
-#### 4. 웹 푸시 구독
-
-[`src/hooks/usePushSubscription.ts`](src/hooks/usePushSubscription.ts): 권한은 **사용자가 버튼을 눌렀을 때만** 묻습니다. 서비스 워커를 등록하고, 이미 구독한 기기면 그 구독을 다시 씁니다.
-
-```ts
-async function ensureSubscription(): Promise<PushSubscription> {
-  const reg = await navigator.serviceWorker.register('/sw.js')
-  await navigator.serviceWorker.ready
-  return (await reg.pushManager.getSubscription())
-    ?? reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? '') })
-}
-```
-
-### 백엔드
-
-#### 1. 교체 시기 계산 (규칙 엔진)
-
-[`src/lib/domain/rules.ts`](src/lib/domain/rules.ts): 거리와 기간을 각각 계산해 **더 급한 쪽을 상태로** 씁니다. 오늘 날짜를 인자로 받는 순수 함수라 DB 없이 테스트합니다.
-
-```ts
-const remainingKm = nextDueKm === null ? null : nextDueKm - est
-const remainingDays = nextDueDate === null ? null : daysBetween(today, nextDueDate)
-
-let status: ItemStatus = 'OK'
-if (remainingKm !== null && intervalKm !== null) {
-  const soon = Math.max(Math.round(intervalKm * 0.1), 500)
-  status = worse(status, remainingKm <= 0 ? 'OVERDUE' : remainingKm <= soon ? 'DUE_SOON' : 'OK')
-}
-if (remainingDays !== null) {
-  status = worse(status, remainingDays <= 0 ? 'OVERDUE' : remainingDays <= 30 ? 'DUE_SOON' : 'OK')
-}
-```
-
-#### 2. 두 번 실행돼도 알림은 한 번만
-
-[`src/server/notifications/daily.ts`](src/server/notifications/daily.ts): `dedupe_key` 유니크 제약에 걸린 알림은 넣지 않고, **새로 들어간 것만** 골라 푸시합니다.
-
-```ts
-const inserted = await db.insert(notifications)
-  .values(rows.map(({ type, itemCode, dedupeKey, title, body, url }) => ({ userId, vehicleId, type, itemCode, dedupeKey, title, body, url })))
-  .onConflictDoNothing({ target: notifications.dedupeKey })
-  .returning({ dedupeKey: notifications.dedupeKey })
-if (!inserted.length) continue
-// …
-const insertedKeys = new Set(inserted.map((i) => i.dedupeKey))
-const fresh = rows.filter((r) => insertedKeys.has(r.dedupeKey))
-```
-
-#### 3. 매일 09시 작업 경로 보호
-
-[`src/app/api/internal/run-daily/route.ts`](src/app/api/internal/run-daily/route.ts) · [`src/server/http.ts`](src/server/http.ts): Vercel Schedules 가 부르는 경로입니다. `CRON_SECRET` 이 맞지 않거나 **비어 있으면 항상 401** 입니다.
-
-```ts
-// route.ts
-export const POST = route(async (request: Request) => {
-  requireJobToken(request)
-  // …
-  return Response.json(await runDaily(new Date()))
-})
-
-// http.ts
-export function requireJobToken(request: Request): void {
-  if (!isValidJobToken(bearerToken(request.headers.get('authorization')), process.env.CRON_SECRET ?? '')) {
-    throw new HttpError(401, '권한이 없습니다')
-  }
-}
-```
-
-#### 4. 저장 권한은 한 곳에서 확인
+### 백엔드 코드 · 저장 권한은 한 곳에서 확인
 
 [`src/server/auth/session.ts`](src/server/auth/session.ts) · [`src/app/dashboard/actions.ts`](src/app/dashboard/actions.ts): 알림 읽음 처리를 뺀 저장 Server Action 은 모두 `requireWriter()` 로 시작합니다. 로그인하지 않았으면 로그인 화면으로 보내고, **데모 사용자의 저장은 막습니다.**
 
@@ -323,28 +321,8 @@ export async function requireWriter(): Promise<string | null> {
 }
 
 // actions.ts
-export async function applyCalibrationAction(): Promise<ActionResult> {
-  const userId = await requireWriter()
-  if (!userId) return DEMO_BLOCKED
-  const r = await applyCalibration(getDb(), userId)
-  // …
-}
-```
-
-#### 5. 푸시 발송과 만료된 구독 정리
-
-[`src/server/push/send.ts`](src/server/push/send.ts): 한 사용자의 모든 기기로 동시에 보냅니다. 푸시 서비스가 404 · 410 을 돌려준 **만료된 구독은 바로 지우고**, 한 기기가 실패해도 나머지는 계속 보냅니다.
-
-```ts
-const result = await sendPush(sub, payload, vapid, fetchFn)
-if (result.ok) {
-  await db.update(pushSubscriptions).set({ lastSuccessAt: new Date().toISOString() }).where(eq(pushSubscriptions.id, sub.id))
-  return 'sent'
-}
-if (result.gone) {
-  await db.delete(pushSubscriptions).where(eq(pushSubscriptions.id, sub.id))
-  return 'removed'
-}
+const userId = await requireWriter()
+if (!userId) return DEMO_BLOCKED
 ```
 
 ---
