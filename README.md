@@ -125,7 +125,30 @@ if (remainingDays !== null) {
 
 ### 차량 등록 (온보딩)
 
+<p align="center"><img src="docs/images/onboarding-desktop.png" width="640" alt="데스크탑 차량 등록 화면"></p>
+<p align="center"><img src="docs/images/onboarding-mobile.png" width="260" alt="모바일 차량 등록 화면"></p>
+
 차종 · 연식 · 연료를 고르고, 하루 또는 한 달 주행거리와 최근 정비 기록을 넣는 **3단계 화면**입니다. 연료에 맞는 항목만 남기고(예: 전기차는 엔진오일 대신 감속기 오일), **기록을 몰라도 연식과 주행거리로 "추정 기준"을 잡아** 바로 시작할 수 있습니다. 틀린 칸이 있으면 위에 오류를 모아 보여 주고 첫 칸으로 이동합니다.
+
+#### 프론트엔드 코드 · 단계별 검증과 첫 오류 칸으로 이동
+
+[`src/hooks/useOnboardingForm.ts`](src/hooks/useOnboardingForm.ts): 「다음」을 누르면 **서버와 같은 검증 규칙**(`parseOnboarding`)으로 지금 단계의 칸만 검사합니다. 틀린 칸이 있으면 요약에 올리고 흔든 뒤 첫 오류 칸으로 커서를 옮깁니다.
+
+```ts
+function goNext() {
+  const found = stepErrors(state, recordCodes, today, step)
+  setErrors(found)
+  if (Object.keys(found).length) return flag(found)
+  // …
+}
+
+/** 틀린 칸들을 요약에 올리고 흔든 뒤 첫 칸으로 간다 */
+function flag(found: FieldErrors) {
+  setFlagged(errorTargets(found, state, recordCodes))
+  setShake((n) => n + 1)
+  focusFirstError()
+}
+```
 
 ### 정비 항목 상세와 기록
 
@@ -135,9 +158,24 @@ if (remainingDays !== null) {
 항목을 누르면 **교체 예정일이 왜 그날인지(거리 기준 · 기간 기준 중 먼저 오는 날)** 와 지난 기록을 보여 줍니다. 여기서 **정비 완료를 바로 기록**하면 입력한 주행거리가 계기판 실측으로도 남아 추정이 더 정확해집니다. 엔진오일은 제품 정보(오일 제품 · 점도 · 필터)도 같이 적을 수 있습니다.
 
 > [!TIP]
-> 항목 상세에서 **근처 정비소 지도, 부품 최저가 검색, 관련 차량 소식**으로 바로 넘어갈 수 있습니다.
+> 항목 상세에서 **근처 정비소 지도, 부품 최저가 검색**으로 바로 넘어갈 수 있습니다.
 
 기록 화면에서는 정비 기록과 계기판 실측을 **한 타임라인**으로 모아 보고, 수정 · 삭제할 수 있습니다.
+
+#### 백엔드 코드 · 정비 기록과 계기판 실측을 한 번에 저장
+
+[`src/server/records/mutations.ts`](src/server/records/mutations.ts): 정비 기록과 실측을 **한 트랜잭션**으로 저장해서 둘 중 하나만 남는 일이 없습니다. 오늘 이후 날짜(예정 정비)처럼 실측으로 쓸 수 없는 값이면 기록만 저장합니다(`savesReading`).
+
+```ts
+return db.transaction(async (tx) => {
+  const readingSaved = savesReading(await readingsOf(tx, vehicle.id), v, today)
+  const [reading] = readingSaved
+    ? await tx.insert(odometerReadings).values({ vehicleId: vehicle.id, date: v.date, km: v.km, source: 'MAINTENANCE' }).returning({ id: odometerReadings.id })
+    : [null]
+  await tx.insert(maintenanceRecords).values({ vehicleId: vehicle.id, itemCode, ...v, odometerReadingId: reading?.id ?? null, source: 'MANUAL' })
+  return { ok: true, readingSaved } as const
+})
+```
 
 ### 알림함과 웹 푸시
 
@@ -207,7 +245,7 @@ if (result.gone) {
 
 카카오맵으로 **정비소 · 타이어 · 주유소 · 세차장 · 주차장**을 찾습니다. 탭마다 쓸모 있는 정보를 하나씩 더 붙였습니다.
 
-- **주유소:** 오피넷 기름값을 붙여 **최저가순**으로 보여 주고, 5km · 10km 반경을 고를 수 있습니다.
+- **주유소:** 오피넷 기름값을 붙여 **최저가순 · 거리순**으로 정렬해 보여 주고, 5km · 10km 반경을 고를 수 있습니다.
 - **세차장:** 세차맵(washmap.app)에서 모은 세차장 자료(1만 3천여 곳)로 **자동 · 손세차 · 셀프 요금을 종류별로 비교**합니다.
 - **주차장:** 한국교통안전공단 자료로 **기계식 주차장을 표시**하고, 「기계식 빼고 보기」로 걸러 낼 수 있습니다.
 - **북마크:** 자주 가는 곳을 별표로 저장해 「북마크만 보기」로 보고, 설정에서 관리합니다.
@@ -246,8 +284,28 @@ if (r.fieldErrors) {
 
 ### 차량용품 최저가와 차량 소식
 
+<p align="center"><img src="docs/images/shop-desktop.png" width="640" alt="데스크탑 차량용품 최저가 화면"></p>
+<p align="center"><img src="docs/images/news-desktop.png" width="640" alt="데스크탑 차량 소식 화면"></p>
+
 - **최저가:** 내 차종과 항목 이름으로 쇼핑몰 · 포털 검색 링크를 만들어 주고, 네이버 쇼핑인사이트로 **최근 12개월 검색 추이** 카드를 보여 줍니다.
-- **소식:** 구글 뉴스 RSS 로 **내 차종 관련 기사 목록**을 보여 줍니다(30분 캐시). 받지 못하면 포털 검색 링크로 대신합니다.
+- **소식:** 구글 뉴스 RSS 로 **내 차종 관련 기사 목록**을 보여 줍니다(30분 캐시). 받지 못하면 다시 시도 버튼과 포털 검색 링크를 보여 줍니다.
+
+#### 백엔드 코드 · 기사 목록 받기 (캐시와 실패 대비)
+
+[`src/server/external/news.ts`](src/server/external/news.ts): RSS 는 서버에서 받아 **30분 동안 캐시**하고, 5초 안에 오지 않거나 실패하면 `null` 을 돌려줍니다. 화면은 `null` 이면 다시 시도 버튼과 포털 검색 링크를 보여 줍니다.
+
+```ts
+export async function fetchNews(q: string): Promise<NewsArticle[] | null> {
+  try {
+    const res = await fetch(newsRssUrl(q), { next: { revalidate: 1800 }, signal: AbortSignal.timeout(5000) })
+    if (!res.ok) throw new Error(`RSS ${res.status}`)
+    return parseNewsRss(await res.text())
+  } catch (e) {
+    // …
+    return null
+  }
+}
+```
 
 ### 그 밖에
 
