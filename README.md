@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://mycar-note.vercel.app">서비스 바로가기 (mycar-note.vercel.app)</a>
   <br>
-  2026.11.27 ~ 12.08 (12일), 개인 프로젝트
+  2026.11.26 ~ 12.08 (13일), 개인 프로젝트
 </p>
 
 ---
@@ -129,6 +129,7 @@ if (remainingDays !== null) {
 
 ### 정비 항목 상세와 기록
 
+<p align="center"><img src="docs/images/detail-desktop.png" width="640" alt="데스크탑 정비 상세 화면"></p>
 <p align="center"><img src="docs/images/detail-mobile.png" width="260" alt="모바일 정비 상세 화면"></p>
 
 항목을 누르면 **교체 예정일이 왜 그날인지(거리 기준 · 기간 기준 중 먼저 오는 날)** 와 지난 기록을 보여 줍니다. 여기서 **정비 완료를 바로 기록**하면 입력한 주행거리가 계기판 실측으로도 남아 추정이 더 정확해집니다. 엔진오일은 제품 정보(오일 제품 · 점도 · 필터)도 같이 적을 수 있습니다.
@@ -140,6 +141,7 @@ if (remainingDays !== null) {
 
 ### 알림함과 웹 푸시
 
+<p align="center"><img src="docs/images/inbox-desktop.png" width="640" alt="데스크탑 알림함 화면"></p>
 <p align="center"><img src="docs/images/inbox-mobile.png" width="260" alt="모바일 알림함 화면"></p>
 
 매일 아침 9시(KST)에 **곧 교체 · 교체 필요 · 계절 점검** 알림을 알림함에 넣고, 구독한 기기로 웹 푸시를 보냅니다.
@@ -407,12 +409,16 @@ if (!userId) return DEMO_BLOCKED
 ```bash
 npm install
 npx vercel env pull .env.local   # 환경 변수 (이름 목록: .env.example)
+                                  # + .env.development.local 에 Neon dev 브랜치 주소 (아래 주의)
 npm run db:seed                   # 차종 · 정비 규칙 · 계절 시드 (멱등)
 npm run dev                       # http://localhost:3000
 
 npm run lint && npm run typecheck && npm test && npm run build
 npm run e2e                       # Playwright (BASE_URL 기본 localhost:3000)
 ```
+
+> [!IMPORTANT]
+> `vercel env pull` 로 받은 `DATABASE_URL` 은 **운영 DB** 입니다. Neon 에서 main 을 분기한 `dev` 브랜치를 만들고, 그 주소(`DATABASE_URL` · `DATABASE_URL_UNPOOLED`)를 `.env.development.local` 에 넣어 주세요. `npm run dev` 와 `npm run db:seed` 는 이 파일을 `.env.local` 보다 먼저 읽어서, 로컬에서 만든 데이터가 운영에 들어가지 않습니다. ([트러블슈팅 4번](docs/TROUBLESHOOTING.md#4-로컬-개발-환경이-운영-db-를-가리킴))
 
 ---
 
