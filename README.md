@@ -219,16 +219,12 @@ if (result.gone) {
 
 ```ts
 let alive = true
-const key = searchKey(center, category, radius)
 // …
-if (category === 'gas' && prod) {
-  fetch(`/api/fuel/nearby?${new URLSearchParams({ lat: String(center.lat), lng: String(center.lng), prod, radius: String(radius) })}`)
-    .then(getJson)
-    .then((b: { stations: Station[] }) => alive && setResult({ key, places: [], stations: b.stations, status: b.stations.length ? 'ok' : 'empty' }))
-    .catch(() => alive && kakao())
+fetch(`/api/fuel/nearby?${new URLSearchParams({ lat: String(center.lat), lng: String(center.lng), prod, radius: String(radius) })}`)
+  // …
+  .then((b: { stations: Station[] }) => alive && setResult({ key, places: [], stations: b.stations, status: b.stations.length ? 'ok' : 'empty' }))
+  .catch(() => alive && kakao())
 // …
-} else if (category === 'parking') parking()
-else kakao()
 return () => {
   alive = false
 }
@@ -241,11 +237,11 @@ return () => {
 ```ts
 const before = list
 setList(on ? [...list, { ...input, id: `new-${p.id}` }] : list.filter((b) => !(b.category === category && b.placeId === p.id)))
-const r = await save(input, on).catch(() => ({ fieldErrors: { _: '북마크를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.' } }))
+const r = await save(input, on) // …
 if (r.fieldErrors) {
   setList(before)
-  showToast(Object.values(r.fieldErrors)[0])
-} else showToast(on ? `${p.name}을(를) 북마크했어요.` : '북마크를 해제했어요.')
+  // …
+}
 ```
 
 ### 차량용품 최저가와 차량 소식
