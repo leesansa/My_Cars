@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://mycar-note.vercel.app">서비스 바로가기 (mycar-note.vercel.app)</a>
   <br>
-  2026.11.27 ~ 12.08 (12일), 개인 프로젝트
+  2026.11.26 ~ 12.08 (13일), 개인 프로젝트
 </p>
 
 ---
@@ -407,12 +407,16 @@ if (!userId) return DEMO_BLOCKED
 ```bash
 npm install
 npx vercel env pull .env.local   # 환경 변수 (이름 목록: .env.example)
+                                  # + .env.development.local 에 Neon dev 브랜치 주소 (아래 주의)
 npm run db:seed                   # 차종 · 정비 규칙 · 계절 시드 (멱등)
 npm run dev                       # http://localhost:3000
 
 npm run lint && npm run typecheck && npm test && npm run build
 npm run e2e                       # Playwright (BASE_URL 기본 localhost:3000)
 ```
+
+> [!IMPORTANT]
+> `vercel env pull` 로 받은 `DATABASE_URL` 은 **운영 DB** 입니다. Neon 에서 main 을 분기한 `dev` 브랜치를 만들고, 그 주소(`DATABASE_URL` · `DATABASE_URL_UNPOOLED`)를 `.env.development.local` 에 넣어 주세요. `npm run dev` 와 `npm run db:seed` 는 이 파일을 `.env.local` 보다 먼저 읽어서, 로컬에서 만든 데이터가 운영에 들어가지 않습니다. ([트러블슈팅 4번](docs/TROUBLESHOOTING.md#4-로컬-개발-환경이-운영-db-를-가리킴))
 
 ---
 
