@@ -112,9 +112,7 @@ flowchart LR
 [`src/lib/domain/rules.ts`](src/lib/domain/rules.ts): 거리와 기간을 각각 계산해 **더 급한 쪽을 상태로** 씁니다. 오늘 날짜를 인자로 받는 순수 함수라 DB 없이 테스트합니다.
 
 ```ts
-const remainingKm = nextDueKm === null ? null : nextDueKm - est
-const remainingDays = nextDueDate === null ? null : daysBetween(today, nextDueDate)
-
+// …
 let status: ItemStatus = 'OK'
 if (remainingKm !== null && intervalKm !== null) {
   const soon = Math.max(Math.round(intervalKm * 0.1), 500)
