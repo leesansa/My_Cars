@@ -96,6 +96,8 @@
 
 .shop__field input {
   flex: 1;
+  /* 입력칸 기본 너비(약 20글자)가 최소 폭으로 잡혀 모바일에서 가로로 넘치던 것을 막는다 */
+  width: 100%;
   min-width: 0;
   border: 0;
   outline: none;
