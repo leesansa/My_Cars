@@ -94,7 +94,8 @@ API   app/api/*/route.ts (route() 로 감쌈, 오류는 HttpError → 한국어 
 
 ## Git
 
-- 브랜치에서 작업하고 PR 로 main 에 합친다(main 은 CI 통과 필수로 보호). 원격 `origin` = 이 저장소(My_Cars).
+- 브랜치에서 작업하고 PR 로 main 에 합친다(main 은 ruleset 「main 보호」로 PR · CI `check` 통과 필수). 원격 `origin` = 이 저장소(My_Cars).
+- 예외: 문서 파일(`*.md`, `docs/`)만 바뀐 커밋은 PR 없이 main 에 바로 push 해도 된다(ruleset 에 저장소 관리자 우회를 둠). GitHub 는 파일 경로로 우회를 제한하지 못하므로, 코드 · 설정 · 워크플로가 하나라도 섞이면 반드시 PR 로 한다. push 전에 `git diff --stat origin/main..HEAD` 로 문서만 있는지 확인한다. 이런 커밋은 Vercel 이 운영 빌드를 건너뛴다(`vercel.json` 의 `ignoreCommand`).
 - 커밋 메시지: `feat: …`(기능), `fix: …`, `docs: …`(문서), `ci: …`(워크플로), `chore: …`(설정 · 정리). 첫 줄 요약 + 필요하면 `-` 목록.
 - 커밋 전에 `git status` 로 의도한 파일만 들어가는지 본다. `.env*` 는 절대 커밋하지 않는다(값 없는 `.env.example` 만).
 - 새 도구를 설치하면 그 도구의 캐시 · 생성물이 `.gitignore` 에 있는지 확인한다.
