@@ -45,34 +45,46 @@
 ## 구조 흐름
 
 <p align="center">
-  <b>브라우저</b> (Next.js 화면 · PWA) &nbsp;➜&nbsp; <b>Vercel Functions</b> (서버 컴포넌트 · Server Actions · Route Handlers) &nbsp;➜&nbsp; <b>DB</b> (Neon Postgres)
+  <b>브라우저</b> (Next.js 화면 · PWA) &nbsp;⇄&nbsp; <b>Vercel Functions</b> (서버 컴포넌트 · Server Actions · Route Handlers) &nbsp;⇄&nbsp; <b>DB</b> (Neon Postgres) · <b>외부 API</b> (오피넷 · 네이버 쇼핑인사이트 · 구글 뉴스 RSS · 카카오/구글 로그인)
 </p>
+
+한 줄에 담지 못한 흐름도 있습니다.
+
+- 정적 페이지(랜딩 · 개인정보 안내)와 파일(JS · 서비스 워커 · manifest)은 Functions 를 거치지 않고 **Vercel CDN** 에서 바로 나갑니다.
+- 지도 · 장소 검색은 브라우저가 **카카오맵 SDK** 로 카카오 로컬 API 를 직접 부릅니다.
+- 매일 정비 알림은 **Vercel Schedules** 가 `run-daily` 를 불러 시작하고, 서버가 **푸시 서비스**로 보내면 서비스 워커가 받습니다.
+
+그림에서 `⇄`(양쪽 화살표)는 요청과 응답, `→` 는 한쪽으로 보내는 호출(정기 실행 · 푸시 발송)입니다.
 
 ```mermaid
 flowchart LR
-  subgraph Browser[브라우저 / PWA]
-    UI[Next.js 화면]
-    SW[서비스 워커<br/>푸시 수신]
-    KM[카카오맵 SDK]
-  end
-  subgraph Vercel[Vercel Functions · Node.js]
-    RSC[서버 컴포넌트<br/>+ Server Actions]
-    API[Route Handlers<br/>auth · push · run-daily · health]
-    DOM[lib/domain<br/>순수 계산]
-  end
-  DB[(Neon Postgres<br/>운영 main · PR 마다 DB 브랜치)]
-  PUSH[푸시 서비스<br/>FCM · Mozilla · Apple]
+  CDN[Vercel CDN<br/>정적 페이지 · 파일]
+  UI[브라우저<br/>Next.js 화면 · PWA]
+  KM[브라우저<br/>카카오맵 SDK]
+  SW[브라우저<br/>서비스 워커 · 푸시 수신]
   SCH[Vercel Schedules<br/>매일 09:00 KST]
 
-  UI --> RSC
-  UI --> API
-  RSC --> DOM
-  API --> DOM
-  RSC --> DB
-  API --> DB
-  API --> PUSH --> SW
+  RSC[Functions<br/>서버 컴포넌트<br/>+ Server Actions]
+  API[Functions · Route Handlers<br/>auth · push · fuel · wash<br/>parking · run-daily · health]
+  DOM[lib/domain<br/>순수 계산]
+
+  DB[(Neon Postgres<br/>운영 main<br/>PR 마다 DB 브랜치)]
+  EXT[외부 API<br/>오피넷<br/>네이버 쇼핑인사이트<br/>구글 뉴스 RSS<br/>카카오 · 구글 로그인]
+  PUSH[푸시 서비스<br/>FCM · Mozilla · Apple]
+  Kakao[카카오 로컬 API]
+
+  CDN <--> UI
+  UI <--> RSC
+  UI <--> API
   SCH -- Bearer CRON_SECRET --> API
-  KM --> Kakao[카카오 로컬 API]
+  RSC <--> DOM
+  API <--> DOM
+  RSC <--> DB
+  API <--> DB
+  RSC <--> EXT
+  API <--> EXT
+  API --> PUSH --> SW
+  KM <--> Kakao
 ```
 
 배포는 Vercel 의 Git 연동으로 합니다. PR 을 올리면 GitHub Actions 가 lint · typecheck · test · build 를 돌리고, Vercel 은 프리뷰 앱과 Neon 프리뷰 DB 브랜치를 만듭니다. main 에 병합하면 마이그레이션 → 시드 → 빌드 순으로 운영에 올라가고, 배포가 끝나면 스모크 테스트(E2E 포함)가 돕니다.
